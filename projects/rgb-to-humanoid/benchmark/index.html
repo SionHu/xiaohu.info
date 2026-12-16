@@ -28,7 +28,8 @@ title: RGB carton reconstruction benchmark
     </ul>
     <h3>Independent 3D audit</h3>
     <p>The frozen RGB result was compared with HOT3D’s object and camera annotations in a separate evaluation process. Median carton-center error was 212 mm at pickup, 26 mm during visible mid-motion, and 59 mm at placement. These values measure the gap to the captured scene. The 3.7 mm simulation result measures how closely the arm reached the estimated target. This version fails the real-scene accuracy requirement for grasp-grade training.</p>
-    <p><a href="../sim/benchmark/pose-audit.json">Frame-by-frame metric audit</a></p>
+    <p>A separate camera-path audit aligned the RGB and reference cameras using frames from 9–12 s, then found a median 267 mm camera-center discrepancy near pickup. The early camera estimate is a major source of the position error.</p>
+    <p><a href="../sim/benchmark/pose-audit.json">Object pose audit</a> · <a href="../sim/benchmark/camera-audit.json">Camera path audit</a></p>
   </article>
   <article class="card">
     <h2 class="card-title">Source and appearance</h2>

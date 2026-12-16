@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 import pycolmap as colmap
 
-def run(source, directory, starts, focal):
+def run(source, directory, starts, focal, calibration=None, mask_cutoff=371):
     images=directory/'images'
     masks=directory/'masks'
     models=directory/'models'
@@ -15,7 +15,7 @@ def run(source, directory, starts, focal):
         path.mkdir(parents=True,exist_ok=True)
     capture=cv2.VideoCapture(str(source))
     yy,xx=np.ogrid[:704,:704]
-    mask=(((xx-352)**2+(yy-352)**2<320**2)&(yy<371)).astype('uint8')*255
+    mask=(((xx-352)**2+(yy-352)**2<320**2)&(yy<mask_cutoff)).astype('uint8')*255
     for t in starts:
         capture.set(cv2.CAP_PROP_POS_MSEC,t*1000)
         ok, frame=capture.read()
@@ -28,8 +28,17 @@ def run(source, directory, starts, focal):
     db=directory/'rgb-features.db'
     if db.exists():
         sys.exit(f'Cache already exists at {db}. Select a clean directory for a new run.')
-    reader=colmap.ImageReaderOptions(camera_model='OPENCV_FISHEYE',
-        camera_params=f'{focal},{focal},352,352,0,0,0,0',mask_path=masks)
+    if calibration:
+        import json
+        spec=json.loads(calibration.read_text())
+        if spec['imageSize']!=[704,704]:
+            raise ValueError('Calibrate using the same 704 × 704 resize as the reconstruction.')
+        camera_model=spec['colmapModel']
+        camera_params=','.join(str(x) for x in spec['params'])
+    else:
+        camera_model='OPENCV_FISHEYE'
+        camera_params=f'{focal},{focal},352,352,0,0,0,0'
+    reader=colmap.ImageReaderOptions(camera_model=camera_model,camera_params=camera_params,mask_path=masks)
     extraction=colmap.FeatureExtractionOptions()
     extraction.num_threads=4
     colmap.extract_features(db,images,camera_mode=colmap.CameraMode.SINGLE,
@@ -56,5 +65,7 @@ if __name__=='__main__':
     p.add_argument('--end',type=float,default=17.0)
     p.add_argument('--step',type=float,default=.25)
     p.add_argument('--focal',type=float,default=265.0)
+    p.add_argument('--calibration',type=Path,help='Optional independently calibrated 704 × 704 COLMAP intrinsics.')
+    p.add_argument('--mask-cutoff',type=int,default=371,help='Mask RGB rows below this height during feature extraction.')
     args=p.parse_args()
-    run(args.input,args.work_dir,np.arange(args.start,args.end+1e-5,args.step),args.focal)
+    run(args.input,args.work_dir,np.arange(args.start,args.end+1e-5,args.step),args.focal,args.calibration,args.mask_cutoff)

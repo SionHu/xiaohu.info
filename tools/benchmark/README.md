@@ -25,3 +25,38 @@ center. None of its files is read by the reconstruction or controller.
 fit_carton_surfaces.py provides a second development fit from RGB-visible
 planes. It is kept separate from the released world-space scene and from
 the first audit, since the same clip had already been inspected for errors.
+
+The optional rgb_metric_depth.py experiment compares an RGB-only depth prior
+against the geometric fit. Clone Microsoft MoGe, use MoGe-2 vits-normal
+weights, install its inference dependencies, and point PYTHONPATH at the
+clone. The estimator rectifies fisheye RGB with the same 315 px focal prior
+and samples visible object surfaces at the annotated pixels. The output
+contains surface points. Surface-depth estimates must be converted to
+object centers before comparing them to the object-center audit.
+
+## A measured scale anchor for new Walker footage
+
+The strict HOT3D path can continue to use the assumed focal length and estimated
+table size. For a measured Walker capture, place a stationary AprilTag 36h11
+with a measured black-border width in the scene. Walk sideways briefly so
+the same corners are visible from several different positions.
+
+Camera calibration, when available, is passed as JSON with imageSize
+[704,704], colmapModel, and params in COLMAP order. It is an optional
+hardware input for the calibrated track. For the AprilTag, make sure the
+marker is within the feature mask by setting the cutoff appropriately.
+
+    python tools/benchmark/recover_cameras.py walker.mp4 ./walker-fit --calibration camera.json --mask-cutoff 600
+    python tools/benchmark/anchor_rgb_scene.py ./walker-fit/camera-model ./walker-fit/images ./metric-cameras.json --tag-id 7 --tag-width-m 0.16
+
+Use your measured border width in the command. The anchor estimates the
+RGB-to-metric similarity using tag corners and scores reprojection on
+other frames. It rejects weak baselines. Passing the tag check verifies
+the scale anchor in the observed shots, with object poses, contact geometry,
+and robot-frame calibration requiring their own validation.
+
+    python tools/benchmark/smoke_scale_anchor.py ./synthetic-anchor-test
+
+The synthetic smoke test covers rendered tag detection, similarity recovery
+and a 2.7× scale change. It is a software test and provides no performance
+claim for Walker recordings.

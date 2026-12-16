@@ -208,6 +208,10 @@ def main(work, annotations, output):
                      dict(center=[sx,sy,sz-.015],radius=rad,height=.03)],
            carton=dict(size=labels['carton_size_prior_m'],color='#db3d4e',
                     initial=[*pick,0],goal=[*drop,90],placementYawDeg=yaw))
+    (output/'rgb-cameras.json').write_text(json.dumps({
+        'params':list(camera.params),
+        'poses':{ts:{'R':r.tolist(),'t':t.tolist()} for ts,(r,t) in cams.items()}
+    })+'\n')
     (output/'reconstruction.json').write_text(json.dumps(metrics,indent=2)+'\n')
     (output/'scene-fit.json').write_text(json.dumps(spec,indent=2)+'\n')
     print(json.dumps(dict(metrics=metrics,scene=spec),indent=2))
