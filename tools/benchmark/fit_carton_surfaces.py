@@ -39,17 +39,18 @@ def estimate_camera_point(camera, model, pixels):
         return None
     return min(candidates,key=lambda x:x[0])
 
-def main(camera_dir, frozen, output):
+def main(camera_dir, frozen, output, rectified_marks=None, length=.174):
     track=pycolmap.Reconstruction(camera_dir/'camera-model')
     camera=next(iter(track.cameras.values()))
     estimate=json.loads(frozen.read_text())
     # Geometry priors from RGB interpretation and generic carton dimensions.
-    x,y,z=np.array([.067,.070,.174])/2
+    x,y,z=np.array([.067,.070,length])/2
+    marks=json.loads(rectified_marks.read_text()) if rectified_marks else {}
     roof=[[-x,-y,z-.023],[0,-y,z],[x,-y,z-.023],
           [-x,y,z-.023],[0,y,z],[x,y,z-.023]]
     face=[[-x,-y,-z],[x,-y,-z],[x,-y,z-.014],[-x,-y,z-.014]]
     points=[]
-    for kind,observations,geometry in [('pickup',ROOF,roof),('placement',FACE,face)]:
+    for kind,observations,geometry in [('pickup',marks.get('surfaceRoof',ROOF),roof),('placement',marks.get('surfaceFace',FACE),face)]:
         for time,pixels in observations.items():
             result=estimate_camera_point(camera,geometry,pixels)
             if result is None:
@@ -72,6 +73,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for arg in ('camera_work_dir','reconstruction','output'):
         p.add_argument(arg,type=Path)
+    p.add_argument('--rectified-landmarks',type=Path)
+    p.add_argument('--carton-length-m',type=float,default=.174)
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
-    main(a.camera_work_dir,a.reconstruction,a.output)
+    main(a.camera_work_dir,a.reconstruction,a.output,a.rectified_landmarks,a.carton_length_m)

@@ -1,0 +1,24 @@
+{
+  "source": "P0015_dbe00981",
+  "task": "White mug transfer",
+  "target": "mug_white",
+  "pickupTimeS": 26.5,
+  "placementTimeS": 38.5,
+  "pickupCenterM": [
+    0.41234,
+    -0.0932,
+    0.64997
+  ],
+  "placementCenterM": [
+    0.28766,
+    -0.0468,
+    0.65003
+  ],
+  "dimensionsM": [
+    0.11613,
+    0.09081,
+    0.09156
+  ],
+  "trackedFrames": 720,
+  "supportNote": "The annotated CAD/object trajectories retain metric relative positions. Support top heights come from stationary tracked meshes. Support footprints are approximate."
+}

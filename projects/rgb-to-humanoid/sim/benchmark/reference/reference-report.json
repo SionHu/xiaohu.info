@@ -1,0 +1,30 @@
+{
+  "tableWidthM": 0.5434,
+  "tableDepthM": 0.5034,
+  "collisionSupportSizeM": [
+    0.5889,
+    0.7053
+  ],
+  "tableHeightM": 0.6927,
+  "stoolHeightM": 0.385,
+  "stoolRimFitMm": 7.5,
+  "pickup": {
+    "time": 6.75,
+    "centerM": [
+      -0.07786,
+      -0.66331,
+      0.48104
+    ]
+  },
+  "placement": {
+    "time": 16.5,
+    "centerM": [
+      0.51818,
+      -0.03204,
+      0.72919
+    ]
+  },
+  "source": "HOT3D camera poses, nominal intrinsics, object tracks and mesh bounding boxes",
+  "table": "Support surfaces reconstructed from RGB landmark observations and reference camera poses. The stool height uses the measured resting carton underside. The tabletop collision footprint includes the tracked footprints of resting tabletop props. Table origin is arbitrary.",
+  "trackedFrames": 840
+}

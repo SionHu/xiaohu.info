@@ -1,0 +1,24 @@
+{
+  "source": "P0002_2ea9af5b",
+  "task": "Tomato can lift and return",
+  "target": "can_tomato_sauce",
+  "pickupTimeS": 2.25,
+  "placementTimeS": 8.5,
+  "pickupCenterM": [
+    0.34426,
+    -0.08042,
+    0.64991
+  ],
+  "placementCenterM": [
+    0.35574,
+    -0.05958,
+    0.65009
+  ],
+  "dimensionsM": [
+    0.07068,
+    0.06584,
+    0.0823
+  ],
+  "trackedFrames": 390,
+  "supportNote": "The annotated CAD/object trajectories retain metric relative positions. Support top heights come from stationary tracked meshes. Support footprints are approximate."
+}

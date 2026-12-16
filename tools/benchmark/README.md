@@ -60,3 +60,56 @@ and robot-frame calibration requiring their own validation.
 The synthetic smoke test covers rendered tag detection, similarity recovery
 and a 2.7× scale change. It is a software test and provides no performance
 claim for Walker recordings.
+
+## HOT3D measured reference comparison
+
+The separate reference path deliberately reads HOT3D object tracks, camera poses,
+and CAD meshes. This is a physical-execution benchmark with measured input
+poses. The strict RGB-only results and their metric audit stay unchanged.
+
+For P0010_41c4c626, recover camera-model coordinates for the annotated frames,
+rectify the Explorer preview with nominal intrinsics, and build the scene:
+
+    python tools/benchmark/rectify_aria_preview.py ./evaluation/camera_models.json ./fit/images tools/benchmark/carton-landmarks.json ./rectified
+    python tools/benchmark/build_hot3d_reference.py ./evaluation ./rectified ./reference
+    python tools/benchmark/run_carton.py /path/to/kuka_iiwa_14 --robot gantry --spec ./reference/reference-scene.json --output ./reference/gantry
+
+The auxiliary evaluation folder contains the HOT3D annotations, BOP model
+bounds, and the milk carton and contextual CAD meshes. Only the measured
+reference track reads these data as reconstruction inputs. The scene origin
+is arbitrary. The 3D tabletop collision footprint includes the resting
+props and the stool height uses the resting carton's underside. Objects in
+recorded playback are aligned to the archived Aria RGB timestamps.
+
+For the three additional measured scenes, pass the extracted annotation
+archives and the matching BOP assets to other_hot3d_reference.py:
+
+    python tools/benchmark/other_hot3d_reference.py desk ./hot3d-reference ./bop-assets ./desk
+    python tools/benchmark/run_carton.py /path/to/kuka_iiwa_14 --robot gantry --spec ./desk/reference-scene.json --output ./desk/gantry
+
+Supported names are kitchen, desk and birdhouse. Task times are explicit in
+the source. The model fitting uses recorded pickup and goal poses, plus a
+collision-safe waypoint near the recorded raised position. Recorded playback
+shows all available object tracks for the excerpt. The simulated gantry
+moves only the chosen task prop. Other props contribute static collision
+geometry. The support heights use tracked object undersides; support
+footprints remain approximate. The contact-driven result is evidence of a
+simulation transfer and does not establish real-world robot accuracy.
+
+For an arbitrary measured stationary edge instead of an AprilTag, use:
+
+    python tools/benchmark/anchor_known_segment.py ./walker-fit/camera-model ./edge-pixels.json ./metric-cameras.json --length-m 0.42
+
+The JSON keys are selected frame filenames. Each value is the same two
+ordered edge endpoints in pixels. Record several viewpoints and measure
+the real edge for that recording. The tool rejects weak baseline and
+reports held-out reprojection and leave-one-view-out scale stability.
+
+For a checkerboard video captured with the same Walker RGB settings:
+
+    python tools/benchmark/calibrate_walker_camera.py checkerboard.mp4 ./camera.json --columns 9 --rows 6 --fisheye
+
+The corner counts are internal intersections. Use the fisheye switch for
+a fisheye camera, or omit it for a standard perspective camera. Then call
+walker_metric_capture.py with the calibration and either a measured edge or
+AprilTag to register the video and score the metric scale anchor.

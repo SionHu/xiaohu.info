@@ -10,3 +10,5 @@ button#play{background:#204c81;color:#fff}
 button:disabled,select:disabled{opacity:.55}
 output{margin-left:auto;font-variant-numeric:tabular-nums}
 #metrics{margin:0;min-height:2.8em;padding:7px 12px;background:#f2f6fa;font-variant-numeric:tabular-nums}
+
+#source-rgb{position:absolute;right:10px;bottom:10px;width:min(31%,220px);border-radius:6px;background:#15273a}

@@ -1,0 +1,24 @@
+{
+  "source": "P0011_ad5f7dee",
+  "task": "Black cup to stool",
+  "target": "holder_black",
+  "pickupTimeS": 21.5,
+  "placementTimeS": 30.8,
+  "pickupCenterM": [
+    0.46862,
+    0.27177,
+    0.80509
+  ],
+  "placementCenterM": [
+    0.23138,
+    -0.41177,
+    0.49491
+  ],
+  "dimensionsM": [
+    0.06158,
+    0.09027,
+    0.11139
+  ],
+  "trackedFrames": 720,
+  "supportNote": "The annotated CAD/object trajectories retain metric relative positions. Support top heights come from stationary tracked meshes. Support footprints are approximate."
+}
