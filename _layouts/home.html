@@ -129,6 +129,12 @@ layout: default
         </div>
         {% endif %}
 
+        <div class="card">
+          <h1 class="card-title">Projects</h1>
+          {% include featured-simulator.html %}
+          <p><a href="{{ '/projects/' | relative_url }}">Browse all projects</a></p>
+        </div>
+
         <!-- ### Projects ### -->
         {% if site.show_author_project_details == true %}
         <div id="author_projects" class="card">

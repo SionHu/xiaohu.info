@@ -1,16 +1,15 @@
 ---
-layout: portfolio
-section: projects
+layout: page
 title: RGB to Humanoid | Xiao Hu
 description: An interactive MuJoCo demo reconstructing a tabletop task from egocentric RGB video.
 ---
-<section class="intro">
+<section>
   <h1>RGB to Humanoid</h1>
   <p>How much of a manipulation task can you reconstruct from a single egocentric recording? This experiment manually estimates a tabletop scene and its object motions from HOT3D RGB video and replays the task with a Unitree G1 in MuJoCo.</p>
-  <div class="links"><a href="./sim/">Launch simulator</a><a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Watch the source recording</a></div>
+  <div class="mb-3"><a href="./sim/">Launch simulator</a><a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Watch the source recording</a></div>
 </section>
-<section class="feature">
-  <img src="./Preview.jpg" width="1340" height="850" alt="Unitree G1 beside six reconstructed tabletop objects">
-  <div><h2>Try the replay</h2><p>Choose Dex3, Dex1-1 or BrainCo. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
+<section class="row mt-4">
+  <div class="col-md-6"><img class="img-fluid" src="./Preview.jpg" width="1340" height="850" alt="Unitree G1 beside six reconstructed tabletop objects"></div>
+  <div class="col-md-6"><h2>Try the replay</h2><p>Choose Dex3, Dex1-1 or BrainCo. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
   <p>The reconstruction used RGB frames alone. Dimensions and trajectories are estimates. The robot follows prescribed motion, and assisted replay applies forces to the grasped object.</p></div>
 </section>
