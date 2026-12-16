@@ -148,7 +148,7 @@ function camera(i){
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>camera(i))
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;cam.aspect=w/h;cam.fov=ego?85:cam.aspect<1?59:37;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(canvas);resize();camera(Math.max(0,Math.min(5,parseInt(params.get("view")||"3")||0)))
-const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const video=$('video'),fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 let playing=false,held=null,dragging=false,acc=0,last=performance.now()
 plan.names.forEach((n,i)=>ui.object.add(new Option(n,i)))
 ui.tasks.add(new Option('Jump to action',''))
@@ -161,14 +161,21 @@ function show(){
  ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Exit free play':'Free play';ui.tools.hidden=!sim.free
  ui.hint.textContent=!sim.assist?'Contacts only · Grasp forces disabled · Objects can slip or fall':sim.free?'Drag to move · Scroll while holding to change height · Release to drop':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
-
-function seek(t){held=null;sim.seek(t);sync();show()}
-function free(){playing=false;sim.free=true;show()}
+function media(){
+ if(video.hidden)return
+ if(video.readyState>=1&&Math.abs(video.currentTime-sim.time)>.14)video.currentTime=sim.time
+ video.playbackRate=parseFloat(ui.speed.value)
+ if(playing&&video.paused)video.play().catch(()=>{});else if(!playing)video.pause()
+}
+video.addEventListener('loadedmetadata',media)
+function seek(t){held=null;sim.seek(t);sync();media();show()}
+function free(){playing=false;sim.free=true;media();show()}
 ui.mode.onclick=()=>sim.free?seek(sim.time):free()
-ui.play.onclick=()=>{if(sim.free||sim.time>=sim.end)seek(sim.time>=sim.end?0:sim.time);playing=!playing;show()}
+ui.play.onclick=()=>{if(sim.free||sim.time>=sim.end)seek(sim.time>=sim.end?0:sim.time);playing=!playing;media();show()}
 ui.reset.onclick=()=>{playing=false;seek(0)}
 ui.timeline.oninput=()=>seek(+ui.timeline.value)
 ui.tasks.onchange=()=>{if(ui.tasks.value!==''){seek(plan.events[+ui.tasks.value].t);ui.tasks.value=''}}
+ui.rgb.onclick=()=>{video.hidden=!video.hidden;ui.rgb.classList.toggle('active',!video.hidden);if(video.hidden)video.pause();else {if(video.networkState===0)video.load();media()}}
 const offset=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0),pt=new T.Vector3()
 function cast(e){let r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),cam)}
 function lift(i){
@@ -200,15 +207,16 @@ function loop(now){
   acc+=Math.min(.2,(now-last)/1000)*(sim.free?1:parseFloat(ui.speed.value))
   while(acc>=.004){sim.step();acc-=.004}
   if(sim.time>=sim.end)playing=false
-  sync();if(!sim.free){show()}
+  sync();if(!sim.free){show();media()}
  }
  last=now;if(ego)eyes();else if(closeup)follow();else controls.update();renderer.render(scene,cam);requestAnimationFrame(loop)
 }
 ui.hand.onchange=()=>{
  const next=new URL(location.href)
- next.search=new URLSearchParams({hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.assist?'on':'off'})
+ next.search=new URLSearchParams({hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 if(params.get('assist')==='off'){sim.assist=false;ui.physics.value='raw'}
+if(params.get('video')==='1')ui.rgb.click()
 seek(Math.max(0,Math.min(sim.end,Number(params.get('t'))||0)))
 ui.load.hidden=true;window.lab={sim,seek,props,cam,plan,renderer};requestAnimationFrame(loop)
