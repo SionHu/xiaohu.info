@@ -18,7 +18,7 @@
 <script type="module">
   const status = document.getElementById('load');
   try {
-    await import('./app.js?v=7');
+    await import('./app.js?v=8');
   } catch (error) {
     console.error(error);
     status.textContent = 'The simulator could not start. Reload to retry. If this persists, open it in a browser with WebGL 2 enabled.';

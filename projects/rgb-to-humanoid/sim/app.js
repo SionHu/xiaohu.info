@@ -274,7 +274,7 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'7',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'8',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 ui.hand.onchange=changeVariant
@@ -283,7 +283,7 @@ if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }
 if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
-if(params.get('video')==='1')ui.rgb.click()
+if(params.get('video')!=='0')ui.rgb.click()
 seek(Math.max(0,Math.min(sim.end,Number(params.get('t'))||0)))
 for (const panel of document.querySelectorAll('header, footer')) panel.inert = false
 ui.load.hidden=true;window.lab={sim,seek,props,cam,plan,renderer};requestAnimationFrame(loop)
