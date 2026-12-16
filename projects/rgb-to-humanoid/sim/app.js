@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs?v=9'
+import {create} from './engine.mjs?v=10'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
@@ -13,7 +13,7 @@ const alt=model!=='dex3'
 const variant=model
 ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
 async function asset(file,format){
- const response=await fetch(file+'?v=9')
+ const response=await fetch(file+'?v=10')
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
  return response[format]()
 }
@@ -240,10 +240,11 @@ plan.events.forEach((e,i)=>ui.tasks.add(new Option(fmt(e.t)+'  '+e.title,i)))
 function show(){
  const t=sim.time,active=plan.events.filter(e=>t>=e.t&&t<e.u),i=plan.events.findLastIndex(e=>e.t<=t)
  ui.title.textContent=trial&&!sim.free&&t>=12.2&&t<13?'Approach the juice carton':sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
+ ui.fullDemo.hidden=!trial&&sim.assist&&!sim.reference
  ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'RGB reference · object poses prescribed':(sim.assist?'Grip assist':'Contacts only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
  ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / '+fmt(sim.end)
  ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Keep changes':'Free play';ui.tools.hidden=!sim.free
- ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Contacts only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Full hand collisions · Play keeps changes and uses fingertip pads':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
+ ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Contacts only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Play keeps changes · '+(sim.assist||sim.reference?'Grip assist after contact':'Contacts only'):'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
 let lastVideoSeek = -Infinity
 function media(forceSeek = false){
@@ -273,8 +274,11 @@ ui.rgb.onclick=()=>{video.hidden=!video.hidden;ui.rgb.classList.toggle('active',
 const offset=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0),pt=new T.Vector3()
 function cast(e){let r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),cam)}
 function lift(i){
- // A disturbed rollout continues under contact physics, even from reference mode.
- sim.reference=false;sim.assist=false;ui.physics.value='raw'
+ // Reference playback would overwrite a disturbed prop on the next tick.
+ // Preserve either physics controller when the user moves an object.
+ if(sim.reference){
+  sim.reference=false;sim.assist=true;ui.physics.value='assist'
+ }
  free();ui.object.value=i
  const [x,y,z,w,q]=D.qpos.slice(sim.stride+i*7,sim.stride+5+i*7)
  held={i,p:[100*x,100*y,Math.min(78,100*z-76+14),Math.atan2(q,w)*360/Math.PI]};sim.drag=held;show()
@@ -309,7 +313,7 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'9',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'10',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 ui.hand.onchange=changeVariant
@@ -318,9 +322,10 @@ if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }
 if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
+ui.fullDemo.href='?v=10&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
 if(trial){
  ui.speed.selectedIndex=0
- ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=9&hand=dex1&assist=off&t=12.2&view=5&trial=1'
+ ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=10&hand=dex1&assist=off&t=12.2&view=5&trial=1'
  ui.offsetTest.hidden=false
  ui.offsetTest.onclick=()=>{
   playing=false;sim.reference=false;sim.assist=false;ui.physics.value='raw'
