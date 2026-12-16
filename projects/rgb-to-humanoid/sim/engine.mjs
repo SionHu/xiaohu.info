@@ -2,8 +2,26 @@ import load from './mujoco.js'
 export async function create(xml,plan,motion){
  const mj=await load(), M=mj.MjModel.from_xml_string(xml),D=new mj.MjData(M)
  const {events,fps}=plan,dt=.004, end=plan.duration??121.3
- const count=plan.names.length, stride=M.nq-7*count,vel=stride-1,prop=M.nbody-count-(plan.staticBodies??3),wrists=plan.wrists||[23,37],pads=plan.pads||3,first=6+2*pads
+ const count=plan.names.length, stride=M.nq-7*count,vel=stride-1,prop=M.nbody-count-(plan.staticBodies??3),wrists=plan.wrists||[23,37],pads=plan.pads||3,first=M.body_geomadr[prop]
+ const handGeoms=Array.from({length:first-6},(_,i)=>i+6)
+ const shells=handGeoms.filter(i=>M.geom_group[i]===4)
+ const padIds=handGeoms.filter(i=>M.geom_group[i]!==4)
+ if(padIds.length!==2*pads)throw Error('Invalid fingertip configuration')
  const centers=plan.centers||[[.134,-.049,0],[.134,.049,0]]
+ const wrench=new mj.DoubleBuffer(6)
+ function normalForce(index){
+  mj.mj_contactForce(M,D,index,wrench)
+  return wrench.GetView()[0]
+ }
+ // Stiffer high-friction rubber pads for the Dex1 contact-only experiment.
+ const defaults=[M.geom_solref[2*padIds[0]],M.geom_friction[3*padIds[0]],M.geom_solimp[5*padIds[0]]]
+ function padMaterial(){
+  if(plan.mode!=='dex1')return
+  const [time,mu,imp]=!assist&&!reference?[.008,2,.9]:defaults
+  for(const i of padIds){
+   M.geom_solref[2*i]=time;M.geom_friction[3*i]=mu;M.geom_solimp[5*i]=imp
+  }
+ }
  function tool(j,e,a){
   const id=wrists[j],c=centers[j],X=D.xpos,A=D.xmat,angle=a[3]*Math.PI/180
   const off=e.i!==5?[0,0,0]:plan.mode==='dex1'?[0,-.162*Math.sin(angle),.162*Math.cos(angle)]:[0,0,.05]
@@ -21,6 +39,13 @@ export async function create(xml,plan,motion){
   for(let j=0;j<stride;j++) q[j]=motion[i*stride+j]*(1-a)+motion[i*stride+j+stride]*a
   const v=D.qvel;v.fill(0,0,vel)
   if(!free)for(let j=0;j<vel;j++){if(j>=3&&j<6)continue;const h=i*stride+j+(j>=6?1:0);v[j]=fps*(motion[h+stride]-motion[h])}
+  // Hold Dex1 open through the approach, then close around the carton.
+  if(plan.mode==='dex1'&&!assist&&!reference&&t>12.68&&t<13.02){
+   for(const j of [38,39]){
+    const opening=.0245-.013*Math.max(0,(t-12.91)/.11)
+    if(q[j]<opening){q[j]=opening;v[j-1]=free||t<12.91?0:-.013/.11}
+   }
+  }
  }
  function pose(i,p){
   let [x,y,z,r]=p,h=r*Math.PI/360
@@ -69,13 +94,15 @@ export async function create(xml,plan,motion){
   // Only enable fingertip interaction with the selected pickup during assisted replay.
   const mask=M.geom_conaffinity
   mask.fill(free||!assist||reference?((1<<count)-1)<<3:0,6,first)
+  // Full link hulls for interactive manipulation. The fitted rollout uses pad contacts.
+  if(!free)for(const i of shells)mask[i]=0
   if(free||!assist||reference)return
   for(const e of events)if(t>=e.t&&t<e.u-.055){
    const a=sample(e,t)
    for(let j=0;j<2;j++){
-    const point=tool(j,e,a),offset=6+pads*j
+    const point=tool(j,e,a),offset=pads*j
     if(Math.hypot(...point.map((x,l)=>x-a[l]/100-(l===2?.76:0)))<.026)
-     mask.fill(8<<e.i,offset,offset+pads)
+     for(let l=0;l<pads;l++)mask[padIds[offset+l]]=8<<e.i
    }
   }
  }
@@ -126,11 +153,16 @@ export async function create(xml,plan,motion){
   }
   for(const e of events)if(e.t<=t)pose(e.i,sample(e,t))
  }
+ function resume(){
+  free=false;drag=null;engaged.clear();D.qfrc_applied.fill(0)
+  padMaterial();robot(tick*dt);mj.mj_kinematics(M,D);contacts(tick*dt);mj.mj_forward(M,D)
+ }
  function seek(t){
+  padMaterial()
   free=false;drag=null;engaged.clear();mj.mj_resetData(M,D);tick=Math.round(t/dt)
   referenceObjects(t)
   robot(t);mj.mj_kinematics(M,D);contacts(t);mj.mj_forward(M,D)
  }
  seek(0)
- return {M,D,stride,prop,first,get pickups(){return engaged.size},get reference(){return reference},set reference(v){reference=v},get assist(){return assist},set assist(v){assist=v},get maxGap(){return maxGap},get misses(){return misses},step,seek,forward:()=>mj.mj_forward(M,D),get time(){return tick*dt},get free(){return free},set free(v){free=v},set drag(v){drag=v},pose,end}
+ return {M,D,shells,padIds,normalForce,resume,stride,prop,first,get pickups(){return engaged.size},get reference(){return reference},set reference(v){reference=v},get assist(){return assist},set assist(v){assist=v},get maxGap(){return maxGap},get misses(){return misses},step,seek,forward:()=>mj.mj_forward(M,D),get time(){return tick*dt},get free(){return free},set free(v){free=v},set drag(v){drag=v},pose,end}
 }

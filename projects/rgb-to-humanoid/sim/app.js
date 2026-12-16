@@ -1,18 +1,19 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs?v=7'
+import {create} from './engine.mjs?v=9'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
 const params=new URLSearchParams(location.search)
+const trial=params.get('trial')==='1'&&params.get('hand')==='dex1'
 const model=['dex1','brainco'].includes(params.get('hand'))?params.get('hand'):'dex3'
 ui.hand.value=model
 const alt=model!=='dex3'
 const variant=model
 ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
 async function asset(file,format){
- const response=await fetch(file+'?v=7')
+ const response=await fetch(file+'?v=9')
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
  return response[format]()
 }
@@ -137,12 +138,19 @@ function dot(r,color){
  const mat=new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false})
  const o=new T.Mesh(new T.SphereGeometry(r,12,8),mat);o.renderOrder=20;debug.add(o);return o
 }
-const tips=Array.from({length:12},()=>dot(.005,0x00e3b0)),com=dot(.011,0x2859d9)
+const tips=Array.from({length:sim.first-6},()=>dot(.005,0x00e3b0)),com=dot(.011,0x2859d9)
 const soleMarks=[1,-1].map(s=>{
  const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints([[-.09,-.031],[.09,-.031],[.09,.031],[-.09,.031]].map(([x,y])=>new T.Vector3(x+.042,y+.132*s,.001))),new T.LineBasicMaterial({color:0x008b75,depthTest:false,transparent:true,opacity:.85}))
  ring.renderOrder=15;debug.add(ring);return ring
 })
+const arrows=tips.map(()=>{
+ const arrow=new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(),.05,0x008d79)
+ for(const part of [arrow.line,arrow.cone]){part.material.depthTest=false;part.renderOrder=21}
+ debug.add(arrow);return arrow
+})
 function report(){
+ let load=0,linkContact=false
+ for(const arrow of arrows)arrow.visible=false
  const ct=D.contact,feet=new Set(),pads=new Set(),names=new Set()
  for(const tip of tips)tip.visible=false
  for(let i=0;i<D.ncon;i++){
@@ -150,7 +158,16 @@ function report(){
   if(a<4&&(b===4||b===5))feet.add(b)
   const objectIndex=sim.M.geom_bodyid[b]-sim.prop
   if(a>=6&&a<sim.first&&objectIndex>=0&&objectIndex<props.length&&c.dist<=0){
+   const force=sim.normalForce(i)
+   if(force<.01){c.delete();continue}
+   if(sim.shells.includes(a))linkContact=true
+   load+=force
    pads.add(a);names.add(plan.names[objectIndex])
+   const arrow=arrows[a-6]
+   arrow.visible=!sim.reference
+   arrow.position.fromArray(c.pos)
+   arrow.setDirection(new T.Vector3().fromArray(c.frame).multiplyScalar(c.geom1===a?1:-1))
+   arrow.setLength(.025+.065*Math.min(1,force/12),.012,.008)
    const tip=tips[a-6];tip.visible=true;tip.position.fromArray(c.pos)
   }
   c.delete()
@@ -161,13 +178,26 @@ function report(){
  const x=D.subtree_com[3],y=D.subtree_com[4]
  com.position.set(x,y,.012)
  const margin=Math.min(x+.051,.135-x,.163-Math.abs(y))
- ui.tips.textContent=pads.size?pads.size+(pads.size===1?' pad touching · ':' pads touching · ')+[...names].join(' + '):'No fingertip contact'
+ ui.tips.textContent=pads.size?pads.size+(linkContact?' hand regions · ':pads.size===1?' pad touching · ':' pads touching · ')+[...names].join(' + '):'No hand contact'
+ const assistLoads=[]
+ if(sim.assist&&!sim.free&&!sim.reference)for(let i=0;i<props.length;i++){
+  const j=sim.stride-1+6*i,F=D.qfrc_applied
+  const n=Math.hypot(F[j],F[j+1],F[j+2])
+  if(n>.005)assistLoads.push(plan.names[i]+' '+n.toFixed(1)+' N')
+ }
+ ui.forces.textContent=sim.reference?'Prescribed poses · no grasp test':
+  'Normal force '+load.toFixed(1)+' N · '+(sim.free&&held?'Cursor force':sim.free||!sim.assist?'Assist off':assistLoads.length?'Assist: '+assistLoads.join(' + '):'Assist idle')
  ui.soles.textContent=feet.size+' / 2 feet grounded'
  ui.balance.textContent='Center of mass to stance edge  '+Math.round(margin*1000)+' mm'
  ui.readout.classList.toggle('warn',!pads.size&&plan.events.some(e=>e.t<=sim.time&&e.u>sim.time))
 }
 ui.markers.onclick=()=>{debug.visible=!debug.visible;ui.readout.hidden=!debug.visible;ui.markers.classList.toggle('active',debug.visible)}
-ui.physics.onchange=()=>{sim.assist=ui.physics.value==='assist';sim.reference=ui.physics.value==='reference';playing=false;seek(0)}
+ui.physics.onchange=()=>{
+ const wasReference=sim.reference
+ sim.assist=ui.physics.value==='assist';sim.reference=ui.physics.value==='reference';playing=false
+ if(sim.reference||wasReference)seek(sim.time)
+ else resume()
+}
 function sync(){
  sim.forward();report()
  const x=D.xpos,q=D.xquat
@@ -177,7 +207,7 @@ const views=[[1.47,-.88,1.61,.19,-.07,.96],[.96,.51,1.34,.32,-.07,.882],[.31,0,2
 let ego=false,closeup=false,view=3
 function follow(){
  const current=plan.events.findLast(e=>e.t<=sim.time)||plan.events[0]
- const p=props[current.i].position
+ const p=props[trial&&sim.time>=12.2&&sim.time<13?2:current.i].position
  controls.target.copy(p)
  cam.position.copy(p).add(new T.Vector3(-.395,-.105,.245))
  cam.lookAt(p)
@@ -209,11 +239,11 @@ ui.tasks.add(new Option('Jump to action',''))
 plan.events.forEach((e,i)=>ui.tasks.add(new Option(fmt(e.t)+'  '+e.title,i)))
 function show(){
  const t=sim.time,active=plan.events.filter(e=>t>=e.t&&t<e.u),i=plan.events.findLastIndex(e=>e.t<=t)
- ui.title.textContent=sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
- ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'RGB reference · object poses prescribed':i<0?'RGB reconstruction · '+plan.events.length+' actions':'Action '+(i+1)+' of '+plan.events.length
+ ui.title.textContent=trial&&!sim.free&&t>=12.2&&t<13?'Approach the juice carton':sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
+ ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'RGB reference · object poses prescribed':(sim.assist?'Grip assist':'Contacts only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
  ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / '+fmt(sim.end)
- ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Exit free play':'Free play';ui.tools.hidden=!sim.free
- ui.hint.textContent=sim.reference&&!sim.free?'Estimated motion · Switch to Contacts only or Free play for physics':!sim.assist&&!sim.free?'Contacts only · Grasp forces disabled · Objects can slip or fall':sim.free?'Drag to move · Scroll while holding to change height · Release to drop':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
+ ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Keep changes':'Free play';ui.tools.hidden=!sim.free
+ ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Contacts only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Full hand collisions · Play keeps changes and uses fingertip pads':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
 let lastVideoSeek = -Infinity
 function media(forceSeek = false){
@@ -229,10 +259,13 @@ function media(forceSeek = false){
  if(playing&&video.paused)video.play().catch(()=>{});else if(!playing)video.pause()
 }
 video.addEventListener('loadedmetadata',()=>media(true))
-function seek(t){held=null;sim.seek(t);sync();media(true);show()}
+function seek(t){drop();acc=0;sim.seek(t);sync();media(true);show()}
 function free(){playing=false;sim.free=true;media();show()}
-ui.mode.onclick=()=>sim.free?seek(sim.time):free()
-ui.play.onclick=()=>{if(sim.free||sim.time>=sim.end)seek(sim.time>=sim.end?0:sim.time);playing=!playing;media();show()}
+function resume(){
+ drop();acc=0;sim.resume();sync();media();show()
+}
+ui.mode.onclick=()=>sim.free?resume():free()
+ui.play.onclick=()=>{if(sim.free)resume();else if(sim.time>=sim.end)seek(0);playing=!playing;media();show()}
 ui.reset.onclick=()=>{playing=false;seek(0)}
 ui.timeline.oninput=()=>seek(+ui.timeline.value)
 ui.tasks.onchange=()=>{if(ui.tasks.value!==''){seek(plan.events[+ui.tasks.value].t);ui.tasks.value=''}}
@@ -240,6 +273,8 @@ ui.rgb.onclick=()=>{video.hidden=!video.hidden;ui.rgb.classList.toggle('active',
 const offset=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0),pt=new T.Vector3()
 function cast(e){let r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),cam)}
 function lift(i){
+ // A disturbed rollout continues under contact physics, even from reference mode.
+ sim.reference=false;sim.assist=false;ui.physics.value='raw'
  free();ui.object.value=i
  const [x,y,z,w,q]=D.qpos.slice(sim.stride+i*7,sim.stride+5+i*7)
  held={i,p:[100*x,100*y,Math.min(78,100*z-76+14),Math.atan2(q,w)*360/Math.PI]};sim.drag=held;show()
@@ -274,7 +309,7 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'8',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'9',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 ui.hand.onchange=changeVariant
@@ -283,6 +318,17 @@ if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }
 if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
+if(trial){
+ ui.speed.selectedIndex=0
+ ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=9&hand=dex1&assist=off&t=12.2&view=5&trial=1'
+ ui.offsetTest.hidden=false
+ ui.offsetTest.onclick=()=>{
+  playing=false;sim.reference=false;sim.assist=false;ui.physics.value='raw'
+  seek(12.2)
+  // Change only the initial state. The arm follows the identical trajectory.
+  sim.pose(2,[45,6,8.5,0]);camera(3);sync();show()
+ }
+}
 if(params.get('video')!=='0')ui.rgb.click()
 seek(Math.max(0,Math.min(sim.end,Number(params.get('t'))||0)))
 for (const panel of document.querySelectorAll('header, footer')) panel.inert = false
