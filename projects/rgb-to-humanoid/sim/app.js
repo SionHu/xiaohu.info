@@ -226,4 +226,5 @@ ui.hand.onchange=()=>{
 if(params.get('assist')==='off'){sim.assist=false;ui.physics.value='raw'}
 if(params.get('video')==='1')ui.rgb.click()
 seek(Math.max(0,Math.min(sim.end,Number(params.get('t'))||0)))
+for (const panel of document.querySelectorAll('header, footer')) panel.inert = false
 ui.load.hidden=true;window.lab={sim,seek,props,cam,plan,renderer};requestAnimationFrame(loop)
