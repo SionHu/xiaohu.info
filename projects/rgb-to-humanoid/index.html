@@ -11,7 +11,7 @@ description: An interactive MuJoCo demo reconstructing a tabletop task from egoc
 </section>
 <section class="row mt-4">
   <div class="col-md-6"><img class="img-fluid" src="./Preview.jpg" width="1340" height="850" alt="Unitree G1 beside six reconstructed tabletop objects"></div>
-  <div class="col-md-6"><h2>Try the replay</h2><p>Choose Unitree G1 or the experimental KUKA dual-arm prototype, then select Dex3, Dex1-1 or BrainCo. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
+  <div class="col-md-6"><h2>Try the replay</h2><p>Choose a Dex3, Dex1-1 or BrainCo gripper for the Unitree G1. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
   <p>The reconstruction used RGB frames alone. Dimensions and trajectories are estimates. The robot follows prescribed motion, and assisted replay applies forces to the grasped object.</p></div>
 </section>
 
@@ -27,6 +27,4 @@ description: An interactive MuJoCo demo reconstructing a tabletop task from egoc
   </ul>
   <p>The three excerpts have manually estimated object poses and timings from RGB frames. The videos were trimmed and resized from Meta Platforms Technologies’ HOT3D RGB sequences under the same <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> license. No HOT3D tracking data or object meshes were used.</p>
   <p>RGB reference mode prescribes the estimated object motion for comparison. Use Contacts only to see what the fitted motion achieves through contact, or Free play to move the props in MuJoCo. The new clips cover selected actions. Puzzle face turns and individual finger contacts were left out.</p>
-  <h2>KUKA dual-arm prototype</h2>
-  <p>The KUKA option uses two <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/kuka_iiwa_14">MuJoCo Menagerie LBR iiwa 14 models</a> on a custom parked chassis inspired by the <a href="https://www.kuka.com/-/media/kuka-corporate/documents/products/20160411_productpresentation_kmr-iiwa_en.pdf#page=40">KMR iiwa Dual concept</a>. It uses the same estimated object tasks as the G1. Arm trajectories are fitted and can miss intended grasps. Across the original sequence, the 95th-percentile KUKA wrist position error was 22–25 cm against the G1 reference, depending on the hand. The chassis stays parked, the robot motion is prescribed, and arm-link collision coverage is incomplete. These are simulation prototypes.</p>
 </section>
