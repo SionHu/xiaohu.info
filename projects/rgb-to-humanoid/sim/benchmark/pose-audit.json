@@ -1,0 +1,135 @@
+{
+  "source": "P0010_41c4c626",
+  "annotationUse": "Evaluation only, after the RGB result was frozen",
+  "timing": "Native RGB index matched to the 30 fps preview; 90 degree clockwise display rotation checked against published RGB boxes. Used nominal headset-to-camera extrinsic.",
+  "frozenFitSha256": "c7ec5910e4aa3ecee0080b8172f4a148af6c6b00d4edecdd7fd3256ec58edc59",
+  "groups": {
+    "pickup": {
+      "samples": 3,
+      "medianErrorMm": 212.4,
+      "maxErrorMm": 223.4
+    },
+    "moving": {
+      "samples": 3,
+      "medianErrorMm": 26.4,
+      "maxErrorMm": 62.4
+    },
+    "placement": {
+      "samples": 4,
+      "medianErrorMm": 58.5,
+      "maxErrorMm": 59.9
+    }
+  },
+  "frames": [
+    {
+      "time": 6.75,
+      "kind": "pickup",
+      "frame": 203,
+      "centerErrorMm": 223.4,
+      "cameraAxisErrorMm": [
+        -55.9,
+        -64.4,
+        -206.5
+      ]
+    },
+    {
+      "time": 7.0,
+      "kind": "pickup",
+      "frame": 210,
+      "centerErrorMm": 185.4,
+      "cameraAxisErrorMm": [
+        -68.1,
+        -56.7,
+        -162.8
+      ]
+    },
+    {
+      "time": 7.25,
+      "kind": "pickup",
+      "frame": 218,
+      "centerErrorMm": 212.4,
+      "cameraAxisErrorMm": [
+        -70.1,
+        -64.3,
+        -189.8
+      ]
+    },
+    {
+      "time": 16.25,
+      "kind": "placement",
+      "frame": 488,
+      "centerErrorMm": 57.6,
+      "cameraAxisErrorMm": [
+        16.8,
+        -1.2,
+        -55.0
+      ]
+    },
+    {
+      "time": 16.5,
+      "kind": "placement",
+      "frame": 495,
+      "centerErrorMm": 59.3,
+      "cameraAxisErrorMm": [
+        9.0,
+        7.8,
+        -58.1
+      ]
+    },
+    {
+      "time": 16.75,
+      "kind": "placement",
+      "frame": 503,
+      "centerErrorMm": 59.9,
+      "cameraAxisErrorMm": [
+        14.4,
+        7.7,
+        -57.6
+      ]
+    },
+    {
+      "time": 17.0,
+      "kind": "placement",
+      "frame": 510,
+      "centerErrorMm": 46.9,
+      "cameraAxisErrorMm": [
+        -7.8,
+        8.5,
+        -45.4
+      ]
+    },
+    {
+      "time": 8.0,
+      "kind": "moving",
+      "frame": 240,
+      "centerErrorMm": 26.4,
+      "cameraAxisErrorMm": [
+        -16.8,
+        15.7,
+        13.0
+      ]
+    },
+    {
+      "time": 10.0,
+      "kind": "moving",
+      "frame": 300,
+      "centerErrorMm": 62.4,
+      "cameraAxisErrorMm": [
+        -9.3,
+        -30.1,
+        -53.8
+      ]
+    },
+    {
+      "time": 11.0,
+      "kind": "moving",
+      "frame": 330,
+      "centerErrorMm": 20.9,
+      "cameraAxisErrorMm": [
+        -0.2,
+        2.2,
+        -20.8
+      ]
+    }
+  ]
+}

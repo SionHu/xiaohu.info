@@ -1,0 +1,183 @@
+{
+  "cameraFrameEstimates": [
+    {
+      "kind": "pickup",
+      "time": 6.75,
+      "centerCameraM": [
+        0.1294771,
+        0.2095234,
+        0.6666176
+      ]
+    },
+    {
+      "kind": "pickup",
+      "time": 7.0,
+      "centerCameraM": [
+        0.1121425,
+        0.2478589,
+        0.6263424
+      ]
+    },
+    {
+      "kind": "pickup",
+      "time": 7.25,
+      "centerCameraM": [
+        0.1363375,
+        0.2562684,
+        0.5366308
+      ]
+    },
+    {
+      "kind": "placement",
+      "time": 16.25,
+      "centerCameraM": [
+        0.1122292,
+        0.2444603,
+        0.6966506
+      ]
+    },
+    {
+      "kind": "placement",
+      "time": 16.5,
+      "centerCameraM": [
+        0.0939803,
+        0.2628686,
+        0.6877946
+      ]
+    },
+    {
+      "kind": "placement",
+      "time": 16.75,
+      "centerCameraM": [
+        0.0734972,
+        0.2708714,
+        0.6831054
+      ]
+    },
+    {
+      "kind": "placement",
+      "time": 17.0,
+      "centerCameraM": [
+        0.0475434,
+        0.2896514,
+        0.7027305
+      ]
+    },
+    {
+      "kind": "moving",
+      "time": 8.0,
+      "centerCameraM": [
+        0.1446011,
+        0.2131453,
+        0.5041355
+      ]
+    },
+    {
+      "kind": "moving",
+      "time": 10.0,
+      "centerCameraM": [
+        0.0686019,
+        0.1054943,
+        0.3214158
+      ]
+    },
+    {
+      "kind": "moving",
+      "time": 11.0,
+      "centerCameraM": [
+        0.0670549,
+        0.1216384,
+        0.3423475
+      ]
+    }
+  ],
+  "input_sha1": "c47f9089d9c944b45592672cb3d2455bcdab1bf4",
+  "image_size": [
+    704,
+    704
+  ],
+  "registered": 49,
+  "points3d": 3408,
+  "staticReprojectionPx": 1.171,
+  "tableWidthScalePriorM": 0.64,
+  "tableLengthM": 0.6997,
+  "tableCornerFitRmsePx": 7.47,
+  "stoolFitRmsMm": 27.21,
+  "heldOutEndpoints": {
+    "pickup_top_center": {
+      "perFramePx": [
+        10.43,
+        9.71,
+        14.27
+      ],
+      "medianPx": 10.43
+    },
+    "placed_front_center": {
+      "perFramePx": [
+        4.24,
+        3.35,
+        2.5,
+        10.38
+      ],
+      "medianPx": 3.8
+    }
+  },
+  "objectKeyframes": [
+    {
+      "time": 8.0,
+      "center": [
+        -0.01403,
+        -0.4186,
+        0.91906
+      ],
+      "quaternionWxyz": [
+        0.777044,
+        0.515356,
+        -0.302029,
+        -0.198467
+      ],
+      "fitPixelRmse": 2.23
+    },
+    {
+      "time": 10.0,
+      "center": [
+        0.09518,
+        -0.14163,
+        1.148
+      ],
+      "quaternionWxyz": [
+        0.508299,
+        0.818393,
+        -0.218646,
+        0.155108
+      ],
+      "fitPixelRmse": 7.88
+    },
+    {
+      "time": 11.0,
+      "center": [
+        0.1068,
+        -0.13929,
+        1.14468
+      ],
+      "quaternionWxyz": [
+        -0.249416,
+        -0.108174,
+        -0.269037,
+        0.923964
+      ],
+      "fitPixelRmse": 3.81
+    }
+  ],
+  "placementYawDeg": 8.66,
+  "endpointSpreadMm": {
+    "pickup": [
+      20.2,
+      27.4
+    ],
+    "placement": [
+      16.1,
+      25.9
+    ]
+  }
+}

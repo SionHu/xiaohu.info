@@ -1,0 +1,39 @@
+---
+layout: default
+title: RGB carton reconstruction benchmark
+---
+<div class="container">
+  <article class="card">
+    <p><a href="../">RGB to Humanoid project</a> · <a href="../sim/?scene=cartons">Original reference replay</a></p>
+    <h1 class="card-title">Can the robot place the carton?</h1>
+    <p>The source shows a worker lifting a milk carton from a stool and laying it on its side on the table. An iiwa arm with a simulated parallel gripper attempts the same transfer with its own motion. The carton is a free object. MuJoCo actuator forces, contacts, and friction determine the result.</p>
+    <p><a href="../sim/benchmark/player.html">Open the robot trial full screen</a></p>
+    <iframe src="../sim/benchmark/player.html" title="Contact-driven MuJoCo carton transfer" style="width:100%;height:68vh;min-height:410px;border:0"></iframe>
+    <p>Try the nominal pose and the pickup offsets. The benchmark checks whether the carton was lifted, rested on its side on the target table, landed within 25 mm and 15° of the estimated goal, and avoided arm contact with the scene. The goal dot marks the estimated placement center. The native physics run passed 8 of 9 initial-position trials. The nominal run ended 3.7 mm from the simulated goal, with 5.8° long-axis error and zero arm–obstacle contacts. A −12 mm Y pickup offset failed.</p>
+  </article>
+  <article class="card">
+    <h2 class="card-title">RGB fit and error checks</h2>
+    <p>Orange marks were annotated in the RGB frames. Green marks show where the fit projects back into the source view. For the two endpoint images, the carton mark in that image was withheld when predicting its position from the other marked views.</p>
+    <div class="row">
+      <figure class="col-md-4"><img class="img-fluid" alt="Carton on the stool with the fitted pickup point projected onto the RGB image" src="../sim/benchmark/overlay-7.00.jpg"><figcaption>Pickup on the stool, 7.00 s</figcaption></figure>
+      <figure class="col-md-4"><img class="img-fluid" alt="Milk carton front with observed and fitted corner outlines in the RGB view" src="../sim/benchmark/overlay-11.00.jpg"><figcaption>Visible carton face, 11.00 s</figcaption></figure>
+      <figure class="col-md-4"><img class="img-fluid" alt="Carton on the tabletop with the projected placement point" src="../sim/benchmark/overlay-16.50.jpg"><figcaption>Placement on the table, 16.50 s</figcaption></figure>
+    </div>
+    <p><a href="../sim/benchmark/reconstruction.json">RGB fit and endpoint metrics</a> · <a href="../sim/benchmark/scene-fit.json">Estimated scene coordinates</a> · <a href="../sim/benchmark/trial.json">Native MuJoCo trial results</a></p>
+    <ul>
+      <li>49 of 49 sampled frames registered in RGB-only fisheye structure from motion. Mean tracked background reprojection error was 1.17 px at 704 × 704.</li>
+      <li>Median leave-one-view-out carton center error was 10.4 px at pickup and 3.8 px at placement. These are image-space checks.</li>
+      <li>Pickup estimates varied by about 20–27 mm across the two horizontal axes under the chosen scale prior. Placement estimates varied by about 16–26 mm.</li>
+      <li>Scale used a 64 cm table-width prior and an estimated carton size. Independent metric measurements are still needed to check real grasp accuracy. The stool-height estimate reached its upper bound, which also makes the pickup height uncertain.</li>
+    </ul>
+    <h3>Independent 3D audit</h3>
+    <p>The frozen RGB result was compared with HOT3D’s object and camera annotations in a separate evaluation process. Median carton-center error was 212 mm at pickup, 26 mm during visible mid-motion, and 59 mm at placement. These values measure the gap to the captured scene. The 3.7 mm simulation result measures how closely the arm reached the estimated target. This version fails the real-scene accuracy requirement for grasp-grade training.</p>
+    <p><a href="../sim/benchmark/pose-audit.json">Frame-by-frame metric audit</a></p>
+  </article>
+  <article class="card">
+    <h2 class="card-title">Source and appearance</h2>
+    <video controls preload="metadata" playsinline src="../sim/episodes/cartons/RGB.mp4" style="width:min(100%,560px)"></video>
+    <p>The milk transfer begins around 7 s and ends around 16 s. The benchmark uses a photographed front face and an RGB wood sample, with simplified geometry and approximated unseen faces. The fitted mid-motion poses are sparse. The robot follows the estimated pickup and placement goals and chooses its own path.</p>
+    <p>Video excerpt from <a href="https://explorer.projectaria.com/hot3d-aria/P0010_41c4c626">Meta Platforms Technologies’ HOT3D sequence P0010_41c4c626</a>, shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a>. The reconstruction and controls used RGB-derived estimates and assumed dimensions. HOT3D annotations and model bounds were read only by the separate audit. Arm geometry comes from the BSD-licensed <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/kuka_iiwa_14">MuJoCo Menagerie LBR iiwa 14 model</a>.</p>
+  </article>
+</div>

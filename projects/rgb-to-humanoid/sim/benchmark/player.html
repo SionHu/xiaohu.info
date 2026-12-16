@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carton transfer physics benchmark</title>
+<link rel="stylesheet" href="player.css">
+<script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
+</head>
+<body>
+<main id="stage">
+  <canvas aria-label="MuJoCo robot and carton"></canvas>
+  <p id="status" role="status">Loading robot and scene…</p>
+</main>
+<form id="controls" autocomplete="off">
+  <button id="play" type="button" disabled>Run transfer</button>
+  <button id="reset" type="button" disabled>Reset</button>
+  <label for="perturbation">Pickup offset</label>
+  <select id="perturbation" disabled></select>
+  <output id="time">0.0 s</output>
+</form>
+<p id="metrics">The actuator-driven rollout reports its measured endpoint error and contacts here.</p>
+<script type="module">
+  try { await import('./player.js?v=1'); }
+  catch (error) {
+    console.error(error);
+    document.getElementById('status').textContent = 'Simulator could not start. Reload or try a browser with WebGL 2 enabled.';
+  }
+</script>
+</body>
+</html>

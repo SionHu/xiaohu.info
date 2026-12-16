@@ -1,0 +1,491 @@
+{
+  "spec": {
+    "source": "P0010_41c4c626",
+    "armBase": [
+      0.1,
+      -0.49,
+      0.6
+    ],
+    "placementCompensation": [
+      0.034,
+      -0.01,
+      0
+    ],
+    "transferYawCompensationDeg": 16,
+    "background": [
+      {
+        "name": "Juice carton",
+        "center": [
+          0.29170673778323863,
+          -0.25545621103416855,
+          0.8325
+        ],
+        "size": [
+          0.06,
+          0.056,
+          0.145
+        ],
+        "color": "#f2a942"
+      },
+      {
+        "name": "Puzzle cube",
+        "center": [
+          0.6460386711838025,
+          -0.15368170394019487,
+          0.7875
+        ],
+        "size": [
+          0.055,
+          0.055,
+          0.055
+        ],
+        "color": "#358765"
+      }
+    ],
+    "supports": [
+      {
+        "center": [
+          0.39,
+          0,
+          0.745
+        ],
+        "size": [
+          0.6996508468709508,
+          0.64,
+          0.03
+        ]
+      },
+      {
+        "center": [
+          -0.1537173518618046,
+          -0.29680622844510685,
+          0.6649999999999798
+        ],
+        "radius": 0.17179913662391708,
+        "height": 0.03
+      }
+    ],
+    "carton": {
+      "size": [
+        0.067,
+        0.07,
+        0.174
+      ],
+      "color": "#db3d4e",
+      "initial": [
+        -0.19232857089326655,
+        -0.2806631684474669,
+        0.7669999999999798,
+        0
+      ],
+      "goal": [
+        0.5028139913719174,
+        -0.002097673746352587,
+        0.795,
+        90
+      ],
+      "placementYawDeg": 8.655982218662011
+    }
+  },
+  "stages": [
+    [
+      1.0,
+      "Approach"
+    ],
+    [
+      2.1,
+      "Descend"
+    ],
+    [
+      2.8,
+      "Close fingers"
+    ],
+    [
+      4.1,
+      "Lift"
+    ],
+    [
+      5.6,
+      "Transfer"
+    ],
+    [
+      7.1,
+      "Turn above table"
+    ],
+    [
+      7.8,
+      "Stabilize grasp"
+    ],
+    [
+      9.1,
+      "Place on side"
+    ],
+    [
+      9.9,
+      "Release"
+    ],
+    [
+      11.0,
+      "Withdraw"
+    ],
+    [
+      12.0,
+      "Settle"
+    ]
+  ],
+  "visual": [
+    [
+      1,
+      "iiwa-link_0.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      2,
+      "iiwa-link_1.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      3,
+      "iiwa-link_2_orange.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#f57925"
+    ],
+    [
+      3,
+      "iiwa-link_2_grey.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      4,
+      "iiwa-link_3.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      4,
+      "iiwa-band.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      4,
+      "iiwa-kuka.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#313941"
+    ],
+    [
+      5,
+      "iiwa-link_4_orange.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#f57925"
+    ],
+    [
+      5,
+      "iiwa-link_4_grey.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      6,
+      "iiwa-link_5.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      6,
+      "iiwa-band.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      6,
+      "iiwa-kuka.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#313941"
+    ],
+    [
+      7,
+      "iiwa-link_6_orange.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#f57925"
+    ],
+    [
+      7,
+      "iiwa-link_6_grey.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ],
+    [
+      8,
+      "iiwa-link_7.stl",
+      [
+        0,
+        0,
+        0
+      ],
+      0.8,
+      "#bcc5cc"
+    ]
+  ],
+  "base": 1,
+  "gripper": [
+    9,
+    10,
+    11
+  ],
+  "object": 12,
+  "trials": [
+    {
+      "offset_mm": [
+        0,
+        0
+      ],
+      "end": [
+        0.5006,
+        0.0008,
+        0.795
+      ],
+      "endpointErrorMm": 3.7,
+      "axisErrorDeg": 5.8,
+      "bothPadContactSeconds": 6.338,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        5,
+        0
+      ],
+      "end": [
+        0.4982,
+        0.0006,
+        0.795
+      ],
+      "endpointErrorMm": 5.3,
+      "axisErrorDeg": 5.8,
+      "bothPadContactSeconds": 6.3,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        -5,
+        0
+      ],
+      "end": [
+        0.4966,
+        0.0006,
+        0.795
+      ],
+      "endpointErrorMm": 6.7,
+      "axisErrorDeg": 6.0,
+      "bothPadContactSeconds": 6.344,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        0,
+        5
+      ],
+      "end": [
+        0.4839,
+        0.0028,
+        0.795
+      ],
+      "endpointErrorMm": 19.6,
+      "axisErrorDeg": 3.5,
+      "bothPadContactSeconds": 6.296,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        0,
+        -5
+      ],
+      "end": [
+        0.4975,
+        0.0006,
+        0.795
+      ],
+      "endpointErrorMm": 5.9,
+      "axisErrorDeg": 5.8,
+      "bothPadContactSeconds": 6.296,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        12,
+        0
+      ],
+      "end": [
+        0.4933,
+        0.0022,
+        0.795
+      ],
+      "endpointErrorMm": 10.4,
+      "axisErrorDeg": 6.2,
+      "bothPadContactSeconds": 6.268,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        -12,
+        0
+      ],
+      "end": [
+        0.4957,
+        -0.0003,
+        0.795
+      ],
+      "endpointErrorMm": 7.3,
+      "axisErrorDeg": 5.4,
+      "bothPadContactSeconds": 6.37,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        0,
+        12
+      ],
+      "end": [
+        0.4967,
+        0.0001,
+        0.795
+      ],
+      "endpointErrorMm": 6.5,
+      "axisErrorDeg": 5.3,
+      "bothPadContactSeconds": 6.308,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": true,
+      "onSide": true,
+      "success": true
+    },
+    {
+      "offset_mm": [
+        0,
+        -12
+      ],
+      "end": [
+        0.0358,
+        0.0256,
+        0.035
+      ],
+      "endpointErrorMm": 892.5,
+      "axisErrorDeg": 49.0,
+      "bothPadContactSeconds": 3.732,
+      "supportCollisionSeconds": 0.0,
+      "onTargetSupport": false,
+      "onSide": true,
+      "success": false
+    }
+  ],
+  "fps": 50,
+  "steps": 601,
+  "contactGeomIds": {
+    "carton": 54,
+    "pads": [
+      52,
+      53
+    ],
+    "supports": [
+      1,
+      2
+    ],
+    "obstacles": [
+      3,
+      4
+    ]
+  }
+}
