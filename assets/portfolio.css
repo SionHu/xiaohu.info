@@ -1,0 +1,15 @@
+:root{color-scheme:light;--ink:#15283a;--muted:#475b6e;--line:#b8c9d6;--accent:#16449a;--paper:#eef5f9}
+*{box-sizing:border-box}
+body{margin:auto;width:min(100% - 2.5rem,66rem);font:1.05rem/1.65 "Avenir Next",Avenir,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:var(--accent);text-underline-offset:.25em}a:hover{text-decoration-thickness:.15em}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.site-header,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+nav,.links{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem}.name{font-weight:750;color:var(--ink);text-decoration:none}
+[aria-current=page]{font-weight:750}.intro{padding:clamp(2rem,7vw,5rem) 0 2rem}
+h1,h2,p{margin:0 0 .75rem}h1,h2{line-height:1.06;letter-spacing:-.045em}
+h1{font-size:clamp(2.7rem,8vw,6rem)}h2{font-size:clamp(1.65rem,4vw,2.5rem)}
+p{max-width:63ch;color:var(--muted)}.intro p{font-size:clamp(1.1rem,2.5vw,1.35rem)}
+.feature{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(1rem,4vw,3rem);padding:1.4rem 0 2.5rem;border-top:1px solid var(--line)}
+.feature img{display:block;width:100%;height:auto;border-radius:6px}.label{font-size:.9rem;font-weight:700;color:var(--accent)}
+footer{border-top:1px solid var(--line);border-bottom:0;font-size:.9rem}
+@media(max-width:650px){.feature{grid-template-columns:1fr}.site-header{align-items:baseline;flex-wrap:wrap}}

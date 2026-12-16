@@ -1,0 +1,113 @@
+import load from './mujoco.js'
+export async function create(xml,plan,motion){
+ const mj=await load(), M=mj.MjModel.from_xml_string(xml),D=new mj.MjData(M)
+ const {events,fps}=plan,dt=.004, end=121.3
+ const stride=M.nq-42,vel=stride-1,prop=M.nbody-9,wrists=plan.wrists||[23,37],pads=plan.pads||3,first=6+2*pads
+ const centers=plan.centers||[[.134,-.049,0],[.134,.049,0]]
+ function tool(j,e,a){
+  const id=wrists[j],c=centers[j],X=D.xpos,A=D.xmat,angle=a[3]*Math.PI/180
+  const off=e.i!==5?[0,0,0]:plan.mode==='dex1'?[0,-.162*Math.sin(angle),.162*Math.cos(angle)]:[0,0,.05]
+  if(plan.spacing){
+   const u=tick*dt*fps,k=Math.floor(u),a=plan.spacing[k]||0,b=plan.spacing[k+1]||0
+   const separation=(a+(b-a)*(u-k))*(j===0?1:-1)
+   off[1]-=separation*Math.sin(angle);off[2]+=separation*Math.cos(angle)
+  }
+  return [0,1,2].map(l=>X[3*id+l]+c[0]*A[9*id+3*l]+c[1]*A[9*id+3*l+1]-off[l])
+ }
+ let assist=true,tick=0, free=false,drag=null
+ function robot(t){
+  let f=Math.min(t*fps,motion.length/stride-1.001),i=Math.floor(f),a=f-i
+  const q=D.qpos
+  for(let j=0;j<stride;j++) q[j]=motion[i*stride+j]*(1-a)+motion[i*stride+j+stride]*a
+  const v=D.qvel;v.fill(0,0,vel)
+  if(!free)for(let j=0;j<vel;j++){if(j>=3&&j<6)continue;const h=i*stride+j+(j>=6?1:0);v[j]=fps*(motion[h+stride]-motion[h])}
+ }
+ function pose(i,p){
+  let [x,y,z,r]=p,h=r*Math.PI/360
+  D.qpos.set([x/100,y/100,.76+z/100,Math.cos(h),Math.sin(h),0,0],stride+7*i)
+  D.qvel.fill(0,vel+6*i,vel+6+6*i)
+ }
+ function sample(e,t){
+  let n=e.pts.length-1,v=Math.max(0,Math.min(1,(t-e.t)/(e.u-e.t)))*n,i=Math.min(n-1,Math.floor(v)),a=v-i
+  return e.pts[i].map((x,j)=>x+(e.pts[i+1][j]-x)*a*a*(3-2*a))
+ }
+ // Cartesian grip servo. The six props remain free joints throughout integration.
+ function grip(e,a){
+  // Two hand grasp centers in wrist-yaw coordinates. Select the closer hand at handoff.
+  let best=Infinity,target
+  for(let j=0;j<2;j++){
+   const point=tool(j,e,a)
+   const d=Math.hypot(...point.map((x,l)=>x-a[l]/100-(l===2?.76:0)))
+   if(d<best){best=d;target=point}
+  }
+  return {best,target}
+ }
+ const engaged=new Set()
+ let maxGap=0,misses=0
+ function guide(e,t){
+  const i=e.i,k=stride+7*i,j=vel+6*i,q=D.qpos,v=D.qvel,F=D.qfrc_applied
+  const a=sample(e,t),b=sample(e,t+dt),mass=M.body_mass[i+prop]
+  const {best,target}=grip(e,a)
+  maxGap=Math.max(maxGap,best)
+  if(best>.045||Math.hypot(...target.map((x,l)=>x-q[k+l]))>.055){misses++;return}
+  for(let l=0;l<3;l++){
+   const reference=a[l]/100+(l===2?.76:0)
+   const weight=Math.max(0,Math.min(1,(e.u-t-.065)/.12,(t-e.t)/.1))
+   const error=reference+weight*(target[l]-reference)-q[k+l]
+   const speed=(b[l]-a[l])/(100*dt)
+   F[j+l]=mass*(14400*error+220*(speed-v[j+l])+(l===2?9.81:0))
+  }
+  const h=a[3]*Math.PI/360,c=Math.cos(h),s=Math.sin(h)
+  const [w,x,y,z]=q.subarray(k+3,k+7)
+  const err=[s*w-c*x,-c*y-s*z,s*y-c*z]
+  for(let l=0;l<3;l++){
+   const speed=l===0?(b[3]-a[3])*Math.PI/(180*dt):0
+   F[j+3+l]=M.body_inertia[(i+prop)*3+l]*((plan.mode==='dex1'?66000:28800)*err[l]+220*(speed-v[j+3+l]))
+  }
+ }
+ function contacts(t){
+  // Only enable fingertip interaction with the selected pickup during assisted replay.
+  const mask=M.geom_conaffinity
+  mask.fill(free||!assist?504:0,6,first)
+  if(free||!assist)return
+  for(const e of events)if(t>=e.t&&t<e.u-.055){
+   const a=sample(e,t)
+   for(let j=0;j<2;j++){
+    const point=tool(j,e,a),offset=6+pads*j
+    if(Math.hypot(...point.map((x,l)=>x-a[l]/100-(l===2?.76:0)))<.026)
+     mask.fill(8<<e.i,offset,offset+pads)
+   }
+  }
+ }
+ function step(){
+  if(!free&&tick*dt>=end)return
+  let t=tick*dt
+  robot(t);mj.mj_kinematics(M,D);contacts(t);D.qfrc_applied.fill(0)
+  if(free){if(drag)pose(drag.i,drag.p)}
+  else if(assist)for(let e of events)if(t>=e.t-1e-7&&t<e.u){
+   // A real pad collision must initiate each assisted grasp.
+   if(!engaged.has(e)){
+    mj.mj_forward(M,D)
+    const list=D.contact
+    for(let k=0;k<D.ncon;k++){
+     const c=list.get(k),a=Math.min(c.geom1,c.geom2),b=Math.max(c.geom1,c.geom2)
+     if(a>=6&&a<first&&Math.min(5,b-first)===e.i&&c.dist<=0)engaged.add(e)
+     c.delete()
+    }
+    list.delete()
+   }
+   if(engaged.has(e))guide(e,t)
+  }
+  mj.mj_step(M,D)
+  if(!free)tick++
+  robot(tick*dt)
+  if(free&&drag)pose(drag.i,drag.p)
+ }
+ function seek(t){
+  free=false;drag=null;engaged.clear();mj.mj_resetData(M,D);tick=Math.round(t/dt)
+  for(let e of events)if(e.t<=t)pose(e.i,sample(e,t))
+  robot(t);mj.mj_kinematics(M,D);contacts(t);mj.mj_forward(M,D)
+ }
+ seek(0)
+ return {M,D,stride,prop,first,get pickups(){return engaged.size},get assist(){return assist},set assist(v){assist=v},get maxGap(){return maxGap},get misses(){return misses},step,seek,forward:()=>mj.mj_forward(M,D),get time(){return tick*dt},get free(){return free},set free(v){free=v},set drag(v){drag=v},pose,end}
+}
