@@ -161,21 +161,28 @@ function show(){
  ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Exit free play':'Free play';ui.tools.hidden=!sim.free
  ui.hint.textContent=!sim.assist?'Contacts only · Grasp forces disabled · Objects can slip or fall':sim.free?'Drag to move · Scroll while holding to change height · Release to drop':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
-function media(){
+let lastVideoSeek = -Infinity
+function media(forceSeek = false){
  if(video.hidden)return
- if(video.readyState>=1&&Math.abs(video.currentTime-sim.time)>.14)video.currentTime=sim.time
+ const now = performance.now()
+ const drift = Math.abs(video.currentTime - sim.time)
+ if (video.readyState >= 1 && (forceSeek || (!video.seeking &&
+    drift > (playing ? 0.35 : 0.04) && now - lastVideoSeek > 750))) {
+  video.currentTime = sim.time
+  lastVideoSeek = now
+ }
  video.playbackRate=parseFloat(ui.speed.value)
  if(playing&&video.paused)video.play().catch(()=>{});else if(!playing)video.pause()
 }
-video.addEventListener('loadedmetadata',media)
-function seek(t){held=null;sim.seek(t);sync();media();show()}
+video.addEventListener('loadedmetadata',()=>media(true))
+function seek(t){held=null;sim.seek(t);sync();media(true);show()}
 function free(){playing=false;sim.free=true;media();show()}
 ui.mode.onclick=()=>sim.free?seek(sim.time):free()
 ui.play.onclick=()=>{if(sim.free||sim.time>=sim.end)seek(sim.time>=sim.end?0:sim.time);playing=!playing;media();show()}
 ui.reset.onclick=()=>{playing=false;seek(0)}
 ui.timeline.oninput=()=>seek(+ui.timeline.value)
 ui.tasks.onchange=()=>{if(ui.tasks.value!==''){seek(plan.events[+ui.tasks.value].t);ui.tasks.value=''}}
-ui.rgb.onclick=()=>{video.hidden=!video.hidden;ui.rgb.classList.toggle('active',!video.hidden);if(video.hidden)video.pause();else {if(video.networkState===0)video.load();media()}}
+ui.rgb.onclick=()=>{video.hidden=!video.hidden;ui.rgb.classList.toggle('active',!video.hidden);if(video.hidden)video.pause();else {if(video.readyState===0){video.preload='auto';video.load()}media(true)}}
 const offset=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0),pt=new T.Vector3()
 function cast(e){let r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),cam)}
 function lift(i){
