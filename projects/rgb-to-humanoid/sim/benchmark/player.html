@@ -18,13 +18,14 @@
   <button id="reset" type="button" disabled>Reset</button>
   <label for="perturbation">Pickup offset</label>
   <select id="perturbation" disabled></select>
+  <button id="room" type="button" hidden>Room scan</button>
   <button id="rgb" type="button" hidden>RGB video</button>
   <button id="recorded" type="button" hidden>Watch recorded motion</button>
   <output id="time">0.0 s</output>
 </form>
 <p id="metrics">The actuator-driven rollout reports its measured endpoint error and contacts here.</p>
 <script type="module">
-  try { await import('./player.js?v=4'); }
+  try { await import('./player.js?v=5'); }
   catch (error) {
     console.error(error);
     document.getElementById('status').textContent = 'Simulator could not start. Reload or try a browser with WebGL 2 enabled.';

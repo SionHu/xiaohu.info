@@ -161,6 +161,7 @@ def main(source,rectified,output):
          source='HOT3D camera poses, nominal intrinsics, object tracks and mesh bounding boxes',
          table='Support surfaces reconstructed from RGB landmark observations and reference camera poses. The stool height uses the measured resting carton underside. The tabletop collision footprint includes the tracked footprints of resting tabletop props. Table origin is arbitrary.',
          trackedFrames=len(trajectory))
+    (output/'world-alignment.json').write_text(json.dumps(dict(axes=basis.tolist(),anchorWorld=old_center.tolist(),anchorScene=center.tolist()))+'\n')
     (output/'reference-scene.json').write_text(json.dumps(specification,indent=2)+'\n')
     (output/'reference-report.json').write_text(json.dumps(report,indent=2)+'\n')
     (output/'reference-motion.json').write_text(json.dumps(trajectory,separators=(',',':'))+'\n')

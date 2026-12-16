@@ -20,6 +20,7 @@ const choice = !episode && params.get('robot') === 'iiwa' ? 'iiwa' : 'gantry';
 const dataPath = referenceMode ? referencePath + choice + '/' : '';
 const video = document.getElementById('source-rgb');
 const videoButton = document.getElementById('rgb');
+const roomButton = document.getElementById('room');
 
 
 async function asset(file, format) {
@@ -87,7 +88,7 @@ const [wood, milk] = await Promise.all([texture('table-surface.jpg'), texture('m
   ...run.visual.map(async ([id, file, offset, , color]) =>
     shape(bodies[id], await loader.loadAsync('../meshes/' + file), color, offset))
 ]);
-box(scene, [10, 10, .035], 0xb8c1ce, [0, 0, -.018]);
+const floor=box(scene, [10, 10, .035], 0xb8c1ce, [0, 0, -.018]);
 const grid = new T.GridHelper(10, 100, 0xc9d1da, 0xe0e7ef);
 grid.rotation.x = Math.PI / 2;
 grid.position.z = .0005;
@@ -323,6 +324,39 @@ if(recordedMotion){
     for(let i=0;i<bodies.length;i++)bodies[i].visible=i===run.object;
     status.textContent='HOT3D tracked motion';
     report.textContent='Measured object poses from the annotated recording. Run transfer to return to the actuator-driven trial.';
+  };
+}
+let roomScan;
+if(referenceMode&&!episode){
+  roomButton.hidden=false;
+  roomButton.setAttribute('aria-pressed','false');
+  roomButton.onclick=async()=>{
+    let enabled=roomButton.getAttribute('aria-pressed')!=='true';
+    roomButton.disabled=true;
+    try{
+      if(enabled&&!roomScan){
+        const cloud=await asset(referencePath+'room-points.json','json');
+        const geom=new T.BufferGeometry();
+        geom.setAttribute('position',new T.Float32BufferAttribute(cloud.positions,3));
+        const colors=new Float32Array(cloud.colors.length);
+        const linear=new Float32Array(256);
+        for(let i=0;i<256;i++){
+          const s=i/255;
+          linear[i]=s<=.04045?s/12.92:Math.pow((s+.055)/1.055,2.4);
+        }
+        for(let i=0;i<cloud.colors.length;i++)colors[i]=linear[cloud.colors[i]];
+        geom.setAttribute('color',new T.BufferAttribute(colors,3));
+        roomScan=new T.Points(geom,new T.PointsMaterial({size:.019,vertexColors:true,transparent:true,opacity:.75}));
+        scene.add(roomScan);
+      }
+      if(roomScan)roomScan.visible=enabled;
+      floor.visible=grid.visible=!enabled;
+      roomButton.textContent=enabled?'Hide room scan':'Room scan';
+      roomButton.setAttribute('aria-pressed',String(enabled));
+    }catch(error){
+      console.error(error);
+      roomButton.textContent='Room scan unavailable';
+    }finally{roomButton.disabled=false;}
   };
 }
 videoButton.onclick=()=>{

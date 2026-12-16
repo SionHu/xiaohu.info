@@ -42,7 +42,7 @@ title: RGB carton reconstruction benchmark
       <li><strong>Reference scene, iiwa.</strong> The current path grasps and lifts but fails the placement criteria. <a href="../sim/benchmark/reference/iiwa/trial.json">Trial results</a>.</li>
       <li><strong>RGB-only estimate, iiwa.</strong> Passed eight of nine simulated offsets. Its nominal run landed 3.7 mm from the estimated destination. A −12 mm Y offset failed. <a href="../sim/benchmark/trial.json">Trial results</a>.</li>
     </ul>
-    <p>Each trial scores lift, final support contact, position, orientation, and collisions. The reference scene combines HOT3D object tracks and vertex-colored meshes with tabletop and stool surfaces fitted from calibrated RGB. In the milk-carton scene, the detected stool-rim points fit the reconstructed rim with a 7.5 mm RMS residual. The room and supports still use simplified geometry. <a href="../sim/benchmark/reference/reference-report.json">Reference geometry and provenance</a>.</p>
+    <p>Each trial scores lift, final support contact, position, orientation, and collisions. The reference scene combines HOT3D object tracks and vertex-colored meshes with tabletop and stool surfaces fitted from calibrated RGB. In the milk-carton scene, the detected stool-rim points fit the reconstructed rim with a 7.5 mm RMS residual. For the milk-carton scene, Room scan overlays about 40,000 measured points colored from 17 RGB views. The scan is visual only. Support and obstacle collision geometry remains simplified. <a href="../sim/benchmark/reference/reference-report.json">Reference geometry and provenance</a>.</p>
   </article>
   <article class="card">
     <h2 class="card-title">Strict RGB-only fit and error checks</h2>
