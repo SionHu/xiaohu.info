@@ -1,29 +1,25 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs?v=3'
+import {create} from './engine.mjs?v=7'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
 const params=new URLSearchParams(location.search)
-const episode=['desk','cartons','birdhouse'].includes(params.get('scene'))?params.get('scene'):''
-ui.episode.value=episode
 const model=['dex1','brainco'].includes(params.get('hand'))?params.get('hand'):'dex3'
 ui.hand.value=model
 const alt=model!=='dex3'
 const variant=model
-ui.csv.hidden=Boolean(episode)
 ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
 async function asset(file,format){
- const response=await fetch(file)
+ const response=await fetch(file+'?v=7')
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
  return response[format]()
 }
-const prefix='episodes/'+episode+'/'+variant
 const [xml,plan,buf]=await Promise.all([
- asset(episode?prefix+'.xml':alt?variant+'.xml':'scene.xml','text'),
- asset(episode?prefix+'.json':alt?variant+'.json':'plan.json','json'),
- asset(episode?prefix+'.bin':alt?variant+'.bin':'motion.bin','arrayBuffer')
+ asset(alt?variant+'.xml':'scene.xml','text'),
+ asset(alt?variant+'.json':'plan.json','json'),
+ asset(alt?variant+'.bin':'motion.bin','arrayBuffer')
 ])
 const sim=await create(xml,plan,new Float32Array(buf)), {D}=sim
 T.Object3D.DEFAULT_UP.set(0,0,1)
@@ -177,13 +173,13 @@ function sync(){
  const x=D.xpos,q=D.xquat
  for(let i=1;i<sim.M.nbody;i++){bodies[i].position.fromArray(x,3*i);bodies[i].quaternion.set(q[4*i+1],q[4*i+2],q[4*i+3],q[4*i])}
 }
-const views=[[1.47,-.88,1.61,.19,-.07,.96],[.96,.51,1.34,.32,-.07,.882],[.31,0,2.42,.30,-.07,.78],[1.96,-1.68,1.49,.16,-.07,.68]]
+const views=[[1.47,-.88,1.61,.19,-.07,.96],[.96,.51,1.34,.32,-.07,.882],[.31,0,2.42,.30,-.07,.78],[-.92,-.72,1.98,.24,-.08,.91]]
 let ego=false,closeup=false,view=3
 function follow(){
  const current=plan.events.findLast(e=>e.t<=sim.time)||plan.events[0]
  const p=props[current.i].position
  controls.target.copy(p)
- cam.position.copy(p).add(new T.Vector3(.395,-.105,.245))
+ cam.position.copy(p).add(new T.Vector3(-.395,-.105,.245))
  cam.lookAt(p)
 }
 function eyes(){
@@ -205,7 +201,6 @@ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>camera(i))
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;cam.aspect=w/h;cam.fov=ego?85:cam.aspect<1?59:37;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(canvas);resize();camera(Math.max(0,Math.min(5,parseInt(params.get("view")||"3")||0)))
 const video=$('video')
-if(episode)video.src='episodes/'+episode+'/RGB.mp4'
 ui.timeline.max=sim.end
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 let playing=false,held=null,dragging=false,acc=0,last=performance.now()
@@ -226,7 +221,7 @@ function media(forceSeek = false){
  const now = performance.now()
  const drift = Math.abs(video.currentTime - sim.time)
  if (video.readyState >= 1 && (forceSeek || (!video.seeking &&
-    drift > (playing ? 0.35 : 0.04) && now - lastVideoSeek > 750))) {
+    drift > (playing ? 0.12 : 0.04) && now - lastVideoSeek > 300))) {
   video.currentTime = sim.time
   lastVideoSeek = now
  }
@@ -279,12 +274,11 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'5',scene:ui.episode.value,hand:ui.hand.value,t:ui.episode.value===episode?sim.time.toFixed(3):0,view,assist:ui.episode.value===episode?(sim.reference?'reference':sim.assist?'on':'off'):(ui.episode.value?'reference':'on'),video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'7',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
-ui.episode.onchange=changeVariant
 ui.hand.onchange=changeVariant
-const selectedMode=params.get('assist')||(episode?'reference':'on')
+const selectedMode=params.get('assist')||'on'
 if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }

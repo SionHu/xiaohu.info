@@ -16,15 +16,8 @@ description: An interactive MuJoCo demo reconstructing a tabletop task from egoc
 </section>
 
 <section class="mt-4">
-  <h2>Carton reconstruction benchmark</h2>
-  <p><a href="./benchmark/">Run four actuator-driven HOT3D tasks and inspect the RGB-only comparison.</a> The robot grasps free objects and tries to place them at measured destinations. The benchmark compares placement error, grasp contact, and unwanted collisions. The separate RGB-only trial shows the reconstruction gap.</p>
-  <h2>HOT3D scenes</h2>
-  <ul>
-    <li><a href="./sim/">Original kitchen</a> · 2:01 · <a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Source</a></li>
-    <li><a href="./sim/?scene=desk">Puzzle cube, mug and mouse</a> · 0:24 excerpt starting at 0:24 · <a href="https://explorer.projectaria.com/hot3d-aria/P0015_dbe00981">Source</a></li>
-    <li><a href="./sim/?scene=cartons">Juice, milk and wooden holder</a> · 0:28 excerpt starting at 0:00 · <a href="https://explorer.projectaria.com/hot3d-aria/P0010_41c4c626">Source</a></li>
-    <li><a href="./sim/?scene=birdhouse">Toy house and mug transfer</a> · 0:24 excerpt starting at 0:07 · <a href="https://explorer.projectaria.com/hot3d-aria/P0011_ad5f7dee">Source</a></li>
-  </ul>
-  <p>The three excerpts have manually estimated object poses and timings from RGB frames. The videos were trimmed and resized from Meta Platforms Technologies’ HOT3D RGB sequences under the same <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> license. No HOT3D tracking data or object meshes were used.</p>
-  <p>RGB reference mode prescribes the estimated object motion for comparison. Use Contacts only to see what the fitted motion achieves through contact, or Free play to move the props in MuJoCo. The new clips cover selected actions. Puzzle face turns and individual finger contacts were left out.</p>
+  <h2>Original kitchen</h2>
+  <p><a href="./sim/?t=26&amp;video=1">Compare the double pour with RGB</a> · <a href="./sim/?t=61&amp;video=1">Watch the later tabletop pour</a></p>
+  <p>The default camera looks over the G1’s shoulder so left and right match the recording. RGB reference mode prescribes object poses. Grip assist uses MuJoCo contacts and guiding forces.</p>
+  <p><a href="./benchmark/">Kitchen benchmark</a> · Test the tomato can lift and return with a Cartesian gantry using HOT3D tracking data.</p>
 </section>

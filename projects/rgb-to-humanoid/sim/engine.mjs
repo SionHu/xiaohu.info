@@ -83,7 +83,20 @@ export async function create(xml,plan,motion){
   if(!free&&tick*dt>=end)return
   let t=tick*dt
   robot(t);mj.mj_kinematics(M,D);contacts(t);D.qfrc_applied.fill(0)
-  if(free){if(drag)pose(drag.i,drag.p)}
+  if(free){
+   // A bounded spring lets contacts oppose the cursor even during rapid drags.
+   if(drag){
+    const {i,p}=drag,k=stride+7*i,j=vel+6*i,h=p[3]*Math.PI/360
+    const [w,x,y,z]=D.qpos.subarray(k+3,k+7),c=Math.cos(h),sn=Math.sin(h)
+    const diff=[sn*w-c*x,-c*y+sn*z,-sn*y-c*z],sign=c*w+sn*x<0?-1:1
+    for(let l=0;l<3;l++){
+     const delta=p[l]/100+(l===2?.76:0)-D.qpos[k+l]
+     const speed=Math.max(-1.2,Math.min(1.2,30*delta))
+     D.qfrc_applied[j+l]=M.body_mass[prop+i]*(65*(speed-D.qvel[j+l])+(l===2?9.81:0))
+     D.qfrc_applied[j+3+l]=M.body_inertia[3*(prop+i)+l]*(1500*sign*diff[l]-55*D.qvel[j+l+3])
+    }
+   }
+  }
   else if(!reference&&assist)for(let e of events)if(t>=e.t-1e-7&&t<e.u){
    // A real pad collision must initiate each assisted grasp.
    if(!engaged.has(e)){
@@ -104,7 +117,7 @@ export async function create(xml,plan,motion){
    if(reference)referenceObjects(tick*dt)
   }
   robot(tick*dt)
-  if(free&&drag)pose(drag.i,drag.p)
+
  }
  function referenceObjects(t){
   for(let i=0;i<count;i++){

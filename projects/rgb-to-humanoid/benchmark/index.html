@@ -1,68 +1,15 @@
 ---
 layout: default
-title: RGB carton reconstruction benchmark
+title: HOT3D kitchen benchmark
 ---
-<div class="container">
-  <article class="card">
-    <p><a href="../">RGB to Humanoid project</a> · <a href="../sim/?scene=cartons">Original reference replay</a></p>
-    <h1 class="card-title">Can the robot place the recorded objects?</h1>
-    <p>The source shows a worker lifting a milk carton from a stool and laying it on its side on the table. The robot uses its own motion to accomplish the recorded goal. During a trial the carton is a free object, and MuJoCo actuator forces, contacts, and friction determine the result.</p>
-    <p><label for="benchmark-mode">Scene and robot</label>
-      <select id="benchmark-mode" class="custom-select" style="width:auto">
-        <option value="?scene=reference&amp;robot=gantry">HOT3D milk carton · Cartesian gantry</option>
-        <option value="?scene=reference&amp;episode=kitchen">HOT3D tomato can · Cartesian gantry</option>
-        <option value="?scene=reference&amp;episode=desk">HOT3D white mug · Cartesian gantry</option>
-        <option value="?scene=reference&amp;episode=birdhouse">HOT3D black cup · Cartesian gantry</option>
-      </select>
+<div class="container"><article class="card">
+<p><a href="../">Project details</a> · <a href="../sim/">G1 kitchen simulator</a></p>
+<h1 class="card-title">Kitchen benchmark</h1>
+<p>Compare the recorded tomato can motion with a MuJoCo gantry trial. The target uses HOT3D object tracking. Errors are measured in simulation.</p>
       <a id="benchmark-full" href="../sim/benchmark/player.html?scene=reference&amp;robot=gantry">Open full screen</a>
-    </p>
-    <iframe id="benchmark-frame" src="../sim/benchmark/player.html?scene=reference&amp;robot=gantry" title="Contact-driven MuJoCo carton transfer" style="width:100%;height:68vh;min-height:410px;border:0"></iframe>
-    <script>
-    document.getElementById('benchmark-mode').addEventListener('change',function(){
-      const url='../sim/benchmark/player.html'+this.value;
-      document.getElementById('benchmark-frame').src=url;
-      document.getElementById('benchmark-full').href=url;
-    });
-    </script>
-    <p>In a reference scene, choose <strong>Watch recorded motion</strong> to see the tracked objects move through the original excerpt, then toggle synchronized RGB. Choose <strong>Run transfer</strong> to run the robot with physics.</p>
-    <h2>Measured destination trials</h2>
-    <p>Each gantry trial picks one object and places it at the recorded task destination. The robot chooses its own approach and transfer path.</p>
+    <iframe id="benchmark-frame" src="../sim/benchmark/player.html?scene=reference&amp;robot=gantry" title="Contact-driven MuJoCo tomato can transfer" style="width:100%;height:68vh;min-height:410px;border:0"></iframe>
     <table class="table">
       <thead><tr><th>Recorded task</th><th>Nominal position error</th><th>Orientation error</th><th>Passing offsets</th><th>Data</th></tr></thead>
       <tbody>
-        <tr><td><a href="../sim/benchmark/player.html?scene=reference&amp;robot=gantry">Milk carton to table</a></td><td>2.9 mm</td><td>3.7°</td><td>9 / 9</td><td><a href="../sim/benchmark/reference/gantry/trial.json">Results</a></td></tr>
         <tr><td><a href="../sim/benchmark/player.html?scene=reference&amp;robot=gantry&amp;episode=kitchen">Tomato can lift and return</a></td><td>1.1 mm</td><td>1.2°</td><td>9 / 9</td><td><a href="../sim/benchmark/reference-kitchen/gantry/trial.json">Results</a></td></tr>
-        <tr><td><a href="../sim/benchmark/player.html?scene=reference&amp;robot=gantry&amp;episode=desk">White mug transfer</a></td><td>2.0 mm</td><td>1.9°</td><td>8 / 9</td><td><a href="../sim/benchmark/reference-desk/gantry/trial.json">Results</a></td></tr>
-        <tr><td><a href="../sim/benchmark/player.html?scene=reference&amp;robot=gantry&amp;episode=birdhouse">Black cup to stool</a></td><td>3.5 mm</td><td>3.2°</td><td>9 / 9</td><td><a href="../sim/benchmark/reference-birdhouse/gantry/trial.json">Results</a></td></tr>
-      </tbody>
-    </table>
-    <p>Each trial scores lift, final support contact, position, orientation, and collisions. The reference scene combines HOT3D object tracks and vertex-colored meshes with tabletop and stool surfaces fitted from calibrated RGB. In the milk-carton scene, the detected stool-rim points fit the reconstructed rim with a 7.5 mm RMS residual. For the milk-carton scene, Room scan overlays about 40,000 measured points colored from 17 RGB views. The scan is visual only. Support and obstacle collision geometry remains simplified. <a href="../sim/benchmark/reference/reference-report.json">Reference geometry and provenance</a>.</p>
-  </article>
-  <article class="card">
-    <h2 class="card-title">Strict RGB-only fit and error checks</h2>
-    <p>Orange marks were annotated in the RGB frames. Green marks show where the fit projects back into the source view. For the two endpoint images, the carton mark in that image was withheld when predicting its position from the other marked views.</p>
-    <div class="row">
-      <figure class="col-md-4"><img class="img-fluid" alt="Carton on the stool with the fitted pickup point projected onto the RGB image" src="../sim/benchmark/overlay-7.00.jpg"><figcaption>Pickup on the stool, 7.00 s</figcaption></figure>
-      <figure class="col-md-4"><img class="img-fluid" alt="Milk carton front with observed and fitted corner outlines in the RGB view" src="../sim/benchmark/overlay-11.00.jpg"><figcaption>Visible carton face, 11.00 s</figcaption></figure>
-      <figure class="col-md-4"><img class="img-fluid" alt="Carton on the tabletop with the projected placement point" src="../sim/benchmark/overlay-16.50.jpg"><figcaption>Placement on the table, 16.50 s</figcaption></figure>
-    </div>
-    <p><a href="../sim/benchmark/reconstruction.json">RGB fit and endpoint metrics</a> · <a href="../sim/benchmark/scene-fit.json">Estimated scene coordinates</a> · <a href="../sim/benchmark/trial.json">Native MuJoCo trial results</a></p>
-    <ul>
-      <li>49 of 49 sampled frames registered in RGB-only fisheye structure from motion. Mean tracked background reprojection error was 1.17 px at 704 × 704.</li>
-      <li>Median leave-one-view-out carton center error was 10.4 px at pickup and 3.8 px at placement. These are image-space checks.</li>
-      <li>Pickup estimates varied by about 20–27 mm across the two horizontal axes under the chosen scale prior. Placement estimates varied by about 16–26 mm.</li>
-      <li>Scale used a 64 cm table-width prior and an estimated carton size. Independent metric measurements are still needed to check real grasp accuracy. The stool-height estimate reached its upper bound, which also makes the pickup height uncertain.</li>
-    </ul>
-    <h3>Independent 3D audit</h3>
-    <p>The frozen RGB result was compared with HOT3D’s object and camera annotations in a separate evaluation process. Median carton-center error was 212 mm at pickup, 26 mm during visible mid-motion, and 59 mm at placement. These values measure the gap to the captured scene. The 3.7 mm simulation result measures how closely the arm reached the estimated target. This version fails the real-scene accuracy requirement for grasp-grade training.</p>
-    <p>A separate camera-path audit aligned the RGB and reference cameras using frames from 9–12 s, then found a median 267 mm camera-center discrepancy near pickup. The early camera estimate is a major source of the position error.</p>
-    <p>A second reconstruction using factory camera intrinsics with the same assumed table width reduced the median errors to 91 mm at pickup and 30 mm at placement. Independent metric calibration and contact-surface validation are still required for a Walker deployment. <a href="../sim/benchmark/reference/calibration-aided-pose-audit.json">Calibration-aided audit</a>.</p>
-    <p><a href="../sim/benchmark/pose-audit.json">Object pose audit</a> · <a href="../sim/benchmark/camera-audit.json">Camera path audit</a></p>
-  </article>
-  <article class="card">
-    <h2 class="card-title">Source and appearance</h2>
-    <video controls preload="metadata" playsinline src="../sim/episodes/cartons/RGB.mp4" style="width:min(100%,560px)"></video>
-    <p>The milk transfer begins around 7 s and ends around 16 s. The strict RGB-only scene uses a photographed front face and an RGB wood sample, with simplified geometry and approximated unseen faces. The fitted mid-motion poses are sparse. The robot follows the estimated pickup and placement goals and chooses its own path.</p>
-    <p>Video excerpt from <a href="https://explorer.projectaria.com/hot3d-aria/P0010_41c4c626">Meta Platforms Technologies’ HOT3D sequence P0010_41c4c626</a>, shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a>. The strict reconstruction used RGB-derived estimates and assumed dimensions. The separate reference mode uses HOT3D annotations and mesh assets, whose use is subject to the <a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D dataset agreement</a>.</p>
-  </article>
-</div>
+</tbody></table></article></div>
