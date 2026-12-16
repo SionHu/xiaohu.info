@@ -1,5 +1,5 @@
 import load from './mujoco.js'
-export async function create(xml,plan,motion){
+export async function create(xml,plan,motion,contactMotion=null){
  const mj=await load(), M=mj.MjModel.from_xml_string(xml),D=new mj.MjData(M)
  const {events,fps}=plan,dt=.004, end=plan.duration??121.3
  const count=plan.names.length, stride=M.nq-7*count,vel=stride-1,prop=M.nbody-count-(plan.staticBodies??3),wrists=plan.wrists||[23,37],pads=plan.pads||3,first=M.body_geomadr[prop]
@@ -13,12 +13,20 @@ export async function create(xml,plan,motion){
   mj.mj_contactForce(M,D,index,wrench)
   return wrench.GetView()[0]
  }
- // Stiffer high-friction rubber pads for the Dex1 contact-only experiment.
+ // Keep contact tuning separate from assisted replay. Only the robot has
+ // added joint inertia. Object masses, velocities and forces are untouched.
+ const inertia=M.dof_armature.slice(),ratio=M.opt.impratio
+ const padDefaults=padIds.map(i=>[M.geom_condim[i],M.geom_friction[3*i+2]])
  const defaults=[M.geom_solref[2*padIds[0]],M.geom_friction[3*padIds[0]],M.geom_solimp[5*padIds[0]]]
  function padMaterial(){
-  if(plan.mode!=='dex1')return
+  const raw=!assist&&!reference
+  M.dof_armature.set(inertia)
+  if(raw)M.dof_armature.fill(.08,6,vel)
+  M.opt.impratio=raw?40:ratio
   const [time,mu,imp]=!assist&&!reference?[.008,2,.9]:defaults
-  for(const i of padIds){
+  for(const [index,i] of padIds.entries()){
+   M.geom_condim[i]=raw?6:padDefaults[index][0]
+   M.geom_friction[3*i+2]=raw?.005:padDefaults[index][1]
    M.geom_solref[2*i]=time;M.geom_friction[3*i]=mu;M.geom_solimp[5*i]=imp
   }
  }
@@ -35,10 +43,12 @@ export async function create(xml,plan,motion){
  let assist=true, reference=false,tick=0, free=false,drag=null
  function robot(t){
   let f=Math.min(t*fps,motion.length/stride-1.001),i=Math.floor(f),a=f-i
+  // The contact-only fit changes arm and finger joints, never object poses.
+  const track=!assist&&!reference&&contactMotion&&(i+2)*stride<=contactMotion.length?contactMotion:motion
   const q=D.qpos
-  for(let j=0;j<stride;j++) q[j]=motion[i*stride+j]*(1-a)+motion[i*stride+j+stride]*a
+  for(let j=0;j<stride;j++) q[j]=track[i*stride+j]*(1-a)+track[i*stride+j+stride]*a
   const v=D.qvel;v.fill(0,0,vel)
-  if(!free)for(let j=0;j<vel;j++){if(j>=3&&j<6)continue;const h=i*stride+j+(j>=6?1:0);v[j]=fps*(motion[h+stride]-motion[h])}
+  if(!free)for(let j=0;j<vel;j++){if(j>=3&&j<6)continue;const h=i*stride+j+(j>=6?1:0);v[j]=fps*(track[h+stride]-track[h])}
   // Hold Dex1 open through the approach, then close around the carton.
   if(plan.mode==='dex1'&&!assist&&!reference&&t>12.68&&t<13.02){
    for(const j of [38,39]){
@@ -137,6 +147,11 @@ export async function create(xml,plan,motion){
     list.delete()
    }
    if(engaged.has(e))guide(e,t)
+  }
+  if(!assist&&!reference&&!free){
+   // Compensate robot gravity and velocity bias up to the first free prop.
+   mj.mj_forward(M,D)
+   D.qfrc_applied.set(D.qfrc_bias.subarray(0,vel))
   }
   mj.mj_step(M,D)
   if(!free){

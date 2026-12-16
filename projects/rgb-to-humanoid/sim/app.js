@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs?v=10'
+import {create} from './engine.mjs?v=11'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
@@ -13,16 +13,17 @@ const alt=model!=='dex3'
 const variant=model
 ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
 async function asset(file,format){
- const response=await fetch(file+'?v=10')
+ const response=await fetch(file+'?v=11')
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
  return response[format]()
 }
-const [xml,plan,buf]=await Promise.all([
+const [xml,plan,contactBuf,buf]=await Promise.all([
  asset(alt?variant+'.xml':'scene.xml','text'),
  asset(alt?variant+'.json':'plan.json','json'),
+ asset(model+'-contact.bin','arrayBuffer'),
  asset(alt?variant+'.bin':'motion.bin','arrayBuffer')
 ])
-const sim=await create(xml,plan,new Float32Array(buf)), {D}=sim
+const sim=await create(xml,plan,new Float32Array(buf),new Float32Array(contactBuf)), {D}=sim
 T.Object3D.DEFAULT_UP.set(0,0,1)
 const canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1,.01,30),controls=new OrbitControls(cam,canvas)
 renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -240,6 +241,7 @@ plan.events.forEach((e,i)=>ui.tasks.add(new Option(fmt(e.t)+'  '+e.title,i)))
 function show(){
  const t=sim.time,active=plan.events.filter(e=>t>=e.t&&t<e.u),i=plan.events.findLastIndex(e=>e.t<=t)
  ui.title.textContent=trial&&!sim.free&&t>=12.2&&t<13?'Approach the juice carton':sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
+ ui.csv.hidden=!sim.assist
  ui.fullDemo.hidden=!trial&&sim.assist&&!sim.reference
  ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'RGB reference · object poses prescribed':(sim.assist?'Grip assist':'Contacts only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
  ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / '+fmt(sim.end)
@@ -313,7 +315,7 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'10',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'11',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 ui.hand.onchange=changeVariant
@@ -322,10 +324,10 @@ if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }
 if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
-ui.fullDemo.href='?v=10&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
+ui.fullDemo.href='?v=11&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
 if(trial){
  ui.speed.selectedIndex=0
- ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=10&hand=dex1&assist=off&t=12.2&view=5&trial=1'
+ ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=11&hand=dex1&assist=off&t=12.2&view=5&trial=1'
  ui.offsetTest.hidden=false
  ui.offsetTest.onclick=()=>{
   playing=false;sim.reference=false;sim.assist=false;ui.physics.value='raw'
