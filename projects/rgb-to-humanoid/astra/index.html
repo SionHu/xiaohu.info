@@ -1,0 +1,143 @@
+---
+layout: page
+title: How we built RGB to Humanoid with Astra | Xiao Hu
+description: From a HOT3D kitchen recording to a Unitree G1 in MuJoCo. Inspect the object keyframes, whole-body fit, contact forces and measured lifts.
+---
+<style>
+#build-notes{line-height:1.72;overflow-wrap:anywhere;padding:1.2rem 0 2rem}
+#build-notes h1,#build-notes h2,#build-notes h3{line-height:1.22;letter-spacing:-.02em}
+#build-notes h2{margin:2.3rem 0 1rem;scroll-margin-top:6rem}
+#build-notes h3{font-size:1.17rem;margin:1.6rem 0 .6rem}
+#build-notes figure{margin:1.6rem 0}#build-notes figcaption,#build-notes .minor{font-size:.91rem;line-height:1.55}
+#build-notes img{width:100%;height:auto;border-radius:.45rem}
+#build-notes .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:0;list-style:none}
+#build-notes .flow li{border-top:3px solid #31837c;padding-top:.6rem;font-size:.93rem}
+#build-notes .flow b{display:block;font-size:1rem}
+#build-notes .chart{border:1px solid #8794a477;border-radius:.6rem;padding:1rem}
+#build-notes .chart svg,#build-notes input{display:block;width:100%;height:auto}
+#build-notes input{accent-color:#267b72;cursor:pointer;margin:.65rem 0}
+#build-notes .ticks{font-size:15px;fill:currentColor}
+#build-notes .values{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;font-variant-numeric:tabular-nums;font-size:.95rem}
+#build-notes table{width:100%;font-size:.95rem;border-collapse:collapse;margin:1rem 0;font-variant-numeric:tabular-nums}
+#build-notes th,#build-notes td{padding:.55rem .35rem;border-bottom:1px solid #8794a466;text-align:left;vertical-align:top}
+#build-notes details{border-block:1px solid #8794a466;margin:1rem 0;padding:.7rem 0}
+#build-notes summary{cursor:pointer;font-weight:600}#build-notes summary+p{margin-top:1rem}
+@media(max-width:650px){#build-notes .flow{grid-template-columns:repeat(2,1fr)}#build-notes table{font-size:.81rem}#build-notes .chart{padding:.6rem}#build-notes .ticks{font-size:20px}}
+</style>
+<article id="build-notes">
+<p class="minor"><a href="../">RGB to Humanoid</a> &nbsp; / &nbsp; Engineering notes</p>
+<h1>How we built a kitchen simulation from one RGB video with Astra</h1>
+<p>Move the sauce can out of the way and press Play. In an early version of this demo, the can jumped straight back into the robot’s hand. That small bug exposed a bigger question. When the G1 picks something up, what actually makes it move?</p>
+<p>We used Astra as a coding assistant to turn a two-minute egocentric recording into a browser experiment. We authored a scene and a timeline from RGB, solved for robot poses, then tested which grasps survived when we removed the forces helping the objects follow the plan. The opening can pickup now works through fingertip contact with all three hands. The full sequence still needs assistance.</p>
+<p><a href="../sim/?assist=off&amp;hand=dex3&amp;t=1.4&amp;view=5">Try the first pickup</a> · <a href="#results">Inspect the measurements</a> · <a href="#reproduce">Run the test</a></p>
+<figure><a href="../sim/?t=61&amp;video=1"><img src="pour.png" width="1120" height="750" alt="Over the G1’s shoulder, the pitcher tips left. The original head-mounted camera view is visible at bottom right."></a>
+<figcaption>At about 1:04 the pitcher tips left. The RGB inset helped us catch a reversed pour and an incorrect target. This screenshot shows the assisted replay.</figcaption></figure>
+<h2>What Astra did</h2>
+<p>The work was iterative. We used Astra to inspect sampled video frames, write and change Python scripts, generate robot motion files, integrate MuJoCo with a Three.js viewer, and exercise the published site in a browser. We supplied the task, reviewed the results, and used visible failures to decide what to change. The direction of the pitcher, the shelf post, and the disappearing effects of a user’s drag all came out of that review.</p>
+<p>The browser runs the exported models and JavaScript locally. It makes no model calls to decide where to reach. The time savings came from being able to edit the scene, regenerate trajectories, run a physics test and inspect the result in the same development loop. A new video still needs a new scene description and motion fit.</p>
+<ol class="flow" aria-label="Reconstruction pipeline">
+<li><b>1 · Observe</b>Read RGB frames and mark pickups, transfers and releases.</li>
+<li><b>2 · Author</b>Estimate dimensions, supports and object keyframes in one coordinate frame.</li>
+<li><b>3 · Fit</b>Solve for the G1 stance, wrist paths and finger joints for each hand.</li>
+<li><b>4 · Test</b>Step MuJoCo, measure forces, move a prop and repeat.</li>
+</ol>
+<h2>1. Reading the kitchen from RGB</h2>
+<p>The source is <a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">HOT3D Aria sequence P0002_2ea9af5b</a>. The camera moves with the wearer. A carton can slide across the image because the person turns their head, because the carton moves, or both. We used recurring landmarks such as tabletop edges, shelf levels and neighboring objects to reason about these changes.</p>
+<p>For the G1 reconstruction, we manually estimated the six props and their movements from RGB frames. We did not supply HOT3D object tracks, tracked meshes, camera poses, SLAM or depth to that reconstruction. We used existing robot models and made assumptions about scale, mass and friction. The <a href="../benchmark/">separate gantry benchmark</a> does use HOT3D tracking data. Its placement errors cannot be used as accuracy figures for this RGB reconstruction.</p>
+<p>We represented tomato sauce and Parmesan as short cylinders, juice and milk as boxes, and the cup and pitcher with cylindrical collision geometry. The pitcher handle has additional capsule shapes. The table, shelf surfaces and posts are approximate supports. The visible labels, carton tops and cup rim are rendering details. A visual mesh and a collision shape can have different outlines.</p>
+<h3>One action, seven keyframes</h3>
+<p>The <a href="../sim/plan.json">interaction plan</a> contains 43 timed actions, some overlapping. Each records the object, start and end times, hand intervals and a small set of poses. For the opening sauce can action, the plan runs from 2.0 to 7.7 seconds. Here are the actual authored values.</p>
+<table><thead><tr><th>Stage</th><th>Forward<br>cm</th><th>Left<br>cm</th><th>Height<br>cm</th><th>Tilt</th></tr></thead><tbody>
+<tr><td>On table</td><td>34</td><td>−25</td><td>4.5</td><td>0°</td></tr>
+<tr><td>Lift</td><td>29</td><td>−21</td><td>18</td><td>0°</td></tr>
+<tr><td>Center</td><td>23</td><td>0</td><td>21</td><td>0°</td></tr>
+<tr><td>Inspect</td><td>24</td><td>0</td><td>21</td><td>24°</td></tr>
+<tr><td>Tip</td><td>32</td><td>−19</td><td>19</td><td>−74°</td></tr>
+<tr><td>Lower</td><td>34</td><td>−25</td><td>15</td><td>0°</td></tr>
+<tr><td>Release</td><td>34</td><td>−25</td><td>4.5</td><td>0°</td></tr>
+</tbody></table>
+<p>Height is measured to the object center above a tabletop assumed to be 0.76 m above the floor. The first center is therefore at (0.34, −0.25, 0.805) m in the simulation. The planned rise is 16.5 cm. The measured Dex3 rise was 15.1 cm. That 1.4 cm difference compares the simulation with our own target. It says nothing about the absolute location of the real can.</p>
+<details><summary>How the timeline becomes a continuous path</summary>
+<p>The seven poses divide 5.7 seconds into six intervals of 0.95 seconds. For local progress <em>u</em> between 0 and 1, we use the smooth interpolation weight <code>u²(3 − 2u)</code>. Each component moves from the first value toward the next by that fraction. Halfway through the first segment, the center is 11.25 cm above the table. The velocity goes to zero at each keyframe, which can make a long motion look segmented.</p>
+<p>The fourth value is rotation about the simulation’s x axis. This compact representation captures a simple pour but loses other rotations. During reference playback the simulator writes these poses directly. During contact-only playback they informed motion planning offline, and the object is free to deviate.</p></details>
+<h3>Why we got the pitcher wrong</h3>
+<p>A camera facing the robot reverses screen left and right relative to the wearer. Changing the default view to look over the shoulder fixed that presentation problem. The later pour also had a genuine motion error. Its old target was toward the shelf cup at a positive tilt. The RGB showed the pitcher tipping left over the open table. We changed the center to about 29 cm forward, 21 cm right and 32 cm above the table, changed the tilt to −66° and then −70°, and refit the right arm for all three hands.</p>
+<p><a href="../sim/?t=26&amp;video=1">Compare the double pour</a> · <a href="../sim/?t=61&amp;video=1">Compare the later pour</a>. Both represent tilt gestures. There is no liquid simulation.</p>
+<h2>2. Turning the object path into a G1 motion</h2>
+<p>We started with where the object should go and which hand should support it. We did not recover a full human skeleton and copy its joint angles. This choice matters for a head-mounted camera, where the wearer’s hips and legs are usually outside the image.</p>
+<ol>
+<li><strong>Choose a grasp point.</strong> Each hand has a different offset from its wrist to the space between the fingers. We transformed that local offset into world coordinates. An offset above the pitcher center accounts for its taller shape. During a handoff the target can be active for both hands.</li>
+<li><strong>Make the reach possible.</strong> We smoothed the lateral reach estimate, limited the pelvis shift to roughly 10.5 cm on either side, and adjusted forward lean and waist angles with reach and height. This gives the arms additional workspace without inventing a walk.</li>
+<li><strong>Keep the feet planted.</strong> For each frame, we solved six joints per leg to bring the feet back to fixed position and orientation targets. We used the previous frame as the next starting guess and clipped updates to the model’s joint limits.</li>
+<li><strong>Fit each arm.</strong> A Jacobian relates a small joint change to a change in hand position. We used damped inverse kinematics on the seven arm joints, with a preference for staying near the earlier pose. We refined approaches near the shelf posts and smoothed the motion over time.</li>
+<li><strong>Close the fingers.</strong> We fitted separate poses for the three-finger Dex3, parallel Dex1 and five-finger BrainCo. For the first contact-only pickup, we targeted opposite sides of the can, opened before approach, closed around the cylinder and kept the other arm clear.</li>
+</ol>
+<p>The exported motion is sampled at 25 Hz. The browser interpolates the robot configuration at each 4 ms MuJoCo step. It prescribes the root and joints, including the legs. The sole contact indicators and center-of-mass display are diagnostics. They do not demonstrate that a physical G1 can balance or reproduce the motion under actuator limits.</p>
+<h2>3. What moves an object in each mode?</h2>
+<table><thead><tr><th>Mode</th><th>What determines object motion</th></tr></thead><tbody>
+<tr><td><a href="../sim/?assist=reference">RGB reference</a></td><td>The authored timeline overwrites object poses every step. Use it to compare timing and direction with the video.</td></tr>
+<tr><td><a href="../sim/?assist=on">Grip assist</a></td><td>A fingertip collision starts the grasp. A controller then applies force and torque to guide the prop. The hand can briefly lose contact while guidance continues.</td></tr>
+<tr><td><a href="../sim/?assist=off">Contacts only</a></td><td>MuJoCo integrates the free objects under gravity, friction and collisions. The robot follows its prescribed motion. A missed grasp can change every later action.</td></tr>
+<tr><td>Free play</td><td>The robot pauses. A bounded spring pulls a dragged object toward the cursor. Palm and finger collision shapes let it push against the hand.</td></tr>
+</tbody></table>
+<p>MuJoCo runs in WebAssembly. Three.js draws each body from the resulting position and orientation. The green arrows use the contact normal and the measured normal force. The readout adds the magnitudes across loaded pads. Two opposite fingers can squeeze hard while their forces nearly cancel, so this number is neither net lifting force nor a guarantee of a stable grasp.</p>
+<details><summary>What the assistance controller actually applies</summary>
+<p>During assisted playback we enable the selected object’s fingertip collisions as a hand approaches its planned grasp center. The hand must register a pad collision to engage guidance. Once engaged, the controller compares the current object position and velocity with targets derived from the plan and the closest hand. It applies a mass-scaled spring and damping force, compensates for gravity and corrects orientation with torque.</p>
+<p>Guidance skips a step when the best hand is over 45 mm from its planned target or over 55 mm from the object center after grasp offsets. These are authored tolerances. The controller can help an already engaged object follow a motion that friction alone would not sustain. That is why we display assistance separately.</p></details>
+<h3>Why dragging used to reset the scene</h3>
+<p>Play used to call the same routine as a timeline jump. That routine rebuilds the scene at the requested time, so the moved can returned to its planned location. We separated resume from seek. Resume now releases the cursor force and keeps the object state. Reset, seeking and changing grippers still rebuild the scene.</p>
+<p>Another change accidentally switched every subsequent grasp to Contacts only after a drag. We fixed that too. Play now preserves the chosen physics controller. Dragging during prescribed RGB reference mode switches to assisted physics so the next frame cannot erase the edit.</p>
+<p>Free play uses 48 convex collision shapes across the three hand models, fitted from palm and finger meshes. During rollout the hands use fingertip pads. That simplification means a visible finger link can still overlap a prop without generating a force.</p>
+<h2 id="results">4. Did the fingers actually lift the can?</h2>
+<p>We ran each hand from the beginning without seeking or dragging. In Contacts only we checked every step for any direct force or torque applied to the props through MuJoCo’s <code>qfrc_applied</code> array. Those entries stayed zero. Robot joints received gravity and velocity-bias compensation. Contact forces arise separately in the physics solver.</p>
+<figure class="chart">
+<strong>Height of the sauce can above its starting position</strong>
+<div id="trace-plot" hidden>
+<svg viewBox="0 0 620 260" role="img" aria-label="First eight seconds. The three hands initially lift the can together. Dex1 drops it early, while BrainCo and Dex3 lower it near the end.">
+<g stroke="currentColor" opacity=".18"><path d="M56 30H600 M56 86H600 M56 142H600 M56 198H600"/></g>
+<g class="ticks" text-anchor="end"><text x="47" y="35">15</text><text x="47" y="91">10</text><text x="47" y="147">5</text><text x="47" y="203">0</text></g>
+<g class="ticks" text-anchor="middle"><text x="56" y="244">0 s</text><text x="192" y="244">2 s</text><text x="328" y="244">4 s</text><text x="464" y="244">6 s</text><text x="600" y="244">8 s</text><text x="24" y="17">cm</text></g>
+<g fill="none" stroke-width="3" stroke-linejoin="round"><path id="line-brainco" stroke="#208b72" stroke-width="6"/><path id="line-dex3" stroke="#4278ed" stroke-dasharray="7 4"/><path id="line-dex1" stroke="#d07b28"/></g>
+<path id="probe" stroke="currentColor" stroke-width="1.3" d="M0 18V219"/>
+</svg>
+<label for="moment">Inspect the simulation at <strong id="seconds">2.80 s</strong></label>
+<input id="moment" type="range" min="1" max="200" value="70" step="1">
+<div id="values" class="values"></div>
+</div>
+<figcaption>Each point samples the simulation every 40 ms. The blue dashed Dex3 line almost covers the green BrainCo line. Orange shows Dex1. A negative height means the center fell below its starting height, as can happen when the can tips onto its side. <a href="traces.json">Download the samples</a>.</figcaption>
+</figure>
+<table><thead><tr><th>Hand</th><th>Peak rise on first lift</th><th>Longest qualifying hold</th><th>Lifts in full run</th></tr></thead><tbody>
+<tr><td><a href="../sim/?hand=dex3&amp;assist=off&amp;t=1.4&amp;view=5">Dex3</a></td><td>15.1 cm</td><td>4.852 s</td><td>3</td></tr>
+<tr><td><a href="../sim/?hand=brainco&amp;assist=off&amp;t=1.4&amp;view=5">BrainCo</a></td><td>15.2 cm</td><td>4.856 s</td><td>1</td></tr>
+<tr><td><a href="../sim/?hand=dex1&amp;assist=off&amp;t=1.4&amp;view=5">Dex1</a></td><td>14.0 cm</td><td>1.252 s</td><td>2</td></tr>
+</tbody></table>
+<p>We counted an action once if its object rose more than 3 cm above its height at the start of that action, with at least two distinct pads each registering over 0.01 N for 200 consecutive milliseconds or longer. Peak rise uses samples satisfying the height and contact conditions. The hold column shows the longest uninterrupted interval for the opening can.</p>
+<p>Dex3 also lifted the Parmesan and juice. Dex1 also lifted the juice. BrainCo’s one qualifying lift was the can. These are single runs. The 43 action windows include gestures and handoffs, so dividing the counts by 43 would give a misleading grasp success rate. A qualifying lift does not establish a correct pour, a stable placement or a successful entire task.</p>
+<h3>What changed when we took away grip assistance</h3>
+<p>Simply increasing friction did little when the fingertips arrived on the same side of a can. We first changed the approach and closure geometry. For Dex3, the thumb approaches one side while the two opposing fingers straddle the center vertically. For BrainCo, the four fingers spread around the opposite arc. Dex1 uses two opposed pads, which leave less margin against rotation.</p>
+<p>We then tested simulated rubber pads with a sliding friction coefficient of 2, rolling and torsional resistance, stiffer contacts and added joint inertia. We adjusted the solver’s friction impedance and compensated for robot bias forces. These are tuned simulation assumptions. No physical hand was instrumented. The opening grasp is a task-specific fit, and later actions still use much of the original motion.</p>
+<h3>Try to disprove the grasp</h3>
+<ol>
+<li>Open the <a href="../sim/?hand=dex1&amp;assist=off&amp;t=12.2&amp;view=5&amp;trial=1">Dex1 carton experiment</a>. Press Play. Watch the fingers approach, the normal force rise and the carton leave the table.</li>
+<li>Choose <strong>Move carton 30 cm</strong>. This resets the trial and changes only the carton’s initial position. Press Play again. The arm follows the same path and misses.</li>
+<li>In the <a href="../sim/?hand=dex3&amp;assist=off&amp;view=2">overhead view</a>, drag the sauce can to an empty spot before pressing Play. Observe which actions still work after the first miss. Use Reset to restore the initial state.</li>
+</ol>
+<p>The missed grasp is useful evidence. It shows that an object outside the hand’s reach can stay behind. It also reveals what the demo lacks. There is no controller observing the new location and choosing a new reach.</p>
+<h2 id="reproduce">5. Reproducing the measurements</h2>
+<p>The <a href="https://github.com/SionHu/xiaohu.info/tree/661c1add7235cf94b98302f17017c7ecabdfa9fd/projects/rgb-to-humanoid/sim">measured simulator revision</a> contains the MJCF scene, motion files, plans and MuJoCo WebAssembly runtime. The <a href="https://github.com/SionHu/xiaohu.info/blob/master/projects/rgb-to-humanoid/astra/measure.mjs">measurement script</a> loads those files directly. It needs Node.js and the repository files, without a GPU or a browser.</p>
+<p>From the root of a checkout containing this article, run</p>
+<pre><code>node projects/rgb-to-humanoid/astra/measure.mjs</code></pre>
+<p>Add <code>--write</code> to regenerate the chart samples. Each row in the JSON contains height change in millimeters and the number of loaded fingertip pads. The first row is at 0.04 seconds. To reproduce these particular numbers after a future simulator update, use the linked simulator revision for the <code>sim</code> directory alongside the measurement script.</p>
+<ul>
+<li><a href="../sim/scene.xml">Dex3 scene</a> and <a href="../sim/plan.json">action plan</a> define the geometry, masses, supports, time windows and authored keyframes.</li>
+<li><a href="../sim/engine.mjs">Physics engine wrapper</a> controls interpolation, collision masks, guidance, contact forces, seeking and resuming.</li>
+<li><a href="../sim/app.js">Browser viewer</a> loads the hand-specific files, draws forces, synchronizes RGB and handles interaction. The contact-only motion file overrides the opening portion of the standard joint track.</li>
+</ul>
+<h2>6. What we would carry into retail robotics</h2>
+<p>The reusable part is the separation between the observed task, the robot’s attempted motion and the measured outcome. For a shelf-restocking clip we would preserve object identity, source and target supports, grasp intervals and uncertainty. A G1 can then choose a different approach from a person who bends at the knees or uses two hands.</p>
+<p>For a scalable pipeline, we would use a vision-language model to propose task segments, fit camera and object tracks geometrically, and check projections against frames held out of the fit. Camera calibration and a measured dimension would help establish metric scale. Human pose would still be useful for squatting, two-arm coordination and collaboration. A grasp controller would need to observe slip, adjust finger closure and replan when the object moves.</p>
+<p>For training, we would store reference poses, assisted rollouts and contact-only trials separately. A reference can teach task order. Assisted motion can seed an optimizer. A physical manipulation example needs independent checks for contact, collisions, stable release and destination error. This experiment does not establish centimeter-level reconstruction or readiness for hardware deployment.</p>
+<p><a href="../">Project overview</a> · <a href="../sim/">Open the simulator</a> · <a href="../workflow/">Workflow for another recording</a></p>
+<p class="minor">The RGB inset comes from Meta Platforms Technologies’ HOT3D Aria sequence P0002_2ea9af5b. The screenshot combines the source frame with our simulator. <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> · <a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D terms</a>.</p>
+</article>
+<script src="./chart.js" defer></script>
