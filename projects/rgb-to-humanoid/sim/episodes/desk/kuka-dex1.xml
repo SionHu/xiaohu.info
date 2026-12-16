@@ -1,0 +1,90 @@
+<mujoco model="dual_iiwa_dex1">
+  <compiler angle="radian" meshdir="meshes" />
+
+  <worldbody>
+    <body name="kuka_chassis" pos="-.27 -.075 .15"><freejoint name="chassis_pose" /><inertial pos="0 0 0" mass="120" diaginertia="6 9 11" /><geom name="left_wheel_contact" type="box" size=".24 .06 .025" pos="0 0.215 -.125" contype="2" conaffinity="0" /><geom name="right_wheel_contact" type="box" size=".24 .06 .025" pos="0 -0.215 -.125" contype="2" conaffinity="0" /><body name="left_base" pos=".025 0.219 .27">
+      <inertial mass="5" pos="-0.1 0 0.07" diaginertia="0.05 0.06 0.03" />
+      <body name="left_link1" pos="0 0 0.1575">
+        <inertial mass="5.76" pos="0 -0.03 0.12" diaginertia="0.0333 0.033 0.0123" />
+        <joint name="left_iiwa_joint_1" axis="0 0 1" range="-2.96706 2.96706" />
+        <body name="left_link2" pos="0 0 0.2025" quat="0 0 1 1">
+          <inertial mass="6.35" pos="0.0003 0.059 0.042" diaginertia="0.0305 0.0304 0.011" quat="0 0 1 1" />
+          <joint name="left_iiwa_joint_2" axis="0 0 1" range="-2.0944 2.0944" />
+          <body name="left_link3" pos="0 0.2045 0" quat="0 0 1 1">
+            <inertial mass="3.5" pos="0 0.03 0.13" diaginertia="0.025 0.0238 0.0076" />
+            <joint name="left_iiwa_joint_3" axis="0 0 1" range="-2.96706 2.96706" />
+            <body name="left_link4" pos="0 0 0.2155" quat="1 1 0 0">
+              <inertial mass="3.5" pos="0 0.067 0.034" diaginertia="0.017 0.0164 0.006" quat="1 1 0 0" />
+              <joint name="left_iiwa_joint_4" axis="0 0 1" range="-2.0944 2.0944" />
+              <body name="left_link5" pos="0 0.1845 0" quat="0 0 1 1">
+                <inertial mass="3.5" pos="0.0001 0.021 0.076" diaginertia="0.01 0.0087 0.00449" />
+                <joint name="left_iiwa_joint_5" axis="0 0 1" range="-2.96706 2.96706" />
+                <body name="left_link6" pos="0 0 0.2155" quat="1 1 0 0">
+                  <inertial mass="1.8" pos="0 0.0006 0.0004" diaginertia="0.0049 0.0047 0.0036" quat="1 1 0 0" />
+                  <joint name="left_iiwa_joint_6" axis="0 0 1" range="-2.0944 2.0944" />
+                  <body name="left_link7" pos="0 0.081 0" quat="0 0 1 1">
+                    <inertial mass="1.2" pos="0 0 0.02" diaginertia="0.001 0.001 0.001" />
+                    <joint name="left_iiwa_joint_7" axis="0 0 1" range="-3.05433 3.05433" />
+                    <body name="left_wrist_yaw_link" pos="0 0 .045" quat=".70710678 0 -.70710678 0">
+                          <inertial pos="0.0885506 0.00212216 -0.000374562" quat="0.487149 0.493844 0.513241 0.505358" mass="0.457415" diaginertia="0.00105989 0.000895419 0.000323842" />
+                          <body name="left_dex1_base_link" pos="0.0415 0 0" quat="1.0 0.0 0.0 0.0"><inertial pos="0.043853 -0.0001306 1.4003E-05" mass="0.19138" diaginertia="0.00013396599999999998 0.00013396599999999998 0.00013396599999999998" /><body name="left_dex1_finger_link_1" pos="0 0 0" quat="1.0 0.0 0.0 0.0"><inertial pos="0.073453 -0.011173 0.0086355" mass="0.086783" diaginertia="6.07481e-05 6.07481e-05 6.07481e-05" /><joint name="left_dex1_finger_joint_1" type="slide" axis="0 -1 0" range="-0.02 0.0245" /><geom name="left_dex1_finger_link_1_pad" type="sphere" size=".007" pos=".121 -.0295 0" contype="0" conaffinity="56" priority="2" solref=".018 1" solimp=".6 .85 .003" friction="1.3 .01 .001" /></body><body name="left_dex1_finger_link_2" pos="0 0 0" quat="1.0 0.0 0.0 0.0"><inertial pos="0.073453 0.011173 -0.0086355" mass="0.086783" diaginertia="6.07481e-05 6.07481e-05 6.07481e-05" /><joint name="left_dex1_finger_joint_2" type="slide" axis="0 1 0" range="-0.02 0.0245" /><geom name="left_dex1_finger_link_2_pad" type="sphere" size=".007" pos=".121 .0295 0" contype="0" conaffinity="56" priority="2" solref=".018 1" solimp=".6 .85 .003" friction="1.3 .01 .001" /></body></body></body>
+                      </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  <body name="right_base" pos=".025 -0.219 .27">
+      <inertial mass="5" pos="-0.1 0 0.07" diaginertia="0.05 0.06 0.03" />
+      <body name="right_link1" pos="0 0 0.1575">
+        <inertial mass="5.76" pos="0 -0.03 0.12" diaginertia="0.0333 0.033 0.0123" />
+        <joint name="right_iiwa_joint_1" axis="0 0 1" range="-2.96706 2.96706" />
+        <body name="right_link2" pos="0 0 0.2025" quat="0 0 1 1">
+          <inertial mass="6.35" pos="0.0003 0.059 0.042" diaginertia="0.0305 0.0304 0.011" quat="0 0 1 1" />
+          <joint name="right_iiwa_joint_2" axis="0 0 1" range="-2.0944 2.0944" />
+          <body name="right_link3" pos="0 0.2045 0" quat="0 0 1 1">
+            <inertial mass="3.5" pos="0 0.03 0.13" diaginertia="0.025 0.0238 0.0076" />
+            <joint name="right_iiwa_joint_3" axis="0 0 1" range="-2.96706 2.96706" />
+            <body name="right_link4" pos="0 0 0.2155" quat="1 1 0 0">
+              <inertial mass="3.5" pos="0 0.067 0.034" diaginertia="0.017 0.0164 0.006" quat="1 1 0 0" />
+              <joint name="right_iiwa_joint_4" axis="0 0 1" range="-2.0944 2.0944" />
+              <body name="right_link5" pos="0 0.1845 0" quat="0 0 1 1">
+                <inertial mass="3.5" pos="0.0001 0.021 0.076" diaginertia="0.01 0.0087 0.00449" />
+                <joint name="right_iiwa_joint_5" axis="0 0 1" range="-2.96706 2.96706" />
+                <body name="right_link6" pos="0 0 0.2155" quat="1 1 0 0">
+                  <inertial mass="1.8" pos="0 0.0006 0.0004" diaginertia="0.0049 0.0047 0.0036" quat="1 1 0 0" />
+                  <joint name="right_iiwa_joint_6" axis="0 0 1" range="-2.0944 2.0944" />
+                  <body name="right_link7" pos="0 0.081 0" quat="0 0 1 1">
+                    <inertial mass="1.2" pos="0 0 0.02" diaginertia="0.001 0.001 0.001" />
+                    <joint name="right_iiwa_joint_7" axis="0 0 1" range="-3.05433 3.05433" />
+                    <body name="right_wrist_yaw_link" pos="0 0 .045" quat=".70710678 0 -.70710678 0">
+                          <inertial pos="0.0885506 -0.00212216 -0.000374562" quat="0.505358 0.513241 0.493844 0.487149" mass="0.457415" diaginertia="0.00105989 0.000895419 0.000323842" />
+                          <body name="right_dex1_base_link" pos="0.0415 0 0" quat="1.0 0.0 0.0 0.0"><inertial pos="0.043853 -0.0001306 1.4003E-05" mass="0.19138" diaginertia="0.00013396599999999998 0.00013396599999999998 0.00013396599999999998" /><body name="right_dex1_finger_link_1" pos="0 0 0" quat="1.0 0.0 0.0 0.0"><inertial pos="0.073453 -0.011173 0.0086355" mass="0.086783" diaginertia="6.07481e-05 6.07481e-05 6.07481e-05" /><joint name="right_dex1_finger_joint_1" type="slide" axis="0 -1 0" range="-0.02 0.0245" /><geom name="right_dex1_finger_link_1_pad" type="sphere" size=".007" pos=".121 -.0295 0" contype="0" conaffinity="56" priority="2" solref=".018 1" solimp=".6 .85 .003" friction="1.3 .01 .001" /></body><body name="right_dex1_finger_link_2" pos="0 0 0" quat="1.0 0.0 0.0 0.0"><inertial pos="0.073453 0.011173 -0.0086355" mass="0.086783" diaginertia="6.07481e-05 6.07481e-05 6.07481e-05" /><joint name="right_dex1_finger_joint_2" type="slide" axis="0 1 0" range="-0.02 0.0245" /><geom name="right_dex1_finger_link_2_pad" type="sphere" size=".007" pos=".121 .0295 0" contype="0" conaffinity="56" priority="2" solref=".018 1" solimp=".6 .85 .003" friction="1.3 .01 .001" /></body></body></body>
+                      </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </body><geom pos="0.36 0 0.745" friction="1 .005 .001" type="box" size="0.215 0.32 0.015" /><geom pos="0.34 0.43 0.585" friction="1 .005 .001" type="cylinder" size="0.15 0.015" /><geom type="sphere" size=".01" pos="0 0 -1" contype="0" conaffinity="0" /><body name="Puzzle cube" pos="0.31 -0.03 0.98"><freejoint /><geom type="box" size="0.028 0.028 0.028" mass=".16" contype="9" friction="1 .005 .001" /></body><body name="White mug" pos="0.41 0.2 0.808"><freejoint /><geom type="cylinder" size="0.04 0.0475" mass=".16" contype="17" friction="1 .005 .001" /></body><body name="Mouse" pos="0.26 -0.1 0.78"><freejoint /><geom type="box" size="0.052 0.0295 0.0195" mass=".16" contype="33" friction="1 .005 .001" /></body></worldbody>
+
+  <statistic center="1.0 0.7 1.0" extent="0.8" />
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.1 0.1 0.1" specular="0.9 0.9 0.9" />
+    <rgba haze="0.15 0.25 0.35 1" />
+    <global azimuth="-140" elevation="-20" />
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="flat" rgb1="0 0 0" rgb2="0 0 0" width="512" height="3072" />
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300" />
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2" />
+  </asset>
+  <worldbody>
+    <light pos="1 0 3.5" dir="0 0 -1" directional="true" />
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane" conaffinity="3" />
+  </worldbody>
+<option timestep="0.004" iterations="40" cone="elliptic" /></mujoco>

@@ -11,6 +11,20 @@ description: An interactive MuJoCo demo reconstructing a tabletop task from egoc
 </section>
 <section class="row mt-4">
   <div class="col-md-6"><img class="img-fluid" src="./Preview.jpg" width="1340" height="850" alt="Unitree G1 beside six reconstructed tabletop objects"></div>
-  <div class="col-md-6"><h2>Try the replay</h2><p>Choose Dex3, Dex1-1 or BrainCo. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
+  <div class="col-md-6"><h2>Try the replay</h2><p>Choose Unitree G1 or the experimental KUKA dual-arm prototype, then select Dex3, Dex1-1 or BrainCo. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
   <p>The reconstruction used RGB frames alone. Dimensions and trajectories are estimates. The robot follows prescribed motion, and assisted replay applies forces to the grasped object.</p></div>
+</section>
+
+<section class="mt-4">
+  <h2>HOT3D scenes</h2>
+  <ul>
+    <li><a href="./sim/">Original kitchen</a> · 2:01 · <a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Source</a></li>
+    <li><a href="./sim/?scene=desk">Puzzle cube, mug and mouse</a> · 0:24 excerpt starting at 0:24 · <a href="https://explorer.projectaria.com/hot3d-aria/P0015_dbe00981">Source</a></li>
+    <li><a href="./sim/?scene=cartons">Juice, milk and wooden holder</a> · 0:28 excerpt starting at 0:00 · <a href="https://explorer.projectaria.com/hot3d-aria/P0010_41c4c626">Source</a></li>
+    <li><a href="./sim/?scene=birdhouse">Toy house and mug transfer</a> · 0:24 excerpt starting at 0:07 · <a href="https://explorer.projectaria.com/hot3d-aria/P0011_ad5f7dee">Source</a></li>
+  </ul>
+  <p>The three excerpts have manually estimated object poses and timings from RGB frames. The videos were trimmed and resized from Meta Platforms Technologies’ HOT3D RGB sequences under the same <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> license. No HOT3D tracking data or object meshes were used.</p>
+  <p>RGB reference mode prescribes the estimated object motion for comparison. Use Contacts only to see what the fitted motion achieves through contact, or Free play to move the props in MuJoCo. The new clips cover selected actions. Puzzle face turns and individual finger contacts were left out.</p>
+  <h2>KUKA dual-arm prototype</h2>
+  <p>The KUKA option uses two <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/kuka_iiwa_14">MuJoCo Menagerie LBR iiwa 14 models</a> on a custom parked chassis inspired by the <a href="https://www.kuka.com/-/media/kuka-corporate/documents/products/20160411_productpresentation_kmr-iiwa_en.pdf#page=40">KMR iiwa Dual concept</a>. It uses the same estimated object tasks as the G1. Arm trajectories are fitted and can miss intended grasps. Across the original sequence, the 95th-percentile KUKA wrist position error was 22–25 cm against the G1 reference, depending on the hand. The chassis stays parked, the robot motion is prescribed, and arm-link collision coverage is incomplete. These are simulation prototypes.</p>
 </section>

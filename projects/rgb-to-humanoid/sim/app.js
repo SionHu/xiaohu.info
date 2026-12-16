@@ -1,16 +1,32 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs'
+import {create} from './engine.mjs?v=3'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
 const params=new URLSearchParams(location.search)
+const episode=['desk','cartons','birdhouse'].includes(params.get('scene'))?params.get('scene'):''
+ui.episode.value=episode
 const model=['dex1','brainco'].includes(params.get('hand'))?params.get('hand'):'dex3'
 ui.hand.value=model
+const kuka=params.get('robot')==='kuka'
+ui.embodiment.value=kuka?'kuka':'g1'
 const alt=model!=='dex3'
-ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
-const [xml,plan,buf]=await Promise.all([fetch(alt?model+'.xml':'scene.xml').then(r=>r.text()),fetch(alt?model+'.json':'plan.json').then(r=>r.json()),fetch(alt?model+'.bin':'motion.bin').then(r=>r.arrayBuffer())])
+const variant=kuka?'kuka-'+model:model
+ui.csv.hidden=kuka||Boolean(episode)
+if(!kuka)ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
+async function asset(file,format){
+ const response=await fetch(file)
+ if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
+ return response[format]()
+}
+const prefix='episodes/'+episode+'/'+variant
+const [xml,plan,buf]=await Promise.all([
+ asset(episode?prefix+'.xml':alt||kuka?variant+'.xml':'scene.xml','text'),
+ asset(episode?prefix+'.json':alt||kuka?variant+'.json':'plan.json','json'),
+ asset(episode?prefix+'.bin':alt||kuka?variant+'.bin':'motion.bin','arrayBuffer')
+])
 const sim=await create(xml,plan,new Float32Array(buf)), {D}=sim
 T.Object3D.DEFAULT_UP.set(0,0,1)
 const canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1,.01,30),controls=new OrbitControls(cam,canvas)
@@ -36,6 +52,18 @@ const wood=paint(c=>{
 })
 box(scene,[20,20,.03],0xcfd9e4,0,0,-.015)
 const grid=new T.GridHelper(10,100,0xb0bece,0xc1ccda);grid.rotation.x=Math.PI/2;grid.position.z=.0002;scene.add(grid)
+if(plan.supports){
+ for(const {center:[x,y,z],size,radius,height} of plan.supports){
+  if(radius){
+   cyl(scene,radius,height,wood,z,x,y)
+   cyl(scene,.036,z,0x3b4550,z/2,x,y)
+  }else{
+   box(scene,size,wood,x,y,z)
+   for(const dx of [-1,1])for(const dy of [-1,1])
+    box(scene,[.033,.033,z],0x343c48,x+dx*(size[0]/2-.028),y+dy*(size[1]/2-.028),z/2)
+  }
+ }
+}else{
 box(scene,[.36,.64,.03],wood,.34,0,.745)
 for(let x of [.195,.485])for(let y of [-.29,.29])box(scene,[.029,.029,.74],0x343c48,x,y,.36)
 for(let z of [.75,.98,.18])box(scene,[.248,.274,.02],wood,.344,-.495,z)
@@ -43,14 +71,28 @@ for(const [x,y,slope] of await fetch('rack.json').then(r=>r.json())){
  const support=box(scene,[.018,.018,1.08*Math.hypot(1,slope)],0x815031,x+.54*slope,y,.54)
  support.rotation.y=Math.atan(slope)
 }
+}
 const bodies=Array.from({length:sim.M.nbody},()=>{const g=new T.Group();scene.add(g);return g})
 const loader=new STLLoader()
-await Promise.all(plan.visual.map(async ([id,file,pos,v])=>{
+await Promise.all(plan.visual.map(async ([id,file,pos,v,color])=>{
  let geo=await loader.loadAsync('meshes/'+file)
- let mat=new T.MeshStandardMaterial({color:v>.4?0xb8c3d1:0x242c39,metalness:.36,roughness:.37})
+ let mat=new T.MeshStandardMaterial({color:color||(v>.4?0xb8c3d1:0x242c39),metalness:.36,roughness:.37})
  mesh(bodies[id],geo,mat,pos);if(file==="head_link.STL"){const visor=mesh(bodies[id],new T.SphereGeometry(1,32,20),0x101a27,[.016,0,.378]);visor.scale.set(.043,.050,.055)}
 }))
-const props=bodies.slice(sim.prop,sim.prop+6),colors=['#bf2037','#28704a','#ed862e','#c31c48']
+if(kuka){
+ const base=bodies[1]
+ box(base,[.62,.53,.19],0x313740,0,0,-.025)
+ box(base,[.59,.50,.045],0xef6e1b,0,0,.09)
+ box(base,[.26,.50,.16],0x474e55,.025,0,.19)
+ for(const x of [-.21,.21])for(const y of [-.248,.248]){
+  const wheel=cyl(base,.085,.05,0x191e23,-.065)
+  wheel.rotation.x=Math.PI/2
+  wheel.position.x=x
+  wheel.position.y=y
+ }
+ document.querySelector('nav button:nth-child(5)').textContent='Base view'
+}
+const props=bodies.slice(sim.prop,sim.prop+plan.names.length),colors=['#bf2037','#28704a','#ed862e','#c31c48']
 function label(i,wrap=false){
  return paint(c=>{
  const n=wrap?3:1,w=512/n
@@ -63,9 +105,37 @@ function label(i,wrap=false){
  }
  })
 }
-for(let i=0;i<6;i++){
+for(let i=0;i<props.length;i++){
  const p=props[i];p.userData.index=i
- if(i<2){cyl(p,.032,.087,label(i,true));for(let z of [-.044,.044])cyl(p,.033,.003,i===1&&z>0?0xffd22c:0xadb1b6,z)}
+ if(plan.objects){
+  const {name,shape,size:[x,y,z],color}=plan.objects[i]
+  if(shape==='mug'||shape==='cylinder'){
+   cyl(p,x/2,z,color)
+   cyl(p,x*.51,.005,shape==='mug'?0xd7d3c7:0xd8bd40,z/2)
+   if(shape==='mug')mesh(p,new T.TorusGeometry(.025,.005,8,28).rotateX(Math.PI/2),color,[0,x/2+.012,0])
+  }else if(shape==='house'){
+   box(p,[x,y,z*.72],color,0,0,-z*.14)
+   for(const side of [-1,1])box(p,[x*.8,y*1.05,.012],0x237dad,side*x*.23,0,z*.39).rotation.y=side*.49
+   mesh(p,new T.CircleGeometry(.019,24).rotateY(Math.PI/2),0x68413b,[x/2+.002,0,.017])
+  }else if(shape==='cube'){
+   const tile=paint(c=>{
+    c.fillStyle='#20262a';c.fillRect(0,0,512,512)
+    for(let r=0;r<3;r++)for(let col=0;col<3;col++){
+     c.fillStyle=['#f5cd37','#256cc6','#ec504b','#4cb466','#f2f0e3'][(r*3+col)%5]
+     c.fillRect(col*168+12,r*168+12,150,150)
+    }
+   })
+   box(p,[x,y,z],tile,0,0,0)
+  }else if(shape==='mouse'){
+   const shell=mesh(p,new T.SphereGeometry(1,30,20),color);shell.scale.set(x/2,y/2,z/2)
+  }else{
+   const coating=shape==='carton'?paint(c=>{
+    c.fillStyle=color;c.fillRect(0,0,512,512);c.fillStyle='#f5f2df';c.fillRect(0,110,512,220)
+    c.fillStyle='#182b39';c.font='bold 52px system-ui';c.textAlign='center';c.fillText(name,256,236,450)
+   }):color
+   box(p,[x,y,z],coating,0,0,0)
+  }
+ }else if(i<2){cyl(p,.032,.087,label(i,true));for(let z of [-.044,.044])cyl(p,.033,.003,i===1&&z>0?0xffd22c:0xadb1b6,z)}
  else if(i<4){
  const l=label(i),top=new T.MeshStandardMaterial({color:colors[i]})
  mesh(p,new T.BoxGeometry(.072,.154,.072).rotateX(Math.PI/2),[l,l,top,top,l,l],[0,0,-.008])
@@ -96,9 +166,10 @@ function report(){
  for(const tip of tips)tip.visible=false
  for(let i=0;i<D.ncon;i++){
   const c=ct.get(i),a=Math.min(c.geom1,c.geom2),b=Math.max(c.geom1,c.geom2)
-  if(a===3&&(b===4||b===5))feet.add(b)
-  if(a>=6&&a<sim.first&&b>=sim.first&&c.dist<=0){
-   pads.add(a);names.add(plan.names[Math.min(5,b-sim.first)])
+  if(a<4&&(b===4||b===5))feet.add(b)
+  const objectIndex=sim.M.geom_bodyid[b]-sim.prop
+  if(a>=6&&a<sim.first&&objectIndex>=0&&objectIndex<props.length&&c.dist<=0){
+   pads.add(a);names.add(plan.names[objectIndex])
    const tip=tips[a-6];tip.visible=true;tip.position.fromArray(c.pos)
   }
   c.delete()
@@ -110,12 +181,12 @@ function report(){
  com.position.set(x,y,.012)
  const margin=Math.min(x+.051,.135-x,.163-Math.abs(y))
  ui.tips.textContent=pads.size?pads.size+(pads.size===1?' pad touching · ':' pads touching · ')+[...names].join(' + '):'No fingertip contact'
- ui.soles.textContent=feet.size+' / 2 feet grounded'
- ui.balance.textContent='Center of mass to stance edge  '+Math.round(margin*1000)+' mm'
+ ui.soles.textContent=kuka?'Parked test chassis':feet.size+' / 2 feet grounded'
+ ui.balance.textContent=kuka?'Kinematic arm fit':'Center of mass to stance edge  '+Math.round(margin*1000)+' mm'
  ui.readout.classList.toggle('warn',!pads.size&&plan.events.some(e=>e.t<=sim.time&&e.u>sim.time))
 }
 ui.markers.onclick=()=>{debug.visible=!debug.visible;ui.readout.hidden=!debug.visible;ui.markers.classList.toggle('active',debug.visible)}
-ui.physics.onchange=()=>{sim.assist=ui.physics.value==='assist';playing=false;seek(0)}
+ui.physics.onchange=()=>{sim.assist=ui.physics.value==='assist';sim.reference=ui.physics.value==='reference';playing=false;seek(0)}
 function sync(){
  sim.forward();report()
  const x=D.xpos,q=D.xquat
@@ -131,7 +202,7 @@ function follow(){
  cam.lookAt(p)
 }
 function eyes(){
- const body=bodies[16]
+ const body=bodies[kuka?1:16]
  cam.position.set(.09,0,.389).applyQuaternion(body.quaternion).add(body.position)
  controls.target.set(.39,0,-.04).applyQuaternion(body.quaternion).add(body.position)
  cam.lookAt(controls.target)
@@ -148,18 +219,21 @@ function camera(i){
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>camera(i))
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;cam.aspect=w/h;cam.fov=ego?85:cam.aspect<1?59:37;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(canvas);resize();camera(Math.max(0,Math.min(5,parseInt(params.get("view")||"3")||0)))
-const video=$('video'),fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const video=$('video')
+if(episode)video.src='episodes/'+episode+'/RGB.mp4'
+ui.timeline.max=sim.end
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 let playing=false,held=null,dragging=false,acc=0,last=performance.now()
 plan.names.forEach((n,i)=>ui.object.add(new Option(n,i)))
 ui.tasks.add(new Option('Jump to action',''))
 plan.events.forEach((e,i)=>ui.tasks.add(new Option(fmt(e.t)+'  '+e.title,i)))
 function show(){
  const t=sim.time,active=plan.events.filter(e=>t>=e.t&&t<e.u),i=plan.events.findLastIndex(e=>e.t<=t)
- ui.title.textContent=sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=121.3?'Sequence complete':i<0?'Tabletop manipulation':plan.events[i].title
- ui.phase.textContent=sim.free?'Free play · MuJoCo':i<0?'RGB reconstruction · '+plan.events.length+' actions':'Action '+(i+1)+' of '+plan.events.length
- ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / 2:01'
+ ui.title.textContent=sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
+ ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'RGB reference · object poses prescribed':i<0?'RGB reconstruction · '+plan.events.length+' actions':'Action '+(i+1)+' of '+plan.events.length
+ ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / '+fmt(sim.end)
  ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Exit free play':'Free play';ui.tools.hidden=!sim.free
- ui.hint.textContent=!sim.assist?'Contacts only · Grasp forces disabled · Objects can slip or fall':sim.free?'Drag to move · Scroll while holding to change height · Release to drop':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
+ ui.hint.textContent=sim.reference&&!sim.free?'Estimated motion · Switch to Contacts only or Free play for physics':!sim.assist&&!sim.free?'Contacts only · Grasp forces disabled · Objects can slip or fall':sim.free?'Drag to move · Scroll while holding to change height · Release to drop':'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
 let lastVideoSeek = -Infinity
 function media(forceSeek = false){
@@ -218,12 +292,19 @@ function loop(now){
  }
  last=now;if(ego)eyes();else if(closeup)follow();else controls.update();renderer.render(scene,cam);requestAnimationFrame(loop)
 }
-ui.hand.onchange=()=>{
+function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'4',scene:ui.episode.value,robot:ui.embodiment.value,hand:ui.hand.value,t:ui.episode.value===episode?sim.time.toFixed(3):0,view,assist:ui.episode.value===episode&&ui.embodiment.value===(kuka?'kuka':'g1')?(sim.reference?'reference':sim.assist?'on':'off'):(ui.episode.value||ui.embodiment.value==='kuka'?'reference':'on'),video:video.hidden?'0':'1'})
  location.replace(next)
 }
-if(params.get('assist')==='off'){sim.assist=false;ui.physics.value='raw'}
+ui.episode.onchange=changeVariant
+ui.hand.onchange=changeVariant
+ui.embodiment.onchange=changeVariant
+const selectedMode=params.get('assist')||(episode||kuka?'reference':'on')
+if(selectedMode==='off'||selectedMode==='reference'){
+ sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
+}
+if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
 if(params.get('video')==='1')ui.rgb.click()
 seek(Math.max(0,Math.min(sim.end,Number(params.get('t'))||0)))
 for (const panel of document.querySelectorAll('header, footer')) panel.inert = false

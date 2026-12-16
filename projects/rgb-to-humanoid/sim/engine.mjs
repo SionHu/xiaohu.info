@@ -1,8 +1,8 @@
 import load from './mujoco.js'
 export async function create(xml,plan,motion){
  const mj=await load(), M=mj.MjModel.from_xml_string(xml),D=new mj.MjData(M)
- const {events,fps}=plan,dt=.004, end=121.3
- const stride=M.nq-42,vel=stride-1,prop=M.nbody-9,wrists=plan.wrists||[23,37],pads=plan.pads||3,first=6+2*pads
+ const {events,fps}=plan,dt=.004, end=plan.duration??121.3
+ const count=plan.names.length, stride=M.nq-7*count,vel=stride-1,prop=M.nbody-count-(plan.staticBodies??3),wrists=plan.wrists||[23,37],pads=plan.pads||3,first=6+2*pads
  const centers=plan.centers||[[.134,-.049,0],[.134,.049,0]]
  function tool(j,e,a){
   const id=wrists[j],c=centers[j],X=D.xpos,A=D.xmat,angle=a[3]*Math.PI/180
@@ -14,7 +14,7 @@ export async function create(xml,plan,motion){
   }
   return [0,1,2].map(l=>X[3*id+l]+c[0]*A[9*id+3*l]+c[1]*A[9*id+3*l+1]-off[l])
  }
- let assist=true,tick=0, free=false,drag=null
+ let assist=true, reference=false,tick=0, free=false,drag=null
  function robot(t){
   let f=Math.min(t*fps,motion.length/stride-1.001),i=Math.floor(f),a=f-i
   const q=D.qpos
@@ -68,8 +68,8 @@ export async function create(xml,plan,motion){
  function contacts(t){
   // Only enable fingertip interaction with the selected pickup during assisted replay.
   const mask=M.geom_conaffinity
-  mask.fill(free||!assist?504:0,6,first)
-  if(free||!assist)return
+  mask.fill(free||!assist||reference?((1<<count)-1)<<3:0,6,first)
+  if(free||!assist||reference)return
   for(const e of events)if(t>=e.t&&t<e.u-.055){
    const a=sample(e,t)
    for(let j=0;j<2;j++){
@@ -84,14 +84,14 @@ export async function create(xml,plan,motion){
   let t=tick*dt
   robot(t);mj.mj_kinematics(M,D);contacts(t);D.qfrc_applied.fill(0)
   if(free){if(drag)pose(drag.i,drag.p)}
-  else if(assist)for(let e of events)if(t>=e.t-1e-7&&t<e.u){
+  else if(!reference&&assist)for(let e of events)if(t>=e.t-1e-7&&t<e.u){
    // A real pad collision must initiate each assisted grasp.
    if(!engaged.has(e)){
     mj.mj_forward(M,D)
     const list=D.contact
     for(let k=0;k<D.ncon;k++){
      const c=list.get(k),a=Math.min(c.geom1,c.geom2),b=Math.max(c.geom1,c.geom2)
-     if(a>=6&&a<first&&Math.min(5,b-first)===e.i&&c.dist<=0)engaged.add(e)
+     if(a>=6&&a<first&&M.geom_bodyid[b]===prop+e.i&&c.dist<=0)engaged.add(e)
      c.delete()
     }
     list.delete()
@@ -99,15 +99,25 @@ export async function create(xml,plan,motion){
    if(engaged.has(e))guide(e,t)
   }
   mj.mj_step(M,D)
-  if(!free)tick++
+  if(!free){
+   tick++
+   if(reference)referenceObjects(tick*dt)
+  }
   robot(tick*dt)
   if(free&&drag)pose(drag.i,drag.p)
  }
+ function referenceObjects(t){
+  for(let i=0;i<count;i++){
+   const initial=plan.objects?.[i].initial
+   if(initial)pose(i,[initial[0]*100,initial[1]*100,(initial[2]-.76)*100,initial[3]])
+  }
+  for(const e of events)if(e.t<=t)pose(e.i,sample(e,t))
+ }
  function seek(t){
   free=false;drag=null;engaged.clear();mj.mj_resetData(M,D);tick=Math.round(t/dt)
-  for(let e of events)if(e.t<=t)pose(e.i,sample(e,t))
+  referenceObjects(t)
   robot(t);mj.mj_kinematics(M,D);contacts(t);mj.mj_forward(M,D)
  }
  seek(0)
- return {M,D,stride,prop,first,get pickups(){return engaged.size},get assist(){return assist},set assist(v){assist=v},get maxGap(){return maxGap},get misses(){return misses},step,seek,forward:()=>mj.mj_forward(M,D),get time(){return tick*dt},get free(){return free},set free(v){free=v},set drag(v){drag=v},pose,end}
+ return {M,D,stride,prop,first,get pickups(){return engaged.size},get reference(){return reference},set reference(v){reference=v},get assist(){return assist},set assist(v){assist=v},get maxGap(){return maxGap},get misses(){return misses},step,seek,forward:()=>mj.mj_forward(M,D),get time(){return tick*dt},get free(){return free},set free(v){free=v},set drag(v){drag=v},pose,end}
 }

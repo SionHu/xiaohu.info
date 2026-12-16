@@ -247,6 +247,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - node_modules/
+  - tools/
   - vendor/bundle/
   - vendor/cache/
   - vendor/gems/
