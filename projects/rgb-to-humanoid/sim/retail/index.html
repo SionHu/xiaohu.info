@@ -5,18 +5,21 @@ title: Overnight Stocking | RGB to Humanoid
 <div class="container px-1 px-sm-3">
  <div class="card px-2 px-sm-3">
   <h1 class="card-title">Overnight stocking</h1>
-  <p><a href="../../">All scenes</a> · <strong><a href="./grasp.html">Try physics stacking</a></strong> · <a href="../">HOT3D kitchen</a> · <a id="full" href="./player.html">Open full-screen simulator</a></p>
-  <p><a href="./grasp.html">Contact stacking</a> is a separate three-can experiment with a G1 and a simulated parallel-jaw gripper. Shift the first can 3 cm and press Stack. Reset, select Fixed pickup targets and repeat the shift to compare. Live targeting uses MuJoCo positions, without camera estimation. The arm follows inverse kinematics. Actuators close the jaws, and contact and friction determine whether each can moves.</p>
+  <p><a href="../../">All scenes</a> · <strong><a href="./">Dex3 physics</a></strong> · <a href="./?mode=replay">RGB replay</a> · <a href="./grasp.html">Parallel jaws</a> · <a href="../">Kitchen</a> · <a id="full" href="./dex.html">Full screen</a></p>
+  <p id="intro">Move a supply stack or select Shift first stack 3 cm, then press Stack. Green pads show fingertip contact. Reset and choose Low friction test to see whether the hand can hold a can.</p>
   <iframe id="retail" title="Unitree G1 stocking a retail shelf in MuJoCo" allow="autoplay; fullscreen" style="display:block;width:100%;height:76vh;min-height:530px;border:0"></iframe>
-  <p class="mt-3">Compare the G1 with <a href="https://www.youtube.com/watch?v=_ryycjlQ6cU&amp;t=354s">DRXCO! · Overnight Stocking, 5:54–6:40</a>. The 46-second RGB clip appears at bottom right and follows the simulator’s playback controls.</p>
-  <p>We estimated the shelf layout, can positions and placement times from one RGB view. Shelf features helped estimate the camera motion. The G1’s steps and weight shifts are inferred because the worker’s feet are outside the frame. Dimensions and packaging are approximate.</p>
-  <p>The G1 follows fitted joint angles. The 24 cans follow planned paths during transfer and alignment. MuJoCo handles settling and collisions between released cans and supports. Choose Release cans mid-reach to drop them under gravity. Nearby stock has fixed collision shapes. Distant products are scenery. This replay does not test a force-driven grasp or walking balance.</p>
+  <h2 class="mt-3">What drives the G1?</h2>
+  <p><strong>Dex3 physics</strong> starts with 24 free cans on a supply bench. The controller reads each pickup position from MuJoCo, fits the arm pose and drives seven finger joints. Three spherical fingertip pads provide the grip. A torque-based squeeze estimate and the can’s displacement guide finger closure and placement. Large slips stop the trial. Fixed pickup targets ignore changes to the starting layout.</p>
+  <p>The arm and steps follow inverse kinematics. Walking balance is untested. The bench, shelf clearances and slower timing give the hand room to approach from above. The simulator uses simplified collision geometry and estimated friction. It does not estimate pickup positions from live images.</p>
+  <p><strong><a href="./?mode=replay">RGB replay</a></strong> compares the fitted motion with <a href="https://www.youtube.com/watch?v=_ryycjlQ6cU&amp;t=354s">DRXCO! · Overnight Stocking, 5:54–6:40</a>. In replay, the hands and carried cans follow prescribed paths. MuJoCo takes over after release. The worker’s feet and dimensions were inferred from a single view.</p>
  </div>
 </div>
 <script>
- const url = new URL('./player.html', location.href);
- url.searchParams.set('v','3');
  const params = new URLSearchParams(location.search);
+ const replay = params.get('mode')==='replay'||params.has('t')||params.has('view');
+ const url = new URL(replay?'./player.html':'./dex.html',location.href);
+ if(replay)document.getElementById('intro').textContent='RGB replay follows fitted can trajectories. Choose Dex3 physics above for contact-driven grasping.';
+ url.searchParams.set('v','4');
  for (const key of ['t','view']) if (params.has(key)) url.searchParams.set(key,params.get(key));
  document.getElementById('full').href = document.getElementById('retail').src = url.href;
 </script>

@@ -6,11 +6,11 @@ description: An interactive MuJoCo demo reconstructing kitchen and retail tasks 
 <section>
   <h1>RGB to Humanoid</h1>
   <p>Explore two egocentric recordings reconstructed for the Unitree G1 in MuJoCo. Compare the source video with the robot from any angle.</p>
-  <p><a href="./sim/retail/">Launch retail aisle</a> · <a href="./sim/retail/grasp.html">Test physics stacking</a> · <a href="./sim/">Launch HOT3D kitchen</a></p>
+  <p><a href="./sim/retail/">Launch retail aisle</a> · <a href="./sim/retail/?mode=replay">RGB replay</a> · <a href="./sim/">Launch HOT3D kitchen</a></p>
   <h2>Retail aisle · Overnight stocking</h2>
   <a href="./sim/retail/"><img class="img-fluid" style="max-width:100%" src="./sim/retail/preview.jpg" alt="A G1 with Dex3 hands stocking cans on a store shelf"></a>
-  <p><strong><a href="./sim/retail/grasp.html">Can the G1 grasp a displaced can?</a></strong> Drag a can or shift it 3 cm. Compare live simulator positions with fixed targets in a three-can stacking test. A parallel-jaw gripper lifts the cans through MuJoCo contact and friction.</p>
-  <p>Follow the opening turn and 24 placements into five stacks. The RGB recording guides the timing and layout. The G1’s steps are inferred. The hands and carried cans follow fitted paths, and MuJoCo settles the released cans.</p>
+  <p><strong><a href="./sim/retail/">Try Dex3 physics</a></strong> Move a supply stack and watch the G1 grasp 24 cans with seven actuated finger joints. Green fingertip pads mark contact. Try low friction or compare the <a href="./sim/retail/grasp.html">three-can parallel-gripper experiment</a>.</p>
+  <p><a href="./sim/retail/?mode=replay">The original RGB replay</a> follows the recorded timing. The robot and carried cans follow fitted paths, and MuJoCo settles the released cans.</p>
   <p><a href="./sim/retail/?t=0">Opening turn</a> · <a href="./sim/retail/?view=1&amp;t=26.9">Shelf close-up</a> · <a href="./sim/retail/?view=1&amp;t=43">Final alignment</a></p>
   <h2>HOT3D kitchen</h2>
   <div class="mb-3"><a href="./sim/">Launch kitchen</a> · <a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Watch the source recording</a></div>
