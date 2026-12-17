@@ -67,9 +67,14 @@ function media(force=false){
   if(active&&video.paused)video.play().catch(()=>{});else if(!active)video.pause()
  }else if(ready){
   const goal=354+Math.min(sim.time,45.92)
-  if(force||now-lastSync>1800&&Math.abs(yt.getCurrentTime()-goal)>.45){yt.seekTo(goal,true);lastSync=now}
+  const state=yt.getPlayerState()
+  if(active&&[5,-1].includes(state)){
+   if(force||now-lastSync>6000){yt.loadVideoById({videoId:plan.source,startSeconds:goal,endSeconds:400});lastSync=now}
+   return
+  }
+  if(state!==3&&(force||state===1&&now-lastSync>1800&&Math.abs(yt.getCurrentTime()-goal)>.45)){yt.seekTo(goal,true);lastSync=now}
   if(yt.getPlaybackRate()!==rate)yt.setPlaybackRate(rate)
-  if(active&&[2,5,-1].includes(yt.getPlayerState()))yt.playVideo()
+  if(active&&state===2)yt.playVideo()
   if(!active&&yt.getPlayerState()===1)yt.pauseVideo()
  }
 }
@@ -80,7 +85,7 @@ window.onYouTubeIframeAPIReady=()=>{
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag)
 $('file').onchange=()=>{
  const f=$('file').files[0];if(!f)return
- local=true;if(ready)yt.pauseVideo();$('youtube').hidden=true;video.hidden=false
+ local=true;$('stall').hidden=true;if(ready)yt.pauseVideo();$('youtube').hidden=true;video.hidden=false
  if(video.src)URL.revokeObjectURL(video.src)
  video.onloadedmetadata=()=>media(true);video.src=URL.createObjectURL(f)
 }
@@ -107,7 +112,12 @@ canvas.onpointerup=canvas.onpointercancel=()=>{if(drag){drag=sim.drag=null;contr
 const query=new URLSearchParams(location.search)
 seek(Number(query.get('t'))||0);camera(Math.max(0,Math.min(3,parseInt(query.get('view'),10)||0)))
 $('loading').hidden=true;window.lab={sim,bodies,cam,seek,plan}
+let stallSince=performance.now()
 function loop(now){
+ if(!local&&playing&&!$('rgb').hidden){
+  if(ready&&yt.getCurrentTime()>350){$('stall').hidden=true;stallSince=now}
+  else if(now-stallSince>6500)$('stall').hidden=false
+ }else stallSince=now
  if(playing||sim.free){
   acc+=Math.min(.2,(now-last)/1000)*(sim.free?1:parseFloat($('speed').value))
   while(acc>=sim.dt){sim.step();acc-=sim.dt}
