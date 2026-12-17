@@ -22,8 +22,8 @@ title: Overnight Stocking | RGB to Humanoid
  const replay = params.get('mode')==='replay'||params.has('t')||params.has('view');
  const url = new URL(replay?'./player.html':'./dex.html',location.href);
  if(replay)document.getElementById('intro').textContent='RGB replay follows fitted can trajectories. Choose Robot execution for contact-driven grasping.';
- if(!replay&&params.get('mode')==='reference')document.getElementById('intro').textContent='Play the original clip or choose a placement to inspect the detected labels.'
- if(!replay&&params.get('mode')==='generalize')document.getElementById('intro').textContent='Try the same instructions with randomized starting positions, can mass, grip friction and shelf height. New layout selects another seed.'
+ if(!replay&&params.get('mode')==='reference')document.getElementById('intro').textContent='Play the original clip or choose a placement to inspect the detected labels.';
+ if(!replay&&params.get('mode')==='generalize')document.getElementById('intro').textContent='Try the same instructions with randomized starting positions, can mass, grip friction and shelf height. New layout selects another seed.';
  url.searchParams.set('v','6');
  for (const key of ['t','view','mode','seed']) if (params.has(key)) url.searchParams.set(key,params.get(key));
  document.getElementById('full').href = document.getElementById('retail').src = url.href;
