@@ -1,12 +1,18 @@
 ---
 layout: page
 title: RGB to Humanoid | Xiao Hu
-description: An interactive MuJoCo demo reconstructing a tabletop task from egocentric RGB video.
+description: An interactive MuJoCo demo reconstructing kitchen and retail tasks from egocentric RGB video.
 ---
 <section>
   <h1>RGB to Humanoid</h1>
-  <p>How much of a manipulation task can you reconstruct from a single egocentric recording? This experiment manually estimates a tabletop scene and its object motions from HOT3D RGB video and replays the task with a Unitree G1 in MuJoCo.</p>
-  <div class="mb-3"><a href="./sim/">Launch simulator</a><a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Watch the source recording</a></div>
+  <p>Explore two egocentric recordings reconstructed for the Unitree G1 in MuJoCo. Compare the source video with the robot from any angle.</p>
+  <p><a href="./sim/retail/">Launch retail aisle</a> · <a href="./sim/">Launch HOT3D kitchen</a></p>
+  <h2>Retail aisle · Overnight stocking</h2>
+  <a href="./sim/retail/"><img class="img-fluid" style="max-width:100%" src="./sim/retail/preview.jpg" alt="A G1 with Dex3 hands stocking cans on a store shelf"></a>
+  <p>Follow the opening turn and 24 placements into five stacks. The RGB recording guides the timing and layout. The G1’s steps are inferred. The hands and carried cans follow fitted paths, and MuJoCo settles the released cans.</p>
+  <p><a href="./sim/retail/?t=0">Opening turn</a> · <a href="./sim/retail/?view=1&amp;t=26.9">Shelf close-up</a> · <a href="./sim/retail/?view=1&amp;t=43">Final alignment</a></p>
+  <h2>HOT3D kitchen</h2>
+  <div class="mb-3"><a href="./sim/">Launch kitchen</a> · <a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Watch the source recording</a></div>
   <p><strong><a href="./astra/">How we built the simulation with Astra</a></strong> · Follow the RGB reconstruction, whole-body motion fit and MuJoCo grasp tests. Explore the measured lift heights for all three hands.</p>
   <p class="mt-3">The RGB video control opens the synchronized source. Recording credit: Meta Platforms Technologies, HOT3D, Aria sequence P0002_2ea9af5b. The original video is shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> (<a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D terms</a>). <a href="./workflow/">Read the reconstruction workflow</a>.</p>
 </section>
