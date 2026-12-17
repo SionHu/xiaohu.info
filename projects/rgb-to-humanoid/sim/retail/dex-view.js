@@ -1,15 +1,32 @@
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {STLLoader} from '../STLLoader.js'
-import {build} from './dex.mjs?v=6'
+import {build} from './dex.mjs?v=7'
 import {scenario} from './scenario.mjs'
-import {exportEpisode} from './episode.mjs'
+import {exportEpisode} from './episode.mjs?v=7'
 import {showReference} from './reference.mjs'
 import {buildStore} from './store.js?v=3'
 const $=id=>document.getElementById(id)
 async function load(path,method){const r=await fetch(path);if(!r.ok)throw Error(path+' '+r.status);return r[method]()}
 const params=new URLSearchParams(location.search),mode=params.get('mode')
-const task=await load('task.json','json')
+const example=mode==='bottle'
+const imported=example?{task:await load('./bottle.json','json')}:mode==='local'&&parent!==window?parent.localDemo:null
+if(mode==='local'&&!imported)throw Error('Reopen the video from Import in the dashboard.')
+const task=imported?.task||await load('task.json','json')
+if(!imported&&mode!=='reference')$('clip').src='./stocking.mp4'
+if(imported){
+ document.querySelector('header').hidden=true
+ document.body.style.gridTemplateRows='1fr auto'
+ if(!example)$('clip').src=imported.url
+ else{
+  $('clip').hidden=true
+  $('videoBox').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 320 180" style="display:block;background:#11293e;width:100%"><text x="12" y="21" fill="white" font-size="12">Bottle · image trajectory</text><polyline id="line" fill="none" stroke="#fcb738" stroke-width="3"/><circle id="dot" r="6" fill="#45efb0"/></svg><a target="_blank" rel="noopener" style="color:white;padding-left:10px" href="https://www.youtube.com/watch?v=b1IhdfmMsgs&amp;t=93s">View recording ↗</a>')
+  $('line').setAttribute('points',task.events[0].points.map(b=>[320*b.x,180*b.y].join(',')).join(' '))
+  $('rgb').textContent='Hide track'
+ }
+ $('mode').querySelector('[value=fixed]').remove()
+ $('shift').hidden=true
+}
 const general=mode==='generalize',env=scenario(general?(Number(params.get('seed'))>>>0||42):0)
 $(general?'genTab':mode==='reference'?'refTab':'execTab').className='current'
 if(mode==='reference')showReference(task)
@@ -43,7 +60,19 @@ const pads=[26,28,30].map(i=>{
  return {i,pad}
 })
 const rack=new T.Group();scene.add(rack);rack.position.z=-.08+env.shelf
-buildStore(rack,[...bodies,new T.Group()],plan.levels.map((z,i)=>i>=5?z+.095:z))
+buildStore(rack,Array.from({length:70},(_,i)=>bodies[i]||new T.Group()),plan.levels.map((z,i)=>i>=5?z+.095:z))
+if(task.shape==='bottle'){
+ for(const group of bodies.slice(45)){
+  group.clear()
+  const part=(r,h,z,color)=>{
+   const m=new T.Mesh(new T.CylinderGeometry(r,r,h,36).rotateX(Math.PI/2),new T.MeshStandardMaterial({color,roughness:.32}))
+   m.position.z=z;m.castShadow=true;group.add(m)
+  }
+  part(.034,.094,-.027,0x521c54);part(.016,.024,.032,0x39193b)
+  part(.0342,.016,-.012,0x9a236e);part(.0343,.005,-.003,0xf9c936)
+  part(.0162,.009,.0395,0x291531)
+ }
+}
 function box(parent,p,size,color){
  const o=new T.Mesh(new T.BoxGeometry(...size),new T.MeshStandardMaterial({color,metalness:.26,roughness:.58}))
  o.position.fromArray(p);o.castShadow=o.receiveShadow=true;parent.add(o);return o
@@ -70,7 +99,7 @@ function resize(){
 buttons.forEach((b,i)=>b.onclick=()=>camera(i));new ResizeObserver(resize).observe(canvas)
 let exporting=false
 const clip=$('clip')
-$('rgb').onclick=()=>{$('videoBox').hidden=!$('videoBox').hidden;$('rgb').textContent=$('videoBox').hidden?'Show RGB':'Hide RGB'}
+$('rgb').onclick=()=>{$('videoBox').hidden=!$('videoBox').hidden;$('rgb').textContent=$('videoBox').hidden?example?'Show track':'Show RGB':example?'Hide track':'Hide RGB'}
 $('save').onclick=async()=>{
  exporting=true;$('save').disabled=$('go').disabled=$('reset').disabled=true
  try{await exportEpisode({sim,task,scene,renderer,bodies,pads,marker,ring,button:$('save')})}
@@ -81,30 +110,40 @@ function render(){
  sim.forward()
  bodies.forEach((b,i)=>{b.position.fromArray(D.xpos,3*i);b.quaternion.set(D.xquat[4*i+1],D.xquat[4*i+2],D.xquat[4*i+3],D.xquat[4*i])})
  const {run,finished,cycle,phase,placed,peak}=sim.state
- marker.visible=!run&&!finished
+ marker.visible=!imported&&!run&&!finished
  const touching=new Set()
  sim.contacts(touching)
  for(const {i,pad} of pads)pad.material.color.setHex(touching.has(i)?0x00ed98:0x1e3348)
  const p=sim.pos(0)
  marker.position.set(p[0],p[1],1.009)
- const e=task.events[Math.min(cycle,23)]
+ const e=task.events[Math.min(cycle,task.events.length-1)]
  ring.position.y=sim.destination(e.id-1)[1]
- const t=sim.state.sourceTime
- if(!$('videoBox').hidden&&clip.readyState&&!clip.seeking&&Math.abs(clip.currentTime-t)>.045)clip.currentTime=Math.min(45.98,t)
- $('event').textContent='RGB '+t.toFixed(1)+' s · Stack '+e.column+' · Level '+e.row
+ const t=sim.state.sourceTime||(imported?e.start:0)
+ if(example){
+  const b=e.points.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a)
+  $('dot').setAttribute('cx',320*b.x);$('dot').setAttribute('cy',180*b.y)
+ }
+ if(!example&&!$('videoBox').hidden&&clip.readyState&&!clip.seeking&&Math.abs(clip.currentTime-t)>.045)clip.currentTime=Math.min((task.duration||46)-.02,t)
+ $('event').textContent=(example?'Track ':'RGB ')+t.toFixed(1)+' s · Stack '+e.column+' · Level '+e.row
  $('save').disabled=phase!=='Stack complete'||sim.lifts.size!==task.events.length
  if(view===0){
   const dy=sim.state.slide-follow;controls.target.y+=dy;cam.position.y+=dy;follow+=dy
  }
  $('reading').textContent=run?'Estimated squeeze ≈ '+sim.state.force.toFixed(1)+' N · Offset '+(sim.state.slip*1000).toFixed(1)+' mm':'Seven driven joints · Three fingertip pads'
- $('progress').textContent=placed+' / 24 stacked · '+(run?'Can '+(cycle+1):'MuJoCo contacts')
- $('phase').textContent=paused?'Paused':phase
+ $('progress').textContent=placed+' / '+task.events.length+' placed · '+(run?'Item '+(cycle+1):'MuJoCo contacts')
+ $('phase').textContent=paused?'Paused':imported&&phase==='Stack complete'?'Transfer complete':phase
  $('metric').textContent=run||finished?'Pads touching '+touching.size+' / 3 · Peak lift '+(peak*100).toFixed(1)+' cm':'First stack moved '+(100*Math.hypot(p[0]-.33,p[1]+1.197)).toFixed(1)+' cm'
  $('go').textContent=finished?'Reset trial':run?paused?'▶ Resume':'Ⅱ Pause':'▶ Stack'
  $('go').disabled=!!drag||nudge>0
  $('shift').disabled=run||finished||nudge>0||!!drag
  $('mode').disabled=run||finished
- $('hint').textContent=finished?(phase==='Stack complete'?'All 24 cans settled on the shelf. Reset to try another layout.':'The controller stopped. Reset and try a different offset or targeting mode.'):run?'The G1 arm follows inverse kinematics. Green pads indicate contact with the active can. Friction carries the load.':'Drag a supply stack or shift the first stack. Live targeting reads each position once per reach. Fixed targeting ignores changes.'
+ $('hint').textContent=finished?(phase==='Stack complete'?'All '+task.events.length+' placements completed. Reset to try another layout.':'The controller stopped. Reset and try a different offset or targeting mode.'):run?'The G1 arm follows inverse kinematics. Green pads indicate contact with the active can. Friction carries the load.':'Drag a supply stack or shift the first stack. Live targeting reads each position once per reach. Fixed targeting ignores changes.'
+ if(imported&&!run&&!finished){
+  $('metric').textContent=task.shape==='bottle'?'Bottle proxy · 68 × 118 mm':'Standard cylinder proxy'
+  $('go').textContent='▶ Execute'
+  $('hint').textContent=example?'Automatic detection · 1 candidate transfer in 34 s. No hand confirmation. Shelf position and bottle dimensions are estimates.':'Estimated shelf transfers. Image motion sets targets and timing. Product dimensions are assumed.'
+ }
+ if(imported&&finished&&phase==='Stack complete')$('hint').textContent='Transfer test completed. Export records the physical result and the source estimates.'
  controls.update();renderer.render(scene,cam)
 }
 function reset(){sim.drag=drag=null;paused=false;nudge=acc=0;controls.enabled=true;sim.reset()}
@@ -116,7 +155,7 @@ $('shift').onclick=()=>{
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),-.99),point=new T.Vector3()
 function cast(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam)}
 canvas.addEventListener('pointerdown',e=>{
- if(sim.state.run||sim.state.finished||nudge||drag)return
+ if(imported||sim.state.run||sim.state.finished||nudge||drag)return
  cast(e);const hit=ray.intersectObjects(bodies.slice(45),true)[0];if(!hit)return
  e.stopImmediatePropagation();canvas.setPointerCapture(e.pointerId);controls.enabled=false
  const i=hit.object.parent.userData.can

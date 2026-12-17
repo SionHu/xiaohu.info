@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {adaptProps} from './tracks.mjs'
 
 // Render sparse observations from saved poses, independent of the spectator camera.
 export async function exportEpisode({sim,task,scene,renderer,bodies,pads,marker,ring,button}){
@@ -41,10 +42,10 @@ export async function exportEpisode({sim,task,scene,renderer,bodies,pads,marker,
   renderer.setRenderTarget(null);rt.dispose();sim.D.qpos.set(save);sim.forward()
   ;[marker.visible,ring.visible]=visible
  }
- const log={version:1,task,scenario:sim.env,targeting:sim.state.adaptive?'simulator positions':'fixed',
+ const log={version:1,customMJCF:task.automatic?adaptProps(await (await fetch('./dex.xml')).text(),task):undefined,task,scenario:sim.env,targeting:sim.state.adaptive?'simulator positions':'fixed',
   outcome:sim.state.phase,placements:sim.state.history,model:new URL('dex.xml',location.href).href,
   conventions:{time:'seconds. 500 Hz physics, 20 Hz samples plus phase boundaries. sourceTime is event-retimed clip time.',
-   qpos:'MuJoCo order. First 50 robot, then 24 free cans with xyz in metres and quaternion wxyz. See dex.xml for joint names.',
+   qpos:'MuJoCo order. First 50 robot, then free objects with xyz in metres and quaternion wxyz. See dex.xml for joint names.',
    qvel:'MuJoCo order, metres and radians per second',armTarget:'7 left arm joint angles from kinematic IK, radians',fingerTargets:'7 Dex3 actuator position commands, radians',fingerTorques:'MuJoCo actuator forces in Nm',padNormalN:'Normal contact force against active can, N, thumb / middle / index',images:'Simulated head camera, 256 x 192, vertical FOV 88 degrees. Column-major Three.js worldFromCamera, forward -Z. sample indexes samples from 0.'},
   samples:data,images:frames}
  const link=document.createElement('a')

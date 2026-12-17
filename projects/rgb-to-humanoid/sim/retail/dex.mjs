@@ -1,3 +1,4 @@
+import {adaptProps} from './tracks.mjs'
 import {configure,scenario} from './scenario.mjs'
 import load from '../mujoco.js'
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
@@ -14,8 +15,9 @@ function solve(A,b){
  return b
 }
 export async function build(xml,seed,steps,task,env=scenario(0)){
- if(task.events.length!==24)throw Error('Expected 24 source events')
- xml=configure(xml,env)
+ if(!task.events.length||task.events.length>24)throw Error('Expected 1 to 24 actions')
+ xml=adaptProps(configure(xml,env),task)
+ const bottle=task.shape==='bottle'
  let elapsed=0,lowGrip=false,sourceTime=0
  const samples=[],lifts=new Set()
 
@@ -23,7 +25,7 @@ export async function build(xml,seed,steps,task,env=scenario(0)){
  const wrench=new mj.DoubleBuffer(6)
  const home=[.34,.13,1.05],open=0,close=1
  // Robot pose is prescribed through IK. Only the seven Dex3 joints use position
- // actuators. The 24 free cans start at qpos 50 and are free throughout a run.
+ // actuators. The free objects start at qpos 50 and are free throughout a run.
  const pos=i=>Array.from(D.qpos.slice(50+7*i,53+7*i))
  let force=0,offset=[0,0,0],lost=0,origin,slide,goal,level,slip,boost,adaptive=true,phase,cycle,tick,path,start,peak,drag,grip,err,finished,placed,history,run,stage
  const pads=[26,28,30].map(b=>M.body_geomadr[b])
@@ -58,20 +60,21 @@ export async function build(xml,seed,steps,task,env=scenario(0)){
  }
  const destination=i=>{
   const event=task.events[i]
-  return [.498,.01+(event.column-1)*.089,.948+env.shelf+.036*(event.row-1)]
+  return [.498,.01+(event.column-1)*.089, (bottle?1.004:.948)+env.shelf+.036*(event.row-1)]
  }
  function plan(){
   stage=pos(cycle);peak=boost=slip=0
   const [x,y,z]=adaptive?stage:[.33,-.77+(Math.floor(cycle/3)-3.5)*.122,.918+.036*(2-cycle%3)]
   goal=destination(cycle);level=goal[2]
-  const pick=y-.13,drop=goal[1]-.13,h=Math.max(1.05,level+.026),above=Math.max(1.05,level+.043)
+  const event=task.events[cycle],extra=event.clearance||0,pace=event.pace||1
+  const pick=y-.13,drop=goal[1]-.13,h=Math.max(1.05,level+.026),above=Math.max(1.05,level+(bottle ? .061 : .043))
   if(z<.89||z>1.02||x<.275||x>.385||Math.abs(y+.77)>.49){finish('Outside pickup area');return}
   path=[
    ['Approach',.65+Math.abs(pick-slide)*1.35,[x,.13,1.05],open,pick],
    ['Lower',.55,[x,.13,z],open,pick],['Close',.32,[x,.13,z],close,pick],
-   ['Lift',.72,[x,.13,1.05],close,pick],
-   ['Transfer',.72+Math.abs(drop-pick)*1.45,[.34,.13,h],close,drop],
-   ['Carry',.86,[goal[0],.13,h],close,drop],
+   ['Lift',.72*pace,[x,.13,1.05+extra],close,pick],
+   ['Transfer',(.72+Math.abs(drop-pick)*1.45)*pace,[.34,.13+(event.bow||0),Math.max(h,1.05+extra)],close,drop],
+   ['Carry',.86*pace,[goal[0],.13,h],close,drop],
    ['Lower onto stack',.48,[goal[0],.13,level+.003],close,drop],
    ['Release',.34,[goal[0],.13,level+.003],open,drop],
    ['Withdraw',.46,[goal[0],.13,above],open,drop],
@@ -82,7 +85,7 @@ export async function build(xml,seed,steps,task,env=scenario(0)){
   if(!path.length){
    const p=pos(cycle),ok=Math.hypot(p[0]-goal[0],p[1]-goal[1])<.021&&Math.abs(p[2]-level)<.009
    history.push({ok,peak,p});if(!ok){finish('Missed stack');return}
-   placed++;cycle++;if(cycle===24){
+   placed++;cycle++;if(cycle===task.events.length){
     const stable=history.every((_,i)=>{
      const [x,y,z]=pos(i),goal=destination(i)
      return Math.hypot(x-goal[0],y-goal[1])<.021&&Math.abs(z-goal[2])<.009&&D.xmat[9*(45+i)+8]>.97
@@ -113,7 +116,7 @@ export async function build(xml,seed,steps,task,env=scenario(0)){
  }
  // Segment retiming keeps the video aligned by event, not by wall-clock time.
  function referenceTime(progress){
-  const e=task.events[cycle],a=e.start,b=e.release,c=task.events[cycle+1]?.start??46
+  const e=task.events[cycle],a=e.start,b=e.release,c=task.events[cycle+1]?.start??(task.automatic?Math.min(task.duration,b+.2):46)
   const span={Approach:[a,a],Lower:[a,a],Close:[a,a],Lift:[a,a+.22*(b-a)],Transfer:[a+.22*(b-a),a+.58*(b-a)],Carry:[a+.58*(b-a),a+.84*(b-a)],'Lower onto stack':[a+.84*(b-a),b],Release:[b,b+.12*(c-b)],Withdraw:[b+.12*(c-b),b+.43*(c-b)],'Clear shelf':[b+.43*(c-b),b+.8*(c-b)],Return:[b+.8*(c-b),c]}[phase]
   return span[0]+progress*(span[1]-span[0])
  }
@@ -136,7 +139,7 @@ export async function build(xml,seed,steps,task,env=scenario(0)){
  function step(){
   D.qfrc_applied.fill(0)
   // Setup edits only. No can pose or force writes once Stack starts.
-  if(drag&&!run&&!finished){
+  if(drag&&!task.automatic&&!run&&!finished){
    const i=3*Math.floor(drag.i/3)
    for(let n=i;n<i+3;n++){
     D.qpos.set([drag.p[0],drag.p[1],.918+.036*(2-n%3),1,0,0,0],50+7*n)
@@ -156,7 +159,7 @@ export async function build(xml,seed,steps,task,env=scenario(0)){
    const carrying=phase==='Lift'||phase==='Transfer'||phase==='Carry'
    if(carrying){
     const p=pos(cycle)
-    slip=Math.hypot(p[0]-start[0]-s*(end[0]-start[0]),p[1]-.13-slide,p[2]-start[2]-s*(end[2]-start[2]))
+    slip=Math.hypot(p[0]-start[0]-s*(end[0]-start[0]),p[1]-start[1]-s*(end[1]-start[1])-slide,p[2]-start[2]-s*(end[2]-start[2]))
     boost=Math.min(.024,Math.max(-.012,boost+dt*(.003*(29-force)+Math.max(0,slip-.008)*1.5)))
     lost=slip>.033?lost+1:0
     if(lost>18){finish('Grip lost');return}

@@ -1,29 +1,7 @@
----
-layout: default
-title: RGB to Humanoid Simulator
----
-<div class="container px-1 px-sm-3">
-  <div class="card px-2 px-sm-3">
-    <h1 class="card-title">RGB to Humanoid Simulator</h1>
-    <p><a href="../">Project details</a> · <a href="./retail/">Retail aisle</a> · <a id="sim-full" href="./player.html">Open full-screen simulator</a></p>
-    <iframe id="sim-frame" title="Interactive HOT3D MuJoCo simulator" src="./player.html?v=12"
-      style="display:block;width:100%;height:72vh;min-height:420px;border:0"></iframe>
-  </div>
-</div>
-<script>
-  const frame = document.getElementById('sim-frame');
-  window.addEventListener('message', event => {
-    if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'hot3d-player') return;
-    const player = new URL(event.data.url, location.href);
-    if (player.origin !== location.origin || player.pathname !== new URL('./player.html', location.href).pathname) return;
-    document.getElementById('sim-full').href = player.href;
-    history.replaceState(null, '', location.pathname + player.search);
-  });
-  if (location.search) {
-    const player = new URL('./player.html', location.href);
-    player.search = location.search;
-    player.searchParams.set('v', '12');
-    document.getElementById('sim-frame').src = player;
-    document.getElementById('sim-full').href = player;
-  }
-</script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>RGB to Humanoid</title></head>
+<body><a href="../?scene=kitchen">Open simulator</a><script>
+const url=new URL('../',location.href);
+url.search=location.search;
+url.searchParams.set('scene','kitchen');
+location.replace(url);
+</script></body></html>

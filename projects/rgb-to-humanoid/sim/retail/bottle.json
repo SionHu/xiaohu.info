@@ -1,0 +1,174 @@
+{
+  "source": "b1IhdfmMsgs",
+  "automatic": true,
+  "shape": "bottle",
+  "duration": 33.967267,
+  "events": [
+    {
+      "track": 64,
+      "label": "bottle",
+      "start": 5.5,
+      "release": 7.666666666666667,
+      "peak": 6.833333333333333,
+      "score": 0.6744835330450187,
+      "handFrames": 0,
+      "points": [
+        {
+          "label": "bottle",
+          "score": 0.61328125,
+          "x": 0.53125,
+          "y": 0.2791666666666667,
+          "w": 0.103125,
+          "h": 0.36944444444444446,
+          "t": 5.5,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.4296875,
+          "x": 0.53671875,
+          "y": 0.34444444444444444,
+          "w": 0.1015625,
+          "h": 0.32222222222222224,
+          "t": 5.666666666666667,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.65625,
+          "x": 0.53359375,
+          "y": 0.37777777777777777,
+          "w": 0.1015625,
+          "h": 0.3055555555555556,
+          "t": 5.833333333333333,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.40625,
+          "x": 0.54609375,
+          "y": 0.5069444444444444,
+          "w": 0.1078125,
+          "h": 0.5027777777777778,
+          "t": 6,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.4296875,
+          "x": 0.52734375,
+          "y": 0.5111111111111111,
+          "w": 0.1234375,
+          "h": 0.5222222222222223,
+          "t": 6.166666666666667,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.453125,
+          "x": 0.525,
+          "y": 0.5305555555555556,
+          "w": 0.14375,
+          "h": 0.5222222222222223,
+          "t": 6.333333333333333,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.28125,
+          "x": 0.528125,
+          "y": 0.5388888888888889,
+          "w": 0.178125,
+          "h": 0.6333333333333333,
+          "t": 6.5,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.4296875,
+          "x": 0.4640625,
+          "y": 0.5472222222222223,
+          "w": 0.16875,
+          "h": 0.6722222222222223,
+          "t": 6.666666666666667,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.453125,
+          "x": 0.41875,
+          "y": 0.6166666666666667,
+          "w": 0.178125,
+          "h": 0.7111111111111111,
+          "t": 6.833333333333333,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.40625,
+          "x": 0.3703125,
+          "y": 0.6069444444444444,
+          "w": 0.1625,
+          "h": 0.725,
+          "t": 7,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.5234375,
+          "x": 0.34453125,
+          "y": 0.5902777777777778,
+          "w": 0.1546875,
+          "h": 0.6972222222222222,
+          "t": 7.166666666666667,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.5,
+          "x": 0.35703125,
+          "y": 0.5319444444444444,
+          "w": 0.1328125,
+          "h": 0.5027777777777778,
+          "t": 7.333333333333333,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.5,
+          "x": 0.3140625,
+          "y": 0.4486111111111111,
+          "w": 0.140625,
+          "h": 0.4638888888888889,
+          "t": 7.5,
+          "held": false
+        },
+        {
+          "label": "bottle",
+          "score": 0.4296875,
+          "x": 0.3078125,
+          "y": 0.46944444444444444,
+          "w": 0.103125,
+          "h": 0.31666666666666665,
+          "t": 7.666666666666667,
+          "held": false
+        }
+      ],
+      "motionChecks": 11,
+      "relativeMotion": 0.04221999491566784,
+      "id": 1,
+      "column": 4,
+      "row": 1,
+      "clearance": 0.005594444444444445,
+      "bow": 0.013058035714285718,
+      "pace": 1.32,
+      "instruction": "Move the bottle proxy to shelf slot 4, level 1."
+    }
+  ],
+  "method": "Automatic 2D detections and reach candidates. Object scale, depth, association and contact timing are uncertain. Shelf slots use relative image movement. Rows are assigned by occupancy. Simulated dimensions are assigned by the gripper model.",
+  "clip": [
+    88,
+    122
+  ],
+  "sourceHash": "c6bc19324879699f59aa93df81f6f827d43efd6659af2179705654fea556e9b1"
+}

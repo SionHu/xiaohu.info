@@ -21,7 +21,7 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#122238}
 <span class="grow"></span><a target="_top" href="./?mode=replay">Fitted replay ↗</a></header>
 <main><canvas></canvas><aside><small id="progress">Dex3 contact test</small><h1 id="phase">Ready</h1><div id="metric"></div><small id="reading"></small></aside>
 <nav><button class="active">Follow</button><button>Aisle</button><button>Top</button></nav>
-<div id="videoBox"><video id="clip" muted playsinline preload="auto" src="./stocking.mp4"></video><div id="event"></div></div>
+<div id="videoBox"><video id="clip" muted playsinline preload="auto"></video><div id="event"></div></div>
 <div id="reference" hidden>
 <section><div><video id="human" controls muted playsinline preload="none"></video><svg viewBox="0 0 1200 676" id="overlay"></svg></div>
 <div id="evidence"></div><p>Choose a placement to see the red label bands detected in the selected stack. The release times and regions were marked by hand. Each band adds one level. A return to one starts a new stack.</p>
@@ -33,4 +33,4 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#122238}
 <button id="shift">Shift first stack 3 cm</button><span class="grow"></span>
 <select id="speed" aria-label="Simulation speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="rgb">Hide RGB</button><button id="save" disabled>Export episode</button></div>
 <div id="hint">Drag cans on the bench or shift the first stack before pressing Stack. The G1 reads each pickup position once per reach.</div></footer>
-<script type="module">import('./dex-view.js?v=6').catch(e=>{document.querySelector('#loading').textContent=e.message;console.error(e)})</script></body></html>
+<script type="module">import('./dex-view.js?v=7').catch(e=>{document.querySelector('#loading').textContent=e.message;console.error(e)})</script></body></html>

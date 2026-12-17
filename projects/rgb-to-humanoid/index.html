@@ -1,37 +1,59 @@
 ---
-layout: page
+layout: default
 title: RGB to Humanoid | Xiao Hu
-description: An interactive MuJoCo demo reconstructing kitchen and retail tasks from egocentric RGB video.
+description: Explore first-person video and robot manipulation in a single G1 simulator.
 ---
-<section>
-  <h1>RGB to Humanoid</h1>
-  <p>Explore two egocentric recordings reconstructed for the Unitree G1 in MuJoCo. Compare the source video with the robot from any angle.</p>
-  <p><a href="./sim/retail/">Robot execution</a> · <a href="./sim/retail/?mode=reference">Human reference</a> · <a href="./sim/retail/?mode=generalize&amp;seed=42">Generalization</a> · <a href="./sim/">Launch HOT3D kitchen</a></p>
-  <h2>Retail aisle · Overnight stocking</h2>
-  <a href="./sim/retail/"><img class="img-fluid" style="max-width:100%" src="./sim/retail/preview.jpg" alt="A G1 with Dex3 hands stocking cans on a store shelf"></a>
-  <p><strong><a href="./sim/retail/">Try Dex3 physics</a></strong> The robot uses stack heights extracted from reviewed RGB frames. Move a supply stack, run the 24 placements and export successful trials with images, actions and contact forces. Green fingertip pads mark contact. Try low friction or compare the <a href="./sim/retail/grasp.html">three-can parallel-gripper experiment</a>.</p>
-  <p><a href="./sim/retail/?mode=replay">The original RGB replay</a> follows the recorded timing. The robot and carried cans follow fitted paths, and MuJoCo settles the released cans.</p>
-  <p><a href="./sim/retail/?t=0">Opening turn</a> · <a href="./sim/retail/?view=1&amp;t=26.9">Shelf close-up</a> · <a href="./sim/retail/?view=1&amp;t=43">Final alignment</a></p>
-  <h2>HOT3D kitchen</h2>
-  <div class="mb-3"><a href="./sim/">Launch kitchen</a> · <a href="https://explorer.projectaria.com/hot3d-aria/P0002_2ea9af5b">Watch the source recording</a></div>
-  <p><strong><a href="./astra/">How we built the simulation with Astra</a></strong> · Follow the RGB reconstruction, whole-body motion fit and MuJoCo grasp tests. Explore the measured lift heights for all three hands.</p>
+<style>
+#robotLab{max-width:1460px;margin:auto;padding:12px 2vw 30px}
+#robotLab h1{font-size:clamp(24px,3vw,38px);font-weight:650;margin:0 0 6px}
+#robotLab .controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
+#robotLab select{font:inherit;font-weight:600;border:1px solid #8091a6;border-radius:7px;padding:8px 30px 8px 12px;color:inherit;background:transparent}
+#robotLab option{color:#182736;background:white}
+#robotLab label{margin:0;font-size:.9rem}
+#robotLab iframe{display:block;width:100%;height:75vh;min-height:610px;border:1px solid #909ba855;border-radius:10px;background:#eef3f7}
+#robotLab details{padding:14px 0;max-width:1000px}
+#robotLab summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+#robotLab [hidden]{display:none!important}
+#robotLab .open{margin-left:auto}
+@media(max-width:680px){#robotLab{padding:8px 0}#robotLab .controls{gap:6px}#robotLab iframe{height:85svh;min-height:690px}#robotLab select{max-width:100%}}
+</style>
+<main id="robotLab">
+<h1>RGB to Humanoid</h1>
+<p>Explore first-person video, move objects and test the Unitree G1 in MuJoCo.</p>
+<div class="controls"><label for="scene">Scene</label>
+<select id="scene"><option value="retail">Retail · Overnight stocking</option><option value="kitchen">HOT3D · Kitchen sink</option><option value="bottle">Retail · Bottle transfer</option><option value="upload">Import an RGB video…</option></select>
+<a class="open" id="openPlayer" target="_blank" rel="noopener">Open full screen ↗</a></div>
+<iframe title="Interactive G1 simulator" id="simulator" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<details id="notes"><summary>Controls, methods and sources</summary>
+<div data-scene="kitchen" hidden>  <p><strong><a href="./astra/">How we built the simulation with Astra</a></strong> · Follow the RGB reconstruction, whole-body motion fit and MuJoCo grasp tests. Explore the measured lift heights for all three hands.</p>
   <p class="mt-3">The RGB video control opens the synchronized source. Recording credit: Meta Platforms Technologies, HOT3D, Aria sequence P0002_2ea9af5b. The original video is shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> (<a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D terms</a>). <a href="./workflow/">Read the reconstruction workflow</a>.</p>
-</section>
-<section class="mt-4">
-  <h2>Which mode should I try?</h2>
+  <h4>Which mode should I try?</h4>
   <p><a href="./sim/?assist=on">Guided replay</a> shows the full task. Fingertip contact activates an extra force to help hold the object. Guidance stops after 60 ms without contact.</p>
   <p><a href="./sim/?assist=off&amp;hand=dex3&amp;view=5&amp;t=1.4">Physics only</a> tests the grasp. The G1 follows prescribed joint motion. Contacts, friction and gravity determine whether the object rises or slips. Green arrows show contact normals. The readout reports contact and guidance separately.</p>
   <p><a href="./sim/?assist=reference">Pose replay</a> shows the estimated object motion directly, even if a hand misses. Use it to compare the timing with the RGB recording.</p>
   <p><a href="./sim/?hand=dex1&amp;assist=off&amp;t=12.2&amp;view=5&amp;trial=1">Try the Dex1 carton test</a>. Press Play, then choose Move carton 30 cm and play again to see the same motion miss.</p>
-  <h2>Six objects from the recording</h2>
+  <h4>Six objects from the recording</h4>
   <img class="img-fluid" src="kitchen-models.png" width="1120" height="410" alt="The HOT3D tomato sauce, Parmesan, orange juice, milk, black holder and green flask models">
   <p>The default <a href="./sim/?assets=models">HOT3D models</a> view uses the dataset’s textured meshes, aligned and scaled to the existing simulation. Choose <a href="./sim/?assets=rgb">RGB proxies</a> for the original hand-built shapes. The task timing and object targets in both views come from RGB estimates. Appearance changes do not change the simplified collision shapes or the grasp test.</p>
   <p>Free play adds convex collision shapes on the palm and finger links. Drag a prop and press Play to keep the change. Seeking, resetting or changing hands rebuilds the scene.</p>
   <p class="small">Adapted <a href="https://huggingface.co/datasets/bop-benchmark/hot3d/tree/main/object_models">HOT3D object models</a> by Meta Platforms Technologies, LLC. Textures resized and recompressed. <a href="./sim/objects/CREDITS.txt">Credits</a> · <a href="./sim/objects/HOT3D-LICENSE.txt">CC BY-SA 4.0 with HOT3D’s no-sale modification</a>.</p>
-</section>
-<section class="mt-4">
-  <h2>Original kitchen</h2>
+
+
+
   <p><a href="./sim/?t=26&amp;video=1">Compare the double pour with RGB</a> · <a href="./sim/?t=61&amp;video=1">Watch the later tabletop pour</a></p>
   <p>The default camera looks over the G1’s shoulder so left and right match the recording. </p>
   <p><a href="./benchmark/">Kitchen benchmark</a> · Test the tomato can lift and return with a Cartesian gantry using HOT3D tracking data.</p>
-</section>
+
+</div>
+<div data-scene="retail" hidden>  <p><a href="./sim/retail/?mode=reference">Human reference</a> shows the <a href="https://www.youtube.com/watch?v=_ryycjlQ6cU&amp;t=354s">46-second recording by DRXCO!</a> Choose a placement to inspect the red label bands. We marked the action times and stack regions by hand. The extractor counts bands to determine each placement height. A new single can starts the next stack. <a href="./sim/retail/task.json">View the task data</a> · <a href="./sim/retail/extract.py">View the extractor</a></p>
+  <p><a href="./sim/retail/">Robot execution</a> maps stack order and levels to shelf coordinates. The G1 reads pickup positions from MuJoCo and approaches from above. Its steps and arm are kinematic. Seven actuated Dex3 joints close the hand, and three fingertip pads grip the can through friction. The controller adjusts finger closure and placement as the can shifts. The supply bench, shelf spacing and timing differ from the recording. The controller places cans at their final locations directly, including those the worker slid into place.</p>
+  <p><a href="./sim/retail/?mode=generalize&amp;seed=42">Generalization</a> varies the eight supply positions, can mass, fingertip friction and shelf height. Reopen a seed to recover the same initial parameters. Use Low friction test for a deliberately slippery grip. This tests a controller with simulator state. It does not measure visual perception accuracy or walking balance.</p>
+  <h4>Episode export</h4>
+  <p>Successful trials export JSON with per-can instructions, task and scene parameters, MuJoCo positions and velocities, arm targets, Dex3 commands and torques, contact forces and simulated head-camera images. State samples are taken at 20 Hz and phase changes. The 216 images cover nine key moments per can. Use their sample indices to align them. These are simulated demonstrations for experimentation. No robot policy has been trained or deployed.</p>
+  <p><a href="./sim/retail/?mode=replay">Fitted replay</a> preserves the original timing for comparison. Carried cans follow prescribed paths in that view only.</p>
+<p>Use the <a href="./sim/retail/grasp.html">parallel jaw test</a> to compare a simpler gripper.</p></div>
+<div data-scene="bottle" hidden><p>The detector found one candidate transfer in a <a href="https://www.youtube.com/watch?v=b1IhdfmMsgs&amp;t=88s">34-second supermarket clip</a> starting at 1:28. The worker wears gloves and the bottle leaves view before release. The detector tracked a bottle, but hand contact could not be confirmed. The path is in image coordinates. The controller uses an assumed 68 mm wide, 118 mm tall bottle shape and maps the motion to a reachable shelf slot. <a href="./sim/retail/bottle.json" download>Download the automatic track</a>.</p></div>
+<div data-scene="upload" hidden><p>Video stays in this browser. Automatic tracks are 2D estimates. The G1 uses the retail simulator’s standardized objects and workspace. Review detections before using the output for training.</p></div>
+</details>
+</main>
+<script src="./dashboard.js"></script>

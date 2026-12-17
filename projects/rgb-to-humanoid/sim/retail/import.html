@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RGB import · G1</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#1a3047;font:14px/1.5 system-ui;display:flex;flex-direction:column;height:100dvh}h1,h2,p{margin:0}header,footer,.line{display:flex;flex-wrap:wrap;align-items:center;gap:9px}header,footer{padding:13px 16px;background:white}header{border-bottom:1px solid #dbe1e8}footer{border-top:1px solid #dbe1e8}strong{font-size:17px}.grow{flex:1}button,.choose,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #c5d1de;background:white;border-radius:7px;padding:8px 12px}button:hover,.choose:hover{border-color:#2758b6}button:disabled{opacity:.5;cursor:default}.primary{background:#2157c8;color:white;border-color:#2157c8;font-weight:550}main{flex:1;display:grid;place-items:center;padding:20px;min-height:0;overflow:auto}
+#empty{border:2px dashed #c3d1e0;width:min(780px,100%);padding:clamp(16px,5vw,68px);text-align:center;border-radius:18px;background:#fff}h1{font-size:clamp(22px,3vw,33px);letter-spacing:-1px}#empty p{margin:12px auto 24px;color:#526479;max-width:490px}.eyebrow{color:#2157c8;font-weight:650;letter-spacing:1px;font-size:11px;text-transform:uppercase;margin-bottom:12px}small{color:#53657b}#analysis{width:100%;max-width:1150px}#film{position:relative;background:#112337;border-radius:9px;overflow:hidden;max-width:100%;margin:auto}video,canvas{display:block;width:100%;max-height:50vh;object-fit:contain}canvas{position:absolute;inset:0;pointer-events:none;height:100%}#state{margin:10px 0;font-weight:600}progress{width:100%;accent-color:#2157c8}#events{max-width:100%}#player{width:100%;height:100%;border:none;flex:1;min-height:0}#file{display:none}#problem{color:#992d15;margin:10px}#review{margin-top:10px}body.drop main{background:#dceafa}#name{max-width:37vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}a{color:#2157c8} [hidden]{display:none!important}
+@media(max-width:620px){header,footer{padding:8px}main{padding:9px}header strong{font-size:14px}button,.choose,select{font-size:12px;padding:6px 8px}small{font-size:11px}#name{max-width:32vw}}
+</style></head>
+<body>
+<header><strong>RGB import</strong><span id="name"></span><span class="grow"></span><button hidden id="back">Review tracks</button><button hidden id="stop">Cancel</button><button hidden id="replace">Change video</button></header>
+<main>
+<div id="empty"><div class="eyebrow">Local processing · Experimental</div><h1>Drop a first-person video here</h1>
+<p>Find visible products and reach motions, then run estimated transfers with the G1. Start with a 10–45 second MP4 of shelf stocking. No timestamps or boxes needed.</p>
+<button class="primary" id="choose">Choose RGB video</button>
+<button id="example">Try the original clip</button>
+<p><small>Works best with clear, upright products and visible hands. Processing happens in your browser. The first run loads the vision models.</small></p></div>
+<div id="analysis" hidden>
+<div id="film"><video id="filmVideo" muted playsinline></video><canvas id="overlay"></canvas></div>
+<div id="state" role="status"></div><progress id="bar" max="1"></progress>
+<div class="line" id="review" hidden><select id="events" aria-label="Detected action"></select><button id="watch">Play segment</button><button id="json">Download tracks</button><span class="grow"></span><button class="primary" id="run">Run on G1</button></div>
+<p id="info"></p></div>
+<p id="problem" role="alert" hidden></p>
+</main>
+<input type="file" accept="video/*" id="file">
+<iframe id="player" title="G1 retargeted trial" hidden allow="autoplay; fullscreen"></iframe>
+<footer><small>2D detections and hand estimates can miss or confuse products. The robot uses bottle or cylinder proxies and estimated shelf slots. Depth and physical dimensions are unknown. <a href="./vision/NOTICE.txt" target="_blank">Model credits</a></small></footer>
+<script type="module" src="./importer.js"></script>
+</body></html>
