@@ -5,21 +5,26 @@ title: Overnight Stocking | RGB to Humanoid
 <div class="container px-1 px-sm-3">
  <div class="card px-2 px-sm-3">
   <h1 class="card-title">Overnight stocking</h1>
-  <p><a href="../../">All scenes</a> · <strong><a href="./">Dex3 physics</a></strong> · <a href="./?mode=replay">RGB replay</a> · <a href="./grasp.html">Parallel jaws</a> · <a href="../">Kitchen</a> · <a id="full" href="./dex.html">Full screen</a></p>
-  <p id="intro">Move a supply stack or select Shift first stack 3 cm, then press Stack. Green pads show fingertip contact. Reset and choose Low friction test to see whether the hand can hold a can.</p>
+  <p><a href="../../">RGB to Humanoid</a> · <a href="./grasp.html">Parallel jaws</a> · <a href="../">Kitchen</a> · <a id="full" href="./dex.html">Open full screen</a></p>
+  <p id="intro">Press Stack to run the video-derived placements. The inset follows each action at the robot’s pace. Export episode unlocks after all 24 verified lifts and stable placements.</p>
   <iframe id="retail" title="Unitree G1 stocking a retail shelf in MuJoCo" allow="autoplay; fullscreen" style="display:block;width:100%;height:76vh;min-height:530px;border:0"></iframe>
-  <h2 class="mt-3">What drives the G1?</h2>
-  <p><strong>Dex3 physics</strong> starts with 24 free cans on a supply bench. The controller reads each pickup position from MuJoCo, fits the arm pose and drives seven finger joints. Three spherical fingertip pads provide the grip. A torque-based squeeze estimate and the can’s displacement guide finger closure and placement. Large slips stop the trial. Fixed pickup targets ignore changes to the starting layout.</p>
-  <p>The arm and steps follow inverse kinematics. Walking balance is untested. The bench, shelf clearances and slower timing give the hand room to approach from above. The simulator uses simplified collision geometry and estimated friction. It does not estimate pickup positions from live images.</p>
-  <p><strong><a href="./?mode=replay">RGB replay</a></strong> compares the fitted motion with <a href="https://www.youtube.com/watch?v=_ryycjlQ6cU&amp;t=354s">DRXCO! · Overnight Stocking, 5:54–6:40</a>. In replay, the hands and carried cans follow prescribed paths. MuJoCo takes over after release. The worker’s feet and dimensions were inferred from a single view.</p>
+  <h2 class="mt-3">From video to robot actions</h2>
+  <p><a href="./?mode=reference">Human reference</a> shows the <a href="https://www.youtube.com/watch?v=_ryycjlQ6cU&amp;t=354s">46-second recording by DRXCO!</a> Choose a placement to inspect the red label bands. We marked the action times and stack regions by hand. The extractor counts bands to determine each placement height. A new single can starts the next stack. <a href="./task.json">View the task data</a> · <a href="./extract.py">View the extractor</a></p>
+  <p><a href="./">Robot execution</a> maps stack order and levels to shelf coordinates. The G1 reads pickup positions from MuJoCo and approaches from above. Its steps and arm are kinematic. Seven actuated Dex3 joints close the hand, and three fingertip pads grip the can through friction. The controller adjusts finger closure and placement as the can shifts. The supply bench, shelf spacing and timing differ from the recording. The controller places cans at their final locations directly, including those the worker slid into place.</p>
+  <p><a href="./?mode=generalize&amp;seed=42">Generalization</a> varies the eight supply positions, can mass, fingertip friction and shelf height. Reopen a seed to recover the same initial parameters. Use Low friction test for a deliberately slippery grip. This tests a controller with simulator state. It does not measure visual perception accuracy or walking balance.</p>
+  <h2>Episode export</h2>
+  <p>Successful trials export JSON with per-can instructions, task and scene parameters, MuJoCo positions and velocities, arm targets, Dex3 commands and torques, contact forces and simulated head-camera images. State samples are taken at 20 Hz and phase changes. The 216 images cover nine key moments per can. Use their sample indices to align them. These are simulated demonstrations for experimentation. No robot policy has been trained or deployed.</p>
+  <p><a href="./?mode=replay">Fitted replay</a> preserves the original timing for comparison. Carried cans follow prescribed paths in that view only.</p>
  </div>
 </div>
 <script>
  const params = new URLSearchParams(location.search);
  const replay = params.get('mode')==='replay'||params.has('t')||params.has('view');
  const url = new URL(replay?'./player.html':'./dex.html',location.href);
- if(replay)document.getElementById('intro').textContent='RGB replay follows fitted can trajectories. Choose Dex3 physics above for contact-driven grasping.';
- url.searchParams.set('v','4');
- for (const key of ['t','view']) if (params.has(key)) url.searchParams.set(key,params.get(key));
+ if(replay)document.getElementById('intro').textContent='RGB replay follows fitted can trajectories. Choose Robot execution for contact-driven grasping.';
+ if(!replay&&params.get('mode')==='reference')document.getElementById('intro').textContent='Play the original clip or choose a placement to inspect the detected labels.'
+ if(!replay&&params.get('mode')==='generalize')document.getElementById('intro').textContent='Try the same instructions with randomized starting positions, can mass, grip friction and shelf height. New layout selects another seed.'
+ url.searchParams.set('v','6');
+ for (const key of ['t','view','mode','seed']) if (params.has(key)) url.searchParams.set(key,params.get(key));
  document.getElementById('full').href = document.getElementById('retail').src = url.href;
 </script>

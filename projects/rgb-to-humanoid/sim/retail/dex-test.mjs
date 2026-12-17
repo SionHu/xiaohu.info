@@ -3,7 +3,7 @@ import {build} from './dex.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
-const sim=await build(read('dex.xml'),JSON.parse(read('dex.json')),JSON.parse(read('steps.json')))
+const sim=await build(read('dex.xml'),JSON.parse(read('dex.json')),JSON.parse(read('steps.json')),JSON.parse(read('task.json')))
 const steps=n=>{for(let i=0;i<n;i++)sim.step()}
 for(const mode of process.argv.length>2?process.argv.slice(2):['slick','normal','shift']){
  sim.reset()

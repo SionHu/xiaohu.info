@@ -1,3 +1,4 @@
+import {configure,scenario} from './scenario.mjs'
 import load from '../mujoco.js'
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 function solve(A,b){
@@ -12,8 +13,14 @@ function solve(A,b){
  }
  return b
 }
-export async function build(xml,seed,steps){
+export async function build(xml,seed,steps,task,env=scenario(0)){
+ if(task.events.length!==24)throw Error('Expected 24 source events')
+ xml=configure(xml,env)
+ let elapsed=0,lowGrip=false,sourceTime=0
+ const samples=[],lifts=new Set()
+
  const mj=await load(),M=mj.MjModel.from_xml_string(xml),D=new mj.MjData(M),K=new mj.MjData(M),dt=M.opt.timestep
+ const wrench=new mj.DoubleBuffer(6)
  const home=[.34,.13,1.05],open=0,close=1
  // Robot pose is prescribed through IK. Only the seven Dex3 joints use position
  // actuators. The 24 free cans start at qpos 50 and are free throughout a run.
@@ -21,10 +28,11 @@ export async function build(xml,seed,steps){
  let force=0,offset=[0,0,0],lost=0,origin,slide,goal,level,slip,boost,adaptive=true,phase,cycle,tick,path,start,peak,drag,grip,err,finished,placed,history,run,stage
  const pads=[26,28,30].map(b=>M.body_geomadr[b])
  function friction(low){
-  for(const g of pads)M.geom_friction.set(low?[.0001,.00001,.00001]:[1.5,.006,.0002],3*g)
+  lowGrip=low
+  for(const g of pads)M.geom_friction.set(low?[.0001,.00001,.00001]:[env.friction,.006,.0002],3*g)
  }
  function reset(){
-  friction(false)
+  friction(false);samples.length=elapsed=sourceTime=0;lifts.clear()
   mj.mj_resetData(M,D);D.qpos.set(seed);K.qpos.set(seed);D.ctrl.set(seed.slice(29,36))
   mj.mj_forward(M,D);phase='Ready';cycle=tick=peak=err=placed=0;run=finished=false;drag=null;history=[];start=home;grip=open;path=null;force=lost=0;offset=[0,0,0];boost=slip=0;slide=origin=-1.327;D.qpos[1]=seed[1]+slide;K.qpos.set(seed);gait();D.qpos.set(K.qpos.subarray(7,19),7);mj.mj_forward(M,D)
  }
@@ -48,7 +56,10 @@ export async function build(xml,seed,steps){
    })
   }
  }
- const destination=i=>[.498,.01+Math.floor(i/5)*.089,.948+.036*(i%5)]
+ const destination=i=>{
+  const event=task.events[i]
+  return [.498,.01+(event.column-1)*.089,.948+env.shelf+.036*(event.row-1)]
+ }
  function plan(){
   stage=pos(cycle);peak=boost=slip=0
   const [x,y,z]=adaptive?stage:[.33,-.77+(Math.floor(cycle/3)-3.5)*.122,.918+.036*(2-cycle%3)]
@@ -100,6 +111,28 @@ export async function build(xml,seed,steps){
    }
   }
  }
+ // Segment retiming keeps the video aligned by event, not by wall-clock time.
+ function referenceTime(progress){
+  const e=task.events[cycle],a=e.start,b=e.release,c=task.events[cycle+1]?.start??46
+  const span={Approach:[a,a],Lower:[a,a],Close:[a,a],Lift:[a,a+.22*(b-a)],Transfer:[a+.22*(b-a),a+.58*(b-a)],Carry:[a+.58*(b-a),a+.84*(b-a)],'Lower onto stack':[a+.84*(b-a),b],Release:[b,b+.12*(c-b)],Withdraw:[b+.12*(c-b),b+.43*(c-b)],'Clear shelf':[b+.43*(c-b),b+.8*(c-b)],Return:[b+.8*(c-b),c]}[phase]
+  return span[0]+progress*(span[1]-span[0])
+ }
+ const pack=v=>Array.from(v,n=>+n.toFixed(6))
+ function capture(qpos,qvel){
+  const loads=[0,0,0],list=D.contact
+  for(let j=0;j<D.ncon;j++){
+   const c=list.get(j),[a,b]=c.geom
+   const i=pads.indexOf(M.geom_bodyid[a]===45+cycle?b:M.geom_bodyid[b]===45+cycle?a:-1)
+   if(i>=0){
+    mj.mj_contactForce(M,D,j,wrench)
+    loads[i]+=wrench.GetView()[0]
+   }
+   c.delete()
+  }
+  list.delete()
+  if(phase==='Lift'&&loads.filter(n=>n>.01).length>=2&&pos(cycle)[2]-stage[2]>.018)lifts.add(cycle)
+  samples.push({t:elapsed*dt,sourceTime,can:cycle+1,phase,goal:pack(goal),qpos,qvel,padNormalN:pack(loads),fingerTargets:pack(D.ctrl),fingerTorques:pack(D.actuator_force),armTarget:pack(K.qpos.slice(22,29))})
+ }
  function step(){
   D.qfrc_applied.fill(0)
   // Setup edits only. No can pose or force writes once Stack starts.
@@ -113,6 +146,7 @@ export async function build(xml,seed,steps){
   const q=D.qpos,v=D.qvel
   if(run){
    let [,duration,end,width]=path[0],u=Math.min(1,(tick+1)*dt/duration),s=u*u*(3-2*u)
+   sourceTime=referenceTime(u)
    slide=origin+s*(path[0][4]-origin)
    ik(start.map((x,i)=>x+s*(end[i]-x)));const g=grip+s*(width-grip)
    gait()
@@ -132,7 +166,11 @@ export async function build(xml,seed,steps){
   }
   v.fill(0,0,28);v[1]=(seed[1]+slide-q[1])/dt;v.fill(0,35,49)
   for(let j=22;j<29;j++)v[j-1]=(K.qpos[j]-q[j])/dt
+  const record=run&&(elapsed%25===0||tick===0)
+  const before=record?[pack(q),pack(v)]:null
   mj.mj_step(M,D)
+  if(record)capture(...before)
+  if(run)elapsed++
   q.set(K.qpos.subarray(0,29));q[1]+=slide;q.set(K.qpos.subarray(36,50),36)
   if(run){
    peak=Math.max(peak,pos(cycle)[2]-stage[2])
@@ -163,5 +201,5 @@ export async function build(xml,seed,steps){
   return hits.size
  }
  reset()
- return {contacts,M,D,dt,step,reset,pos,forward(){mj.mj_forward(M,D)},begin(adapt=true,low=false){if(!run&&!finished){friction(low);adaptive=adapt;drag=null;run=true;plan()}},set drag(d){drag=d},get state(){return {cycle,phase,run,finished,placed,peak,force,slide,slip,boost,err,history}}}
+ return {kinematics(){mj.mj_kinematics(M,D)},samples,lifts,env,destination,contacts,M,D,dt,step,reset,pos,forward(){mj.mj_forward(M,D)},begin(adapt=true,low=false){if(!run&&!finished){friction(low);adaptive=adapt;drag=null;run=true;plan()}},set drag(d){drag=d},get state(){return {elapsed:elapsed*dt,sourceTime,lowGrip,adaptive,cycle,phase,run,finished,placed,peak,force,slide,slip,boost,err,history}}}
 }

@@ -1,12 +1,26 @@
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {STLLoader} from '../STLLoader.js'
-import {build} from './dex.mjs'
+import {build} from './dex.mjs?v=6'
+import {scenario} from './scenario.mjs'
+import {exportEpisode} from './episode.mjs'
+import {showReference} from './reference.mjs'
 import {buildStore} from './store.js?v=3'
 const $=id=>document.getElementById(id)
 async function load(path,method){const r=await fetch(path);if(!r.ok)throw Error(path+' '+r.status);return r[method]()}
+const params=new URLSearchParams(location.search),mode=params.get('mode')
+const task=await load('task.json','json')
+const general=mode==='generalize',env=scenario(general?(Number(params.get('seed'))>>>0||42):0)
+$(general?'genTab':mode==='reference'?'refTab':'execTab').className='current'
+if(mode==='reference')showReference(task)
+else{
+if(general){
+ $('variations').hidden=false
+ $('params').textContent='Seed '+env.seed+' · '+(env.mass*1000).toFixed(1)+' g per can · Pad friction '+env.friction.toFixed(2)+' · Shelf Δ '+(env.shelf*1000).toFixed(1)+' mm · 8 shuffled stacks'
+ $('shuffle').href='./?mode=generalize&seed='+crypto.getRandomValues(new Uint32Array(1))[0]
+}
 const [plan,xml,seed,steps]=await Promise.all([load('aisle.json?v=3','json'),load('dex.xml','text'),load('dex.json','json'),load('steps.json','json')])
-const sim=await build(xml,seed,steps),D=sim.D
+const sim=await build(xml,seed,steps,task,env),D=sim.D
 T.Object3D.DEFAULT_UP.set(0,0,1)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.01,15),canvas=document.querySelector('canvas')
 const renderer=new T.WebGLRenderer({canvas,antialias:true}),controls=new OrbitControls(cam,canvas)
@@ -28,7 +42,7 @@ const pads=[26,28,30].map(i=>{
  pad.position.fromArray(sim.M.geom_pos,g*3);bodies[i].add(pad)
  return {i,pad}
 })
-const rack=new T.Group();scene.add(rack);rack.position.z=-.08
+const rack=new T.Group();scene.add(rack);rack.position.z=-.08+env.shelf
 buildStore(rack,[...bodies,new T.Group()],plan.levels.map((z,i)=>i>=5?z+.095:z))
 function box(parent,p,size,color){
  const o=new T.Mesh(new T.BoxGeometry(...size),new T.MeshStandardMaterial({color,metalness:.26,roughness:.58}))
@@ -37,7 +51,7 @@ function box(parent,p,size,color){
 box(scene,[.327,-.77,.888],[.198,1.04,.024],0x566578)
 for(const y of [-1.245,-.295])box(scene,[.327,y,.438],[.13,.029,.876],0x667384)
 const ring=new T.Mesh(new T.RingGeometry(.036,.039,64),new T.MeshBasicMaterial({color:0x21a98b,side:T.DoubleSide}))
-ring.position.set(.498,.01,.9305);scene.add(ring)
+ring.position.set(.498,.01,.9305+env.shelf);scene.add(ring)
 const marker=ring.clone();marker.material=ring.material.clone();marker.material.color.setHex(0xffb834);scene.add(marker)
 let follow=0
 const views=[[.04,-.45,1.32,.36,.13,.997],[-1.14,-1.58,1.52,.20,-.40,.76],[.33,-.77,2.27,.331,-.77,.90]]
@@ -54,6 +68,15 @@ function resize(){
  cam.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)
 }
 buttons.forEach((b,i)=>b.onclick=()=>camera(i));new ResizeObserver(resize).observe(canvas)
+let exporting=false
+const clip=$('clip')
+$('rgb').onclick=()=>{$('videoBox').hidden=!$('videoBox').hidden;$('rgb').textContent=$('videoBox').hidden?'Show RGB':'Hide RGB'}
+$('save').onclick=async()=>{
+ exporting=true;$('save').disabled=$('go').disabled=$('reset').disabled=true
+ try{await exportEpisode({sim,task,scene,renderer,bodies,pads,marker,ring,button:$('save')})}
+ catch(e){console.error(e);alert('Export failed. '+e.message)}
+ finally{exporting=false;$('reset').disabled=false;$('save').textContent='Export episode'}
+}
 function render(){
  sim.forward()
  bodies.forEach((b,i)=>{b.position.fromArray(D.xpos,3*i);b.quaternion.set(D.xquat[4*i+1],D.xquat[4*i+2],D.xquat[4*i+3],D.xquat[4*i])})
@@ -64,7 +87,12 @@ function render(){
  for(const {i,pad} of pads)pad.material.color.setHex(touching.has(i)?0x00ed98:0x1e3348)
  const p=sim.pos(0)
  marker.position.set(p[0],p[1],1.009)
- ring.position.y=.01+.089*Math.floor(Math.min(cycle,23)/5)
+ const e=task.events[Math.min(cycle,23)]
+ ring.position.y=sim.destination(e.id-1)[1]
+ const t=sim.state.sourceTime
+ if(!$('videoBox').hidden&&clip.readyState&&!clip.seeking&&Math.abs(clip.currentTime-t)>.045)clip.currentTime=Math.min(45.98,t)
+ $('event').textContent='RGB '+t.toFixed(1)+' s · Stack '+e.column+' · Level '+e.row
+ $('save').disabled=phase!=='Stack complete'||sim.lifts.size!==task.events.length
  if(view===0){
   const dy=sim.state.slide-follow;controls.target.y+=dy;cam.position.y+=dy;follow+=dy
  }
@@ -83,7 +111,7 @@ function reset(){sim.drag=drag=null;paused=false;nudge=acc=0;controls.enabled=tr
 $('reset').onclick=reset
 $('go').onclick=()=>{if(sim.state.finished)reset();else if(sim.state.run)paused=!paused;else sim.begin($('mode').value!=='fixed',$('mode').value==='slick')}
 $('shift').onclick=()=>{
- const p=sim.pos(0);p[1]+=p[1]>-1.18?-.03:.03;sim.drag={i:0,p};nudge=.52
+ const p=sim.pos(0);p[1]=p[1]>-1.18?-1.197:-1.167;sim.drag={i:0,p};nudge=.52
 }
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),-.99),point=new T.Vector3()
 function cast(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam)}
@@ -106,9 +134,10 @@ canvas.onpointermove=e=>{
 }
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>{if(drag){sim.drag=drag=null;controls.enabled=true}}
 function loop(now){
+ if(exporting){last=now;requestAnimationFrame(loop);return}
  if(!paused&&!sim.state.finished){
   acc+=Math.min(.08,(now-last)/1000)*Number($('speed').value)
-  while(acc>=sim.dt){
+  while(acc>=sim.dt&&!sim.state.finished){
    if(nudge>0&&(nudge-=sim.dt)<=0){sim.drag=null;nudge=0}
    sim.step();acc-=sim.dt
   }
@@ -116,3 +145,5 @@ function loop(now){
  last=now;render();requestAnimationFrame(loop)
 }
 camera(0);$('loading').hidden=true;window.trial=sim;requestAnimationFrame(loop)
+
+}
