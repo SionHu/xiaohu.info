@@ -61,8 +61,8 @@ export function buildStore(scene,bodies,levels){
  for(let i=0;i<24;i++){
   const p=bodies[45+i];p.userData.can=i;make(p,wall,labels[0])
   for(let a of [-1,1])make(p,lid,gold,0,0,a*.017)
-  make(p,ring,gold,0,0,.018)
-  make(p,pull,gold,.009,0,.019).scale.x=1.45
+  make(p,ring,gold,0,0,.017)
+  make(p,pull,gold,.009,0,.0166).scale.x=1.45
  }
  const tag=graphic(240,84,c=>{
   c.fillStyle='#fff';c.fillRect(0,0,240,84);c.fillStyle='#202325';c.font='bold 54px Arial';c.fillText('99¢',129,63)
@@ -91,7 +91,7 @@ export function buildStore(scene,bodies,levels){
    for(let j=-14;j<=14;j++)sign(rack,.433,j*.165+.023,z-.015,.074,.025,tag)
    for(let j=-32;j<=32;j++){
     let y=.072*j
-    if(main&&l===4&&j>=-7&&j<=9)continue
+    if(main&&l===4&&j>=-8&&j<=10)continue
     if(main&&l===3&&j>=-7&&j<=11)continue
     const n=1+Math.abs(3*j+7*l)%5,col=Math.abs(Math.floor(j/4)+l*3)%8
     for(let r=0;r<n;r++)stock(x+Math.cos(angle)*.504,y*Math.cos(angle),z+.018+r*.036,col)
@@ -124,7 +124,6 @@ export function buildStore(scene,bodies,levels){
   box(tray,.117*s,0,.018,.004,.316,.047,0xbb895a)
   box(tray,0,.154*s,.018,.234,.004,.047,0xc19260)
  }
- box(tray,-.159,0,-.005,.085,.308,.003,0xc89b68).rotation.y=.32
  // Empty metal stock trolley with a black lattice crate at the aisle entrance.
  const cart=new T.Group();scene.add(cart);cart.position.set(-.96,-1.05,0)
  box(cart,0,0,.14,.55,.91,.06,steel)

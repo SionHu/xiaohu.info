@@ -1,11 +1,11 @@
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {STLLoader} from '../STLLoader.js'
-import {create} from './physics.mjs'
-import {buildStore} from './store.js'
+import {create} from './physics.mjs?v=3'
+import {buildStore} from './store.js?v=3'
 const $=id=>document.getElementById(id)
 async function load(path,method){const r=await fetch(path);if(!r.ok)throw Error(path+' '+r.status);return r[method]()}
-const [plan,xml,track]=await Promise.all([load('aisle.json','json'),load('aisle.xml','text'),load('stock.bin','arrayBuffer')])
+const [plan,xml,track]=await Promise.all([load('aisle.json?v=3','json'),load('aisle.xml?v=3','text'),load('stock.bin?v=3','arrayBuffer')])
 const sim=await create(plan,xml,new Float32Array(track)),D=sim.D
 T.Object3D.DEFAULT_UP.set(0,0,1)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.01,15),canvas=document.querySelector('canvas')
@@ -24,8 +24,8 @@ await Promise.all(plan.visual.map(async ([id,file,pos,v,color])=>{
  if(file==="head_link.STL"){const visor=new T.Mesh(new T.SphereGeometry(1,32,20),new T.MeshStandardMaterial({color:0x101a27}));visor.position.set(.016,0,.378);visor.scale.set(.043,.050,.055);bodies[id].add(visor)}
 }))
 buildStore(scene,bodies,plan.levels)
-let playing=false,view=0,acc=0,last=performance.now(),yt,ready=false,local=false,lastSync=-1e5
-const video=$('local'),buttons=[...document.querySelectorAll('nav button')]
+let playing=false,view=0,acc=0,last=performance.now(),lastSync=-Infinity
+const video=$('clip'),buttons=[...document.querySelectorAll('nav button')]
 function sync(){
  sim.forward()
  for(let i=1;i<bodies.length;i++){const q=D.xquat;bodies[i].position.fromArray(D.xpos,i*3);bodies[i].quaternion.set(q[4*i+1],q[4*i+2],q[4*i+3],q[4*i])}
@@ -55,40 +55,23 @@ function show(){
  $('count').textContent=sim.free?'Robot paused · All cans released':n+' / 24 placed · '+sim.count+' under physics'
  $('timeline').value=t;$('clock').textContent=t.toFixed(1)+' / 46 s'
  $('release').textContent=sim.free?'Restore pose':'Release cans'
- $('status').textContent=sim.free?'Free play uses simplified can and shelf collisions. Restore pose to return to the fitted path.':'RGB estimate · G1 and carried cans follow fitted paths. MuJoCo settles the stacks.'
+ $('status').textContent=sim.free?'Free play uses hand, can, tray and shelf collisions. Restore pose to return to the fitted path.':'RGB estimate · G1 and carried cans follow fitted paths. MuJoCo settles the stacks.'
  $('play').textContent=playing?'Ⅱ Pause':sim.free?'Restore':'▶ Play'
 }
 function media(force=false){
- const active=playing&&!$('rgb').hidden&&sim.time<45.98
- const rate=parseFloat($('speed').value),now=performance.now()
- if(local){
-  if(video.readyState&& (force||Math.abs(video.currentTime-sim.time)>.2))video.currentTime=sim.time
-  video.playbackRate=rate
-  if(active&&video.paused)video.play().catch(()=>{});else if(!active)video.pause()
- }else if(ready){
-  const goal=354+Math.min(sim.time,45.92)
-  const state=yt.getPlayerState()
-  if(active&&[5,-1].includes(state)){
-   if(force||now-lastSync>6000){yt.loadVideoById({videoId:plan.source,startSeconds:goal,endSeconds:400});lastSync=now}
-   return
-  }
-  if(state!==3&&(force||state===1&&now-lastSync>1800&&Math.abs(yt.getCurrentTime()-goal)>.45)){yt.seekTo(goal,true);lastSync=now}
-  if(yt.getPlaybackRate()!==rate)yt.setPlaybackRate(rate)
-  if(active&&state===2)yt.playVideo()
-  if(!active&&yt.getPlayerState()===1)yt.pauseVideo()
+ if($('rgb').hidden){video.pause();return}
+ const now=performance.now()
+ if(video.readyState>=1&&(force||(!video.seeking&&now-lastSync>300&&Math.abs(video.currentTime-sim.time)>(playing ? .12 : .04)))){
+  video.currentTime=sim.time
+  lastSync=now
  }
+ video.playbackRate=parseFloat($('speed').value)
+ if(playing&&video.paused)video.play().catch(()=>{})
+ else if(!playing)video.pause()
 }
-window.onYouTubeIframeAPIReady=()=>{
- yt=new YT.Player('youtube',{videoId:plan.source,playerVars:{start:354,end:400,playsinline:1,rel:0,controls:1,origin:location.origin},
- events:{onStateChange:e=>{if(e.data===1&&(!playing||local||$('rgb').hidden))yt.pauseVideo()},onReady:()=>{if(local)return;ready=true;yt.mute();if(playing)media(true)},onError:()=>{ready=false;$('youtube').hidden=true;$('rgb').querySelector('a').textContent='Watch on YouTube ↗'}}})
-}
-const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag)
-$('file').onchange=()=>{
- const f=$('file').files[0];if(!f)return
- local=true;$('stall').hidden=true;if(ready)yt.pauseVideo();$('youtube').hidden=true;video.hidden=false
- if(video.src)URL.revokeObjectURL(video.src)
- video.onloadedmetadata=()=>media(true);video.src=URL.createObjectURL(f)
-}
+video.onloadedmetadata=()=>media(true)
+video.onerror=()=>{$('stall').hidden=false}
+if(video.error)video.onerror()
 function seek(t){sim.seek(t);acc=0;sync();show();media(true)}
 $('play').onclick=()=>{if(sim.free){seek(sim.time);return}if(sim.time>=46)seek(0);playing=!playing;media(true);show()}
 $('reset').onclick=()=>{playing=false;seek(0)}
@@ -112,12 +95,7 @@ canvas.onpointerup=canvas.onpointercancel=()=>{if(drag){drag=sim.drag=null;contr
 const query=new URLSearchParams(location.search)
 seek(Number(query.get('t'))||0);camera(Math.max(0,Math.min(3,parseInt(query.get('view'),10)||0)))
 $('loading').hidden=true;window.lab={sim,bodies,cam,seek,plan}
-let stallSince=performance.now()
 function loop(now){
- if(!local&&playing&&!$('rgb').hidden){
-  if(ready&&yt.getCurrentTime()>350){$('stall').hidden=true;stallSince=now}
-  else if(now-stallSince>6500)$('stall').hidden=false
- }else stallSince=now
  if(playing||sim.free){
   acc+=Math.min(.2,(now-last)/1000)*(sim.free?1:parseFloat($('speed').value))
   while(acc>=sim.dt){sim.step();acc-=sim.dt}

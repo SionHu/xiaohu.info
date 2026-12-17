@@ -17,7 +17,8 @@ export async function create(plan,xml,track){
  }
  function support(i,enabled){
   const g=M.body_geomadr[i+45]
-  M.geom_contype[g]=M.geom_conaffinity[g]=enabled?1:0
+  M.geom_contype[g]=enabled?1:0
+  M.geom_conaffinity[g]=enabled?7:0
  }
  function update(){
   sample(tick*dt)
