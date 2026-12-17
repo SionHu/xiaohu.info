@@ -6,6 +6,8 @@ title: RGB-to-physics reconstruction workflow
 
 [Read the engineering notes on building the demo with Astra, including the interactive grasp measurements.](../astra/)
 
+The [RGB proxies view](../sim/?assets=rgb) preserves the original reconstruction. The default viewer now renders [textured HOT3D models](../sim/objects/CREDITS.txt) on top of that motion. The rendering assets are separate from the RGB estimates and physics.
+
 The source was the RGB recording of HOT3D Aria sequence P0002_2ea9af5b (SHA-1 d0151ad02f758bc4007c4f98258750d843881a8d). No HOT3D pose annotations, SLAM, depth streams, or tracked meshes supplied the reconstruction. Six props, their initial and destination poses, and the manipulation timing were manually estimated against the video. The table, sink area and shelving use approximate geometry. Pouring is represented by a tilt gesture.
 
 The original workspace's build pipeline lives in `outputs/rebuild/`. `build.py`, `refine.py`, and `polish.py` are the original estimation and authoring stage, including task-specific assumptions. The preserved `arm-reference.bin` and `base.xml` feed `all.sh`, which fits planted whole-body poses, refines reach and fingers, exports the three gripper variants, adjusts approaches near the shelf posts, and runs replay checks. Use Python 3.12 with `rebuild/requirements.txt` and Node.js. From the build output directory, run `sh rebuild/all.sh` to regenerate the fitted motions or `sh rebuild/test.sh` to replay the existing exports. These scripts target this sequence and are not a generic video-to-scene importer.

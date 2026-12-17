@@ -78,6 +78,17 @@ export async function create(xml,plan,motion,contactMotion=null){
   return {best,target}
  }
  const engaged=new Set()
+ const lastContact=new Int32Array(count).fill(-100)
+ function recordTouches(){
+  const list=D.contact
+  for(let k=0;k<D.ncon;k++){
+   const c=list.get(k),a=Math.min(c.geom1,c.geom2),b=Math.max(c.geom1,c.geom2)
+   const id=M.geom_bodyid[b]-prop
+   if(padIds.includes(a)&&id>=0&&id<count&&c.dist<=0)lastContact[id]=tick
+   c.delete()
+  }
+  list.delete()
+ }
  let maxGap=0,misses=0
  function guide(e,t){
   const i=e.i,k=stride+7*i,j=vel+6*i,q=D.qpos,v=D.qvel,F=D.qfrc_applied
@@ -135,18 +146,13 @@ export async function create(xml,plan,motion,contactMotion=null){
    }
   }
   else if(!reference&&assist)for(let e of events)if(t>=e.t-1e-7&&t<e.u){
-   // A real pad collision must initiate each assisted grasp.
+   // Require a fresh touch, allowing 60 ms for brief contact chatter at handoff.
    if(!engaged.has(e)){
     mj.mj_forward(M,D)
-    const list=D.contact
-    for(let k=0;k<D.ncon;k++){
-     const c=list.get(k),a=Math.min(c.geom1,c.geom2),b=Math.max(c.geom1,c.geom2)
-     if(a>=6&&a<first&&M.geom_bodyid[b]===prop+e.i&&c.dist<=0)engaged.add(e)
-     c.delete()
-    }
-    list.delete()
+    recordTouches()
+    if(lastContact[e.i]===tick)engaged.add(e)
    }
-   if(engaged.has(e))guide(e,t)
+   if(engaged.has(e)&&tick-lastContact[e.i]<=15)guide(e,t)
   }
   if(!assist&&!reference&&!free){
    // Compensate robot gravity and velocity bias up to the first free prop.
@@ -154,6 +160,7 @@ export async function create(xml,plan,motion,contactMotion=null){
    D.qfrc_applied.set(D.qfrc_bias.subarray(0,vel))
   }
   mj.mj_step(M,D)
+  if(!free&&assist&&!reference)recordTouches()
   if(!free){
    tick++
    if(reference)referenceObjects(tick*dt)
@@ -169,12 +176,12 @@ export async function create(xml,plan,motion,contactMotion=null){
   for(const e of events)if(e.t<=t)pose(e.i,sample(e,t))
  }
  function resume(){
-  free=false;drag=null;engaged.clear();D.qfrc_applied.fill(0)
+  free=false;drag=null;engaged.clear();lastContact.fill(-100);D.qfrc_applied.fill(0)
   padMaterial();robot(tick*dt);mj.mj_kinematics(M,D);contacts(tick*dt);mj.mj_forward(M,D)
  }
  function seek(t){
   padMaterial()
-  free=false;drag=null;engaged.clear();mj.mj_resetData(M,D);tick=Math.round(t/dt)
+  free=false;drag=null;engaged.clear();lastContact.fill(-100);mj.mj_resetData(M,D);tick=Math.round(t/dt)
   referenceObjects(t)
   robot(t);mj.mj_kinematics(M,D);contacts(t);mj.mj_forward(M,D)
  }

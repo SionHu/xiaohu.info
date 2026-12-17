@@ -1,0 +1,7 @@
+HOT3D kitchen object models by Meta Platforms Technologies, LLC.
+Source: https://huggingface.co/datasets/bop-benchmark/hot3d/tree/main/object_models
+01 holder_black, 11 can_parmesan, 12 can_tomato_sauce, 17 carton_milk, 18 carton_oj, 19 flask.
+Original file names follow obj_000012.glb. Meshes retain original UVs. Textures resized and JPEG encoded for web viewing. The viewer centers, rotates and scales models to the existing simulation. The kitchen-models.png illustration renders these adaptations.
+Model license: CC BY-SA 4.0 with the HOT3D no-sale modification. See HOT3D-LICENSE.txt.
+https://creativecommons.org/licenses/by-sa/4.0/
+Three.js GLTFLoader, BufferGeometryUtils and SkeletonUtils are distributed under the MIT license in ../THREE-LICENSE.txt. Loader imports are adjusted to local paths.

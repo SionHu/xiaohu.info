@@ -10,18 +10,21 @@ description: An interactive MuJoCo demo reconstructing a tabletop task from egoc
   <p><strong><a href="./astra/">How we built the simulation with Astra</a></strong> · Follow the RGB reconstruction, whole-body motion fit and MuJoCo grasp tests. Explore the measured lift heights for all three hands.</p>
   <p class="mt-3">The RGB video control opens the synchronized source. Recording credit: Meta Platforms Technologies, HOT3D, Aria sequence P0002_2ea9af5b. The original video is shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> (<a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D terms</a>). <a href="./workflow/">Read the reconstruction workflow</a>.</p>
 </section>
-<section class="row mt-4">
-  <div class="col-md-6"><img class="img-fluid" src="./Preview.jpg" width="1340" height="850" alt="Unitree G1 beside six reconstructed tabletop objects"></div>
-  <div class="col-md-6"><h2>Try the replay</h2>
-  <p><a href="./sim/?assist=off&amp;hand=dex3&amp;view=5&amp;t=1.4">Watch the contact-only sauce can pickup</a>. The first pickup uses a separate arm and finger trajectory for each hand. MuJoCo advances the objects without grip assistance. Later actions can fail, especially after a slip or missed handoff.</p>
-  <p><a href="./sim/?hand=dex1&amp;assist=off&amp;t=12.2&amp;view=5&amp;trial=1">Try the Dex1 contact-only carton lift</a>. Press Play, then choose Move carton 30 cm and play again to see the same motion miss. Green arrows show normal forces on the object. The readout sums their magnitudes and lists any separate grip assistance.</p>
-  <p>Free play uses convex collision shapes fitted to each palm and finger link. Play keeps moved objects in place and preserves your chosen physics controller. Grip assist starts after fingertip contact. Dragging in RGB reference mode switches to grip assist so the recording cannot overwrite your changes. Reset, timeline jumps and gripper changes rebuild the scene. Contacts only uses simulated high-friction pads (coefficient 2), rolling and torsional friction, and gravity compensation on robot joints. These are simulation settings, not measured hardware properties. The G1 follows a fixed joint trajectory and can miss or drop the carton.</p><p>Choose a Dex3, Dex1-1 or BrainCo gripper for the Unitree G1. Switch to free play to move the six objects, or choose Contacts only to compare replay without grip assistance.</p>
-  <p>The reconstruction used RGB frames alone. Dimensions and trajectories are estimates. The robot follows prescribed motion, and assisted replay applies forces to the grasped object.</p></div>
+<section class="mt-4">
+  <h2>Which mode should I try?</h2>
+  <p><a href="./sim/?assist=on">Guided replay</a> shows the full task. Fingertip contact activates an extra force to help hold the object. Guidance stops after 60 ms without contact.</p>
+  <p><a href="./sim/?assist=off&amp;hand=dex3&amp;view=5&amp;t=1.4">Physics only</a> tests the grasp. The G1 follows prescribed joint motion. Contacts, friction and gravity determine whether the object rises or slips. Green arrows show contact normals. The readout reports contact and guidance separately.</p>
+  <p><a href="./sim/?assist=reference">Pose replay</a> shows the estimated object motion directly, even if a hand misses. Use it to compare the timing with the RGB recording.</p>
+  <p><a href="./sim/?hand=dex1&amp;assist=off&amp;t=12.2&amp;view=5&amp;trial=1">Try the Dex1 carton test</a>. Press Play, then choose Move carton 30 cm and play again to see the same motion miss.</p>
+  <h2>Six objects from the recording</h2>
+  <img class="img-fluid" src="kitchen-models.png" width="1120" height="410" alt="The HOT3D tomato sauce, Parmesan, orange juice, milk, black holder and green flask models">
+  <p>The default <a href="./sim/?assets=models">HOT3D models</a> view uses the dataset’s textured meshes, aligned and scaled to the existing simulation. Choose <a href="./sim/?assets=rgb">RGB proxies</a> for the original hand-built shapes. The task timing and object targets in both views come from RGB estimates. Appearance changes do not change the simplified collision shapes or the grasp test.</p>
+  <p>Free play adds convex collision shapes on the palm and finger links. Drag a prop and press Play to keep the change. Seeking, resetting or changing hands rebuilds the scene.</p>
+  <p class="small">Adapted <a href="https://huggingface.co/datasets/bop-benchmark/hot3d/tree/main/object_models">HOT3D object models</a> by Meta Platforms Technologies, LLC. Textures resized and recompressed. <a href="./sim/objects/CREDITS.txt">Credits</a> · <a href="./sim/objects/HOT3D-LICENSE.txt">CC BY-SA 4.0 with HOT3D’s no-sale modification</a>.</p>
 </section>
-
 <section class="mt-4">
   <h2>Original kitchen</h2>
   <p><a href="./sim/?t=26&amp;video=1">Compare the double pour with RGB</a> · <a href="./sim/?t=61&amp;video=1">Watch the later tabletop pour</a></p>
-  <p>The default camera looks over the G1’s shoulder so left and right match the recording. RGB reference mode prescribes object poses. Grip assist uses MuJoCo contacts and guiding forces.</p>
+  <p>The default camera looks over the G1’s shoulder so left and right match the recording. </p>
   <p><a href="./benchmark/">Kitchen benchmark</a> · Test the tomato can lift and return with a Cartesian gantry using HOT3D tracking data.</p>
 </section>

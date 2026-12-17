@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs?v=11'
+import {create} from './engine.mjs?v=12'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
@@ -13,7 +13,7 @@ const alt=model!=='dex3'
 const variant=model
 ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
 async function asset(file,format){
- const response=await fetch(file+'?v=11')
+ const response=await fetch(file+'?v=12')
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
  return response[format]()
 }
@@ -134,6 +134,65 @@ for(let i=0;i<props.length;i++){
  mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(points),28,.006,10,false),0xa8b59b)
  }
 }
+// Preserve the RGB-authored proxies as a separate, scan-free view.
+const proxies=props.map(group=>group.children.slice()),scans=[]
+let loadingModels
+async function appearance(){
+ const detailed=ui.appearance.value==='models'
+ if(detailed&&!loadingModels){
+  ui.appearance.disabled=true
+  ui.appearance.options[0].textContent='Loading models…'
+  loadingModels=(async()=>{
+   const {GLTFLoader}=await import('./objects/GLTFLoader.js')
+   const loader=new GLTFLoader()
+   const ids=['12','11','18','17','01','19']
+   const sizes=[[.064,.064,.09],[.064,.064,.09],[.072,.072,.17],[.072,.072,.17],[.062,.09,.10],[.10,.137,.30]]
+   return Promise.all(ids.map(async(id,i)=>{
+    const {scene:source}=await loader.loadAsync('objects/'+id+'.glb')
+    source.updateMatrixWorld(true)
+    const part=source.getObjectByProperty('isMesh',true)
+    const geo=part.geometry.clone().applyMatrix4(part.matrixWorld).rotateX(Math.PI/2)
+    geo.computeBoundingBox()
+    const dims=geo.boundingBox.getSize(new T.Vector3())
+    geo.center()
+    if(i<2)geo.rotateZ(Math.PI)
+    // Align the flask's body axis rather than the bounding box including its handle.
+    if(i===5){geo.rotateZ(Math.PI);geo.translate(0,.026,0)}
+    geo.scale(...sizes[i].map((v,j)=>v/dims.getComponent(j)))
+    if(!geo.attributes.normal)geo.computeVertexNormals()
+    const mat=part.material
+    mat.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+    mat.metalness=Math.min(mat.metalness,.18)
+    const result=new T.Mesh(geo,mat)
+    result.castShadow=result.receiveShadow=true
+    return result
+   }))
+  })()
+  try{
+   scans.push(...await loadingModels)
+   scans.forEach((part,i)=>props[i].add(part))
+  }catch(error){
+   console.warn('Using RGB proxies',error)
+   ui.appearance.value='rgb';loadingModels=null
+  }finally{
+   ui.appearance.options[0].textContent='HOT3D models'
+   ui.appearance.disabled=false
+  }
+ }
+ const showModels=ui.appearance.value==='models'&&scans.length===props.length
+ proxies.forEach(group=>group.forEach(o=>o.visible=!showModels))
+ scans.forEach(o=>o.visible=showModels)
+}
+ui.appearance.value=params.get('assets')==='rgb'?'rgb':'models'
+function linkAppearance(){
+ for(const link of [ui.trial,ui.fullDemo]){
+  const target=new URL(link.href)
+  target.searchParams.set('assets',ui.appearance.value)
+  link.href=target.href
+ }
+}
+ui.appearance.onchange=()=>{linkAppearance();appearance()}
+appearance()
 const debug=new T.Group();scene.add(debug)
 function dot(r,color){
  const mat=new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false})
@@ -187,7 +246,7 @@ function report(){
   if(n>.005)assistLoads.push(plan.names[i]+' '+n.toFixed(1)+' N')
  }
  ui.forces.textContent=sim.reference?'Prescribed poses · no grasp test':
-  'Normal force '+load.toFixed(1)+' N · '+(sim.free&&held?'Cursor force':sim.free||!sim.assist?'Assist off':assistLoads.length?'Assist: '+assistLoads.join(' + '):'Assist idle')
+  'Contact '+load.toFixed(1)+' N · '+(sim.free&&held?'Cursor force':sim.free||!sim.assist?'No guidance':assistLoads.length?'Guidance: '+assistLoads.join(' + '):'Guidance idle')
  ui.soles.textContent=feet.size+' / 2 feet grounded'
  ui.balance.textContent='Center of mass to stance edge  '+Math.round(margin*1000)+' mm'
  ui.readout.classList.toggle('warn',!pads.size&&plan.events.some(e=>e.t<=sim.time&&e.u>sim.time))
@@ -243,10 +302,11 @@ function show(){
  ui.title.textContent=trial&&!sim.free&&t>=12.2&&t<13?'Approach the juice carton':sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
  ui.csv.hidden=!sim.assist
  ui.fullDemo.hidden=!trial&&sim.assist&&!sim.reference
- ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'RGB reference · object poses prescribed':(sim.assist?'Grip assist':'Contacts only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
+ ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'Pose replay · scripted objects':(sim.assist?'Guided replay':'Physics only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
+ ui.explain.textContent=sim.free?'Drag a prop, then press Play to keep your changes.':sim.reference?'Objects follow the estimated video poses, even without contact.':sim.assist?'Fingertip contact starts a guiding force that helps hold the object.':'Only contact and friction can lift a prop. The hand can miss or slip.'
  ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / '+fmt(sim.end)
  ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Keep changes':'Free play';ui.tools.hidden=!sim.free
- ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Contacts only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Play keeps changes · '+(sim.assist||sim.reference?'Grip assist after contact':'Contacts only'):'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
+ ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Physics only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Play keeps changes · '+(sim.assist||sim.reference?'Guided replay':'Physics only'):'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
 let lastVideoSeek = -Infinity
 function media(forceSeek = false){
@@ -290,7 +350,7 @@ ui.lift.onclick=()=>lift(+ui.object.value);ui.object.onchange=drop
 ui.turn.onclick=()=>{if(!held)lift(+ui.object.value);held.p[3]+=90};ui.drop.onclick=drop
 canvas.addEventListener('pointerdown',e=>{
  if(e.button)return
- cast(e);let hit=ray.intersectObjects(props,true)[0];if(!hit)return
+ cast(e);let hit=ray.intersectObjects(props,true).find(hit=>hit.object.visible);if(!hit)return
  e.stopImmediatePropagation();controls.enabled=false;canvas.setPointerCapture(e.pointerId);dragging=true
  const i=hit.object.parent.userData.index
  if(held?.i!==i)lift(i)
@@ -315,7 +375,7 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'11',hand:ui.hand.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'12',hand:ui.hand.value,assets:ui.appearance.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 ui.hand.onchange=changeVariant
@@ -323,11 +383,12 @@ const selectedMode=params.get('assist')||'on'
 if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }
+linkAppearance()
 if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
-ui.fullDemo.href='?v=11&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
+ui.fullDemo.href='?v=12&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
 if(trial){
  ui.speed.selectedIndex=0
- ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=11&hand=dex1&assist=off&t=12.2&view=5&trial=1'
+ ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=12&hand=dex1&assist=off&t=12.2&view=5&trial=1'
  ui.offsetTest.hidden=false
  ui.offsetTest.onclick=()=>{
   playing=false;sim.reference=false;sim.assist=false;ui.physics.value='raw'
