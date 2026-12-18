@@ -22,6 +22,7 @@ description: Explore first-person video and robot manipulation in a single G1 si
 <p>Explore first-person video, move objects and test the Unitree G1 in MuJoCo.</p>
 <div class="controls"><label for="scene">Scene</label>
 <select id="scene"><option value="retail">Retail · Overnight stocking</option><option value="kitchen">HOT3D · Kitchen sink</option><option value="bottle">Retail · Bottle transfer</option><option value="upload">Import an RGB video…</option></select>
+<label data-scene="kitchen" hidden>Grasp <select id="grasp"><option value="raw">Contact only</option><option value="assist">Guided replay</option><option value="reference">Pose replay</option></select></label>
 <a class="open" id="openPlayer" target="_blank" rel="noopener">Open full screen ↗</a></div>
 <iframe title="Interactive G1 simulator" id="simulator" allow="autoplay; fullscreen" allowfullscreen></iframe>
 <details id="notes"><summary>Controls, methods and sources</summary>
@@ -29,7 +30,7 @@ description: Explore first-person video and robot manipulation in a single G1 si
   <p class="mt-3">The RGB video control opens the synchronized source. Recording credit: Meta Platforms Technologies, HOT3D, Aria sequence P0002_2ea9af5b. The original video is shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> (<a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D terms</a>). <a href="./workflow/">Read the reconstruction workflow</a>.</p>
   <h4>Which mode should I try?</h4>
   <p><a href="./sim/?assist=on">Guided replay</a> shows the full task. Fingertip contact activates an extra force to help hold the object. Guidance stops after 60 ms without contact.</p>
-  <p><a href="./sim/?assist=off&amp;hand=dex3&amp;view=5&amp;t=1.4">Physics only</a> tests the grasp. The G1 follows prescribed joint motion. Contacts, friction and gravity determine whether the object rises or slips. Green arrows show contact normals. The readout reports contact and guidance separately.</p>
+  <p><a href="./sim/?assist=off&amp;hand=dex3&amp;view=5&amp;t=1.4">Contact only</a> is the default. Seeking resets the objects to the selected video time. The G1 follows prescribed joint motion. Contacts, friction and gravity determine whether the object rises or slips. Green arrows show contact normals. The readout reports contact and guidance separately.</p>
   <p><a href="./sim/?assist=reference">Pose replay</a> shows the estimated object motion directly, even if a hand misses. Use it to compare the timing with the RGB recording.</p>
   <p><a href="./sim/?hand=dex1&amp;assist=off&amp;t=12.2&amp;view=5&amp;trial=1">Try the Dex1 carton test</a>. Press Play, then choose Move carton 30 cm and play again to see the same motion miss.</p>
   <h4>Six objects from the recording</h4>
@@ -56,4 +57,4 @@ description: Explore first-person video and robot manipulation in a single G1 si
 <div data-scene="upload" hidden><p>Video stays in this browser. Automatic tracks are 2D estimates. The G1 uses the retail simulator’s standardized objects and workspace. Review detections before using the output for training.</p></div>
 </details>
 </main>
-<script src="./dashboard.js"></script>
+<script src="./dashboard.js?v=13"></script>

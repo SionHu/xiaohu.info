@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from './OrbitControls.js'
 import {STLLoader} from './STLLoader.js'
-import {create} from './engine.mjs?v=12'
+import {create} from './engine.mjs?v=13'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
 window.addEventListener('error',e=>ui.load.textContent=e.message)
 window.addEventListener('unhandledrejection',e=>ui.load.textContent=String(e.reason))
@@ -13,7 +13,7 @@ const alt=model!=='dex3'
 const variant=model
 ui.csv.href=alt?'../G1-'+model+'.csv':'../G1-motion.csv'
 async function asset(file,format){
- const response=await fetch(file+'?v=12')
+ const response=await fetch(file+'?v=13')
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')')
  return response[format]()
 }
@@ -257,6 +257,7 @@ ui.physics.onchange=()=>{
  sim.assist=ui.physics.value==='assist';sim.reference=ui.physics.value==='reference';playing=false
  if(sim.reference||wasReference)seek(sim.time)
  else resume()
+ publishMode()
 }
 function sync(){
  sim.forward();report()
@@ -302,11 +303,11 @@ function show(){
  ui.title.textContent=trial&&!sim.free&&t>=12.2&&t<13?'Approach the juice carton':sim.free?(held?'Holding '+plan.names[held.i]:'Move an object'):active.length?active.map(e=>e.title).join(' + '):t>=sim.end?'Sequence complete':i<0?(plan.title||'Tabletop manipulation'):plan.events[i].title
  ui.csv.hidden=!sim.assist
  ui.fullDemo.hidden=!trial&&sim.assist&&!sim.reference
- ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'Pose replay · scripted objects':(sim.assist?'Guided replay':'Physics only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
+ ui.phase.textContent=sim.free?'Free play · MuJoCo':sim.reference?'Pose replay · scripted objects':(sim.assist?'Guided replay':'Contact only')+' · '+(i<0?'Ready':'Action '+(i+1)+' of '+plan.events.length)
  ui.explain.textContent=sim.free?'Drag a prop, then press Play to keep your changes.':sim.reference?'Objects follow the estimated video poses, even without contact.':sim.assist?'Fingertip contact starts a guiding force that helps hold the object.':'Only contact and friction can lift a prop. The hand can miss or slip.'
  ui.timeline.value=t;ui.clock.textContent=fmt(t)+' / '+fmt(sim.end)
  ui.play.textContent=playing?'Ⅱ Pause':'▶ Play';ui.mode.classList.toggle('active',sim.free);ui.mode.textContent=sim.free?'Keep changes':'Free play';ui.tools.hidden=!sim.free
- ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Physics only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Play keeps changes · '+(sim.assist||sim.reference?'Guided replay':'Physics only'):'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
+ ui.hint.textContent=trial&&!sim.free&&!sim.assist&&!sim.reference?'Green arrows show pad forces · Same arm path for both starts':sim.reference&&!sim.free?'Estimated motion · Switch to Contact only or Free play for physics':!sim.assist&&!sim.free?'Fingertip contacts only · Objects can slip or fall':sim.free?'Play keeps changes · '+(sim.assist||sim.reference?'Guided replay':'Contact only'):'Drag to orbit · Scroll to zoom · Drag a prop to enter free play'
 }
 let lastVideoSeek = -Infinity
 function media(forceSeek = false){
@@ -339,7 +340,7 @@ function lift(i){
  // Reference playback would overwrite a disturbed prop on the next tick.
  // Preserve either physics controller when the user moves an object.
  if(sim.reference){
-  sim.reference=false;sim.assist=true;ui.physics.value='assist'
+  sim.reference=false;sim.assist=false;ui.physics.value='raw';publishMode()
  }
  free();ui.object.value=i
  const [x,y,z,w,q]=D.qpos.slice(sim.stride+i*7,sim.stride+5+i*7)
@@ -375,23 +376,29 @@ function loop(now){
 }
 function changeVariant(){
  const next=new URL(location.href)
- next.search=new URLSearchParams({v:'12',hand:ui.hand.value,assets:ui.appearance.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
+ next.search=new URLSearchParams({v:'13',hand:ui.hand.value,assets:ui.appearance.value,t:sim.time.toFixed(3),view,assist:sim.reference?'reference':sim.assist?'on':'off',video:video.hidden?'0':'1'})
  location.replace(next)
 }
 ui.hand.onchange=changeVariant
-const selectedMode=params.get('assist')||'on'
+const selectedMode=params.get('assist')||'off'
 if(selectedMode==='off'||selectedMode==='reference'){
  sim.reference=selectedMode==='reference';sim.assist=false;ui.physics.value=sim.reference?'reference':'raw'
 }
 linkAppearance()
-if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:location.href},location.origin)
-ui.fullDemo.href='?v=12&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
+function publishMode(){
+ const url=new URL(location.href)
+ url.searchParams.set('assist',sim.reference?'reference':sim.assist?'on':'off')
+ history.replaceState(null,'',url)
+ if(window.parent!==window)window.parent.postMessage({type:'hot3d-player',url:url.href},location.origin)
+}
+publishMode()
+ui.fullDemo.href='?v=13&hand='+model+'&assist=on&view=3&video='+(params.get('video')==='0'?'0':'1')
 if(trial){
  ui.speed.selectedIndex=0
- ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=12&hand=dex1&assist=off&t=12.2&view=5&trial=1'
+ ui.trial.textContent='Restart lift · original position';ui.trial.href='?v=13&hand=dex1&assist=off&t=12.2&view=5&trial=1'
  ui.offsetTest.hidden=false
  ui.offsetTest.onclick=()=>{
-  playing=false;sim.reference=false;sim.assist=false;ui.physics.value='raw'
+  playing=false;sim.reference=false;sim.assist=false;ui.physics.value='raw';publishMode()
   seek(12.2)
   // Change only the initial state. The arm follows the identical trajectory.
   sim.pose(2,[45,6,8.5,0]);camera(3);sync();show()
