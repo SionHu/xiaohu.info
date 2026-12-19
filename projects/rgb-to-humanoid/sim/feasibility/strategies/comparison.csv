@@ -1,0 +1,1216 @@
+sku,strategy,hand,target,approach,friction,offset_mm,decision,review_reason,outcome_1ms,lift_mm_1ms,held_1ms,peak_speed_ratio_1ms,overlap_mm_1ms,error_mm_1ms,outcome_0.5ms,lift_mm_0.5ms,held_0.5ms,peak_speed_ratio_0.5ms,overlap_mm_0.5ms,error_mm_0.5ms
+P123,fixed,dex1,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.9409,0.78,240.1,miss,0.0,0,0.9533,0.79,240.2
+P123,fixed,dex1,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.8015,0.78,239.9,miss,0.0,0,0.8038,0.78,240.0
+P123,fixed,dex1,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.8302,0.78,240.1,miss,0.0,0,0.8609,0.79,240.2
+P123,fixed,dex1,Paired shoulder squeeze,top,0.35,-10,review,Joint speed,miss,0.0,0,1.8654,1.12,240.0,miss,0.0,0,1.3431,0.79,240.1
+P123,fixed,dex1,Paired shoulder squeeze,top,0.35,0,review,Joint speed,miss,0.0,0,1.8697,1.11,239.8,miss,0.0,0,1.2177,0.78,239.9
+P123,fixed,dex1,Paired shoulder squeeze,top,0.35,10,review,Joint speed,miss,0.0,0,1.9153,1.07,240.3,miss,0.0,0,1.3441,0.78,240.4
+P123,fixed,dex1,Paired shoulder squeeze,top,0.65,-10,placed,,placed,80.6,160,0.785,0.79,19.8,placed,79.3,160,0.7944,0.8,20.2
+P123,fixed,dex1,Paired shoulder squeeze,top,0.65,0,unsettled,,unsettled,80.8,160,0.7278,0.78,20.2,unsettled,80.2,160,0.7311,0.78,20.9
+P123,fixed,dex1,Paired shoulder squeeze,top,0.65,10,unsettled,,unsettled,80.9,160,0.7414,0.77,20.5,unsettled,80.8,160,0.7522,0.77,21.3
+P123,fixed,dex1,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.8274,0.79,240.0,miss,0.0,0,0.8316,0.79,240.1
+P123,fixed,dex1,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.8015,0.78,239.7,miss,0.0,0,0.8038,0.79,239.7
+P123,fixed,dex1,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.8188,0.78,240.0,miss,0.0,0,0.8226,0.79,240.0
+P123,fixed,dex1,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.8311,0.77,240.0,miss,0.0,0,0.8353,0.78,240.0
+P123,fixed,dex1,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.8014,0.7,240.0,miss,0.0,0,0.8038,0.69,240.2
+P123,fixed,dex1,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.8273,0.74,240.1,miss,0.0,0,0.8339,0.75,240.2
+P123,fixed,dex1,Paired upper squeeze,top,0.65,-10,slip,,slip,80.0,21,0.8395,0.83,191.6,slip,70.2,0,0.9133,0.7,217.3
+P123,fixed,dex1,Paired upper squeeze,top,0.65,0,slip,,slip,86.0,137,0.9721,0.75,7.6,slip,84.7,132,0.8987,0.91,12.5
+P123,fixed,dex1,Paired upper squeeze,top,0.65,10,review,Joint speed,slip,52.5,0,1.0424,0.79,232.7,slip,41.0,0,0.8312,0.6,232.5
+P123,fixed,dex1,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.931,0.58,240.3,miss,0.0,0,0.9381,0.57,240.4
+P123,fixed,dex1,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.8015,0.56,240.0,miss,0.0,0,0.8038,0.56,240.2
+P123,fixed,dex1,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.9377,0.65,240.3,miss,0.0,0,0.9466,0.58,240.4
+P123,fixed,dex1,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.9392,0.65,240.1,miss,0.0,0,0.9426,0.65,240.2
+P123,fixed,dex1,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.8014,0.7,239.9,miss,0.0,0,0.8038,0.7,240.0
+P123,fixed,dex1,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.9494,0.66,240.1,miss,0.0,0,0.9581,0.66,240.2
+P123,fixed,dex1,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.9456,0.68,240.0,miss,0.0,0,0.953,0.68,240.1
+P123,fixed,dex1,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.8007,0.71,239.6,miss,0.1,0,0.8031,0.72,239.6
+P123,fixed,dex1,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.9505,0.67,239.8,miss,0.0,0,0.9585,0.68,239.9
+P123,fixed,dex3,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.3227,0.55,240.1,miss,0.0,0,0.3306,0.5,240.2
+P123,fixed,dex3,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.3271,0.52,240.1,miss,0.0,0,0.3321,0.53,240.1
+P123,fixed,dex3,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.3307,0.55,240.2,miss,0.0,0,0.3333,0.57,240.2
+P123,fixed,dex3,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.3263,1.05,240.2,miss,0.0,0,0.3371,0.55,240.3
+P123,fixed,dex3,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.3341,0.8,240.2,miss,0.0,0,0.3306,0.52,240.4
+P123,fixed,dex3,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.319,0.75,240.3,miss,0.0,0,0.3314,0.53,240.5
+P123,fixed,dex3,Paired shoulder squeeze,top,0.65,-10,miss,,miss,10.6,0,0.3934,1.01,241.8,miss,10.8,0,0.3814,0.54,241.4
+P123,fixed,dex3,Paired shoulder squeeze,top,0.65,0,miss,,miss,15.3,0,0.3842,1.03,241.3,miss,16.8,0,0.3791,0.53,241.0
+P123,fixed,dex3,Paired shoulder squeeze,top,0.65,10,miss,,miss,17.6,0,0.3881,1.03,239.6,miss,17.3,0,0.3791,0.54,239.2
+P123,fixed,dex3,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.3262,0.53,240.2,miss,0.0,0,0.3331,0.54,240.2
+P123,fixed,dex3,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.3301,0.52,240.2,miss,0.0,0,0.3331,0.52,240.2
+P123,fixed,dex3,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.333,0.69,240.3,miss,0.0,0,0.3362,0.58,240.4
+P123,fixed,dex3,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.3175,0.69,240.1,miss,0.0,0,0.3252,0.59,240.2
+P123,fixed,dex3,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.3287,0.68,240.2,miss,0.0,0,0.3301,0.52,240.3
+P123,fixed,dex3,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.3208,0.64,240.5,miss,0.0,0,0.3277,0.57,240.6
+P123,fixed,dex3,Paired upper squeeze,top,0.65,-10,miss,,miss,2.1,0,0.3559,0.93,238.4,miss,2.3,0,0.3596,0.6,238.4
+P123,fixed,dex3,Paired upper squeeze,top,0.65,0,miss,,miss,2.9,0,0.3709,0.8,237.1,miss,3.2,0,0.3805,0.51,236.9
+P123,fixed,dex3,Paired upper squeeze,top,0.65,10,miss,,miss,3.9,0,0.3805,0.73,236.7,miss,4.1,0,0.3867,0.6,236.7
+P123,fixed,dex3,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.3289,0.65,240.2,miss,0.0,0,0.3311,0.57,240.3
+P123,fixed,dex3,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.3263,0.52,240.4,miss,0.0,0,0.3289,0.55,240.4
+P123,fixed,dex3,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.3304,0.6,240.6,miss,0.0,0,0.3336,0.57,240.7
+P123,fixed,dex3,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.3231,0.62,240.1,miss,0.0,0,0.326,0.63,240.2
+P123,fixed,dex3,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.3238,0.55,240.2,miss,0.0,0,0.3313,0.57,240.3
+P123,fixed,dex3,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.3232,0.75,240.6,miss,0.0,0,0.3354,0.57,240.7
+P123,fixed,dex3,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.341,0.64,240.0,miss,0.0,0,0.3457,0.66,240.1
+P123,fixed,dex3,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.3534,0.59,240.3,miss,0.0,0,0.3593,0.56,240.3
+P123,fixed,dex3,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.3673,0.74,240.5,miss,0.0,0,0.3646,0.59,240.4
+P123,fixed,brainco,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.6975,0.33,240.0,miss,0.0,0,0.698,0.33,240.0
+P123,fixed,brainco,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.6956,0.35,239.8,miss,0.0,0,0.6961,0.34,239.8
+P123,fixed,brainco,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.7172,0.36,240.3,miss,0.0,0,0.7098,0.36,240.4
+P123,fixed,brainco,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.8501,0.52,240.0,miss,0.0,0,0.855,0.33,240.0
+P123,fixed,brainco,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.8727,0.5,239.9,miss,0.0,0,0.8505,0.32,239.9
+P123,fixed,brainco,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.8553,0.36,240.2,miss,0.0,0,0.8554,0.36,240.3
+P123,fixed,brainco,Paired shoulder squeeze,top,0.65,-10,review,Joint speed,miss,0.0,0,1.0489,0.61,240.0,miss,0.0,0,1.0567,0.42,240.1
+P123,fixed,brainco,Paired shoulder squeeze,top,0.65,0,review,Joint speed,miss,0.0,0,1.0354,0.5,239.8,miss,0.0,0,1.0388,0.35,240.0
+P123,fixed,brainco,Paired shoulder squeeze,top,0.65,10,review,Joint speed,miss,0.0,0,0.9991,0.39,240.1,miss,0.0,0,1.0027,0.36,240.2
+P123,fixed,brainco,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.7059,0.42,239.9,miss,0.0,0,0.699,0.43,239.9
+P123,fixed,brainco,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.6995,0.41,239.8,miss,0.0,0,0.6961,0.43,239.8
+P123,fixed,brainco,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.6956,0.35,240.3,miss,0.0,0,0.6961,0.38,240.4
+P123,fixed,brainco,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.7664,0.37,240.0,miss,0.0,0,0.7709,0.38,240.0
+P123,fixed,brainco,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.7682,0.4,239.8,miss,0.0,0,0.7493,0.41,239.9
+P123,fixed,brainco,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.7246,0.4,240.2,miss,0.0,0,0.7298,0.42,240.3
+P123,fixed,brainco,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.9702,0.36,239.9,miss,0.0,0,0.9807,0.36,240.0
+P123,fixed,brainco,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.9646,0.39,239.8,miss,0.0,0,0.956,0.4,239.9
+P123,fixed,brainco,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.9161,0.4,240.2,miss,0.0,0,0.9355,0.42,240.3
+P123,fixed,brainco,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.6956,0.4,240.0,miss,0.0,0,0.6962,0.42,240.1
+P123,fixed,brainco,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.7059,0.35,239.9,miss,0.0,0,0.7077,0.37,240.0
+P123,fixed,brainco,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.7148,0.3,240.3,miss,0.0,0,0.717,0.32,240.4
+P123,fixed,brainco,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.6956,0.4,240.0,miss,0.0,0,0.6977,0.41,240.0
+P123,fixed,brainco,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.7105,0.36,239.9,miss,0.0,0,0.7128,0.38,240.0
+P123,fixed,brainco,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.7166,0.36,240.2,miss,0.0,0,0.719,0.38,240.2
+P123,fixed,brainco,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.7308,0.4,240.0,miss,0.0,0,0.7572,0.4,240.0
+P123,fixed,brainco,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.7121,0.36,239.9,miss,0.0,0,0.7143,0.35,240.0
+P123,fixed,brainco,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.7184,0.38,240.2,miss,0.0,0,0.7205,0.4,240.2
+P123,contact,dex1,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5361,0.48,240.0,miss,0.0,0,0.4966,0.49,240.1
+P123,contact,dex1,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.5272,0.46,239.8,miss,0.0,0,0.5322,0.47,239.9
+P123,contact,dex1,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.557,0.47,240.2,miss,0.0,0,0.5618,0.48,240.3
+P123,contact,dex1,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6685,0.48,240.1,miss,0.0,0,0.6558,0.49,240.2
+P123,contact,dex1,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.6591,0.47,239.9,miss,0.0,0,0.6509,0.48,240.0
+P123,contact,dex1,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.7357,0.46,240.3,miss,0.0,0,0.6958,0.47,240.4
+P123,contact,dex1,Paired shoulder squeeze,top,0.65,-10,miss,,miss,0.0,0,0.8257,0.48,240.2,miss,0.0,0,0.8237,0.49,240.3
+P123,contact,dex1,Paired shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.8188,0.47,240.0,miss,0.0,0,0.8197,0.48,240.1
+P123,contact,dex1,Paired shoulder squeeze,top,0.65,10,miss,,miss,0.0,0,0.8577,0.46,240.3,miss,0.0,0,0.815,0.47,240.5
+P123,contact,dex1,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5181,0.46,240.0,miss,0.0,0,0.5222,0.47,240.1
+P123,contact,dex1,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.475,0.43,239.7,miss,0.0,0,0.4462,0.44,239.8
+P123,contact,dex1,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.5234,0.44,240.2,miss,0.0,0,0.5315,0.45,240.2
+P123,contact,dex1,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6085,0.46,240.0,miss,0.0,0,0.5849,0.46,240.1
+P123,contact,dex1,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.6044,0.46,239.8,miss,0.0,0,0.5939,0.47,239.9
+P123,contact,dex1,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.6275,0.45,240.2,miss,0.0,0,0.6152,0.46,240.3
+P123,contact,dex1,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.8102,0.47,240.0,miss,0.0,0,0.8074,0.47,240.1
+P123,contact,dex1,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.8178,0.46,239.8,miss,0.0,0,0.774,0.47,239.9
+P123,contact,dex1,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.7849,0.44,240.2,miss,0.0,0,0.8184,0.46,240.2
+P123,contact,dex1,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.6515,0.37,240.1,miss,0.0,0,0.6562,0.39,240.2
+P123,contact,dex1,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.5316,0.32,239.9,miss,0.0,0,0.5316,0.33,240.0
+P123,contact,dex1,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.6623,0.43,240.3,miss,0.0,0,0.6689,0.42,240.3
+P123,contact,dex1,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.6596,0.43,240.0,miss,0.0,0,0.6637,0.44,240.1
+P123,contact,dex1,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.5316,0.43,239.8,miss,0.0,0,0.5316,0.43,239.9
+P123,contact,dex1,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.6695,0.43,240.1,miss,0.0,0,0.6773,0.43,240.2
+P123,contact,dex1,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.6599,0.43,240.0,miss,0.0,0,0.6645,0.44,240.1
+P123,contact,dex1,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.5316,0.43,239.8,miss,0.0,0,0.5316,0.43,239.9
+P123,contact,dex1,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.6701,0.45,240.1,miss,0.0,0,0.6775,0.47,240.1
+P123,contact,dex3,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.2209,0.33,240.0,miss,0.0,0,0.2211,0.26,240.1
+P123,contact,dex3,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.2209,0.27,239.8,miss,0.0,0,0.2211,0.19,239.9
+P123,contact,dex3,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.2209,0.28,240.2,miss,0.0,0,0.2211,0.26,240.3
+P123,contact,dex3,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.2242,0.31,240.0,miss,0.0,0,0.2211,0.32,240.1
+P123,contact,dex3,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.2209,0.23,239.8,miss,0.0,0,0.2211,0.19,239.9
+P123,contact,dex3,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.2209,0.34,240.2,miss,0.0,0,0.2211,0.25,240.3
+P123,contact,dex3,Paired shoulder squeeze,top,0.65,-10,miss,,miss,0.0,0,0.2236,0.35,240.0,miss,0.0,0,0.2224,0.29,240.1
+P123,contact,dex3,Paired shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.2209,0.25,239.8,miss,0.0,0,0.2211,0.2,239.9
+P123,contact,dex3,Paired shoulder squeeze,top,0.65,10,miss,,miss,0.0,0,0.2209,0.34,240.2,miss,0.0,0,0.2211,0.27,240.3
+P123,contact,dex3,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.2161,0.38,240.1,miss,0.0,0,0.2163,0.34,240.1
+P123,contact,dex3,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.2161,0.25,239.9,miss,0.0,0,0.2163,0.22,240.0
+P123,contact,dex3,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.2161,0.29,240.3,miss,0.0,0,0.2163,0.29,240.4
+P123,contact,dex3,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.2161,0.34,240.0,miss,0.0,0,0.2163,0.38,240.1
+P123,contact,dex3,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.2161,0.27,239.9,miss,0.0,0,0.2163,0.19,239.9
+P123,contact,dex3,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.2161,0.38,240.2,miss,0.0,0,0.2163,0.28,240.3
+P123,contact,dex3,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.2194,0.39,240.0,miss,0.0,0,0.2163,0.38,240.1
+P123,contact,dex3,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.2161,0.28,239.8,miss,0.0,0,0.2163,0.21,239.9
+P123,contact,dex3,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.2161,0.34,240.2,miss,0.0,0,0.2163,0.31,240.3
+P123,contact,dex3,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.2062,0.38,240.1,miss,0.0,0,0.2063,0.4,240.2
+P123,contact,dex3,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.2062,0.27,239.9,miss,0.0,0,0.2063,0.26,240.0
+P123,contact,dex3,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.2062,0.36,240.3,miss,0.0,0,0.2063,0.38,240.4
+P123,contact,dex3,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.2062,0.44,240.0,miss,0.0,0,0.2063,0.43,240.1
+P123,contact,dex3,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.2062,0.27,239.9,miss,0.0,0,0.2063,0.24,239.9
+P123,contact,dex3,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.2062,0.47,240.2,miss,0.0,0,0.2063,0.38,240.3
+P123,contact,dex3,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.2065,0.49,240.0,miss,0.0,0,0.2063,0.41,240.1
+P123,contact,dex3,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.2062,0.28,239.8,miss,0.0,0,0.2063,0.24,239.9
+P123,contact,dex3,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.2062,0.41,240.2,miss,0.0,0,0.2063,0.35,240.2
+P123,contact,brainco,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5865,0.28,240.0,miss,0.0,0,0.5923,0.3,240.0
+P123,contact,brainco,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.572,0.23,239.8,miss,0.0,0,0.5782,0.27,239.9
+P123,contact,brainco,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.5323,0.25,240.2,miss,0.0,0,0.5403,0.19,240.3
+P123,contact,brainco,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6572,0.27,240.0,miss,0.0,0,0.6642,0.29,240.1
+P123,contact,brainco,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.6359,0.31,239.8,miss,0.0,0,0.6462,0.27,239.9
+P123,contact,brainco,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.6039,0.27,240.2,miss,0.0,0,0.6087,0.19,240.2
+P123,contact,brainco,Paired shoulder squeeze,top,0.65,-10,miss,,miss,0.0,0,0.7777,0.33,240.1,miss,0.0,0,0.7885,0.36,240.1
+P123,contact,brainco,Paired shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.69,0.27,239.8,miss,0.0,0,0.695,0.27,239.9
+P123,contact,brainco,Paired shoulder squeeze,top,0.65,10,miss,,miss,0.0,0,0.6533,0.3,240.1,miss,0.0,0,0.641,0.2,240.2
+P123,contact,brainco,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5371,0.27,240.0,miss,0.0,0,0.5329,0.27,240.1
+P123,contact,brainco,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.5182,0.24,239.9,miss,0.0,0,0.5205,0.25,240.0
+P123,contact,brainco,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.5012,0.32,240.3,miss,0.0,0,0.5021,0.31,240.4
+P123,contact,brainco,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6354,0.31,240.0,miss,0.0,0,0.6259,0.24,240.1
+P123,contact,brainco,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.5925,0.2,239.8,miss,0.0,0,0.6021,0.21,239.9
+P123,contact,brainco,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.5855,0.23,240.2,miss,0.0,0,0.5701,0.24,240.3
+P123,contact,brainco,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.7226,0.3,240.0,miss,0.0,0,0.7365,0.28,240.1
+P123,contact,brainco,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.6841,0.24,239.8,miss,0.0,0,0.7127,0.18,239.8
+P123,contact,brainco,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.6651,0.22,240.2,miss,0.0,0,0.6543,0.23,240.2
+P123,contact,brainco,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.5369,0.37,240.1,miss,0.0,0,0.551,0.4,240.2
+P123,contact,brainco,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.5265,0.36,239.9,miss,0.0,0,0.5316,0.37,240.0
+P123,contact,brainco,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.5086,0.33,240.3,miss,0.0,0,0.5139,0.34,240.3
+P123,contact,brainco,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.6494,0.38,240.1,miss,0.0,0,0.6438,0.35,240.1
+P123,contact,brainco,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.6013,0.35,239.8,miss,0.0,0,0.6068,0.37,239.9
+P123,contact,brainco,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.5862,0.33,240.2,miss,0.0,0,0.5864,0.35,240.3
+P123,contact,brainco,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.7398,0.41,240.0,miss,0.0,0,0.762,0.34,240.1
+P123,contact,brainco,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.7118,0.33,239.8,miss,0.0,0,0.7101,0.35,239.9
+P123,contact,brainco,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.696,0.33,240.2,miss,0.0,0,0.6826,0.35,240.2
+P123,huro,dex1,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5285,0.48,240.0,miss,0.0,0,0.5204,0.49,240.1
+P123,huro,dex1,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.5384,0.46,239.9,miss,0.0,0,0.4991,0.47,239.9
+P123,huro,dex1,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.5631,0.47,240.2,miss,0.0,0,0.5601,0.48,240.3
+P123,huro,dex1,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6607,0.47,240.1,miss,0.0,0,0.6348,0.48,240.2
+P123,huro,dex1,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.6755,0.47,239.9,miss,0.0,0,0.6693,0.48,240.0
+P123,huro,dex1,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.6966,0.46,240.3,miss,0.0,0,0.6654,0.47,240.4
+P123,huro,dex1,Paired shoulder squeeze,top,0.65,-10,miss,,miss,0.0,0,0.8552,0.48,240.1,miss,0.0,0,0.8291,0.49,240.3
+P123,huro,dex1,Paired shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.7927,0.47,239.9,miss,0.0,0,0.7873,0.48,240.1
+P123,huro,dex1,Paired shoulder squeeze,top,0.65,10,miss,,miss,0.0,0,0.8325,0.45,240.3,miss,0.0,0,0.7971,0.46,240.5
+P123,huro,dex1,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5023,0.45,240.0,miss,0.0,0,0.507,0.46,240.1
+P123,huro,dex1,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.48,0.42,239.7,miss,0.0,0,0.4503,0.43,239.8
+P123,huro,dex1,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.5303,0.43,240.2,miss,0.0,0,0.5391,0.44,240.2
+P123,huro,dex1,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.637,0.45,240.0,miss,0.0,0,0.5962,0.45,240.1
+P123,huro,dex1,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.5842,0.46,239.8,miss,0.0,0,0.5747,0.47,239.9
+P123,huro,dex1,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.6231,0.44,240.2,miss,0.0,0,0.5888,0.45,240.3
+P123,huro,dex1,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.847,0.46,240.0,miss,0.0,0,0.7779,0.47,240.1
+P123,huro,dex1,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.8222,0.46,239.8,miss,0.0,0,0.7991,0.47,239.9
+P123,huro,dex1,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.8411,0.44,240.1,miss,0.0,0,0.8071,0.45,240.2
+P123,huro,dex1,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.6321,0.46,240.1,miss,0.0,0,0.6366,0.37,240.2
+P123,huro,dex1,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.5322,0.32,239.9,miss,0.0,0,0.5322,0.32,240.0
+P123,huro,dex1,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.6595,0.4,240.2,miss,0.0,0,0.6666,0.38,240.3
+P123,huro,dex1,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.6394,0.43,240.0,miss,0.0,0,0.6445,0.44,240.1
+P123,huro,dex1,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.5322,0.43,239.8,miss,0.0,0,0.5322,0.43,239.9
+P123,huro,dex1,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.6687,0.42,240.1,miss,0.0,0,0.677,0.43,240.2
+P123,huro,dex1,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.6396,0.44,240.0,miss,0.0,0,0.6447,0.44,240.1
+P123,huro,dex1,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.5322,0.43,239.8,miss,0.0,0,0.5322,0.43,239.9
+P123,huro,dex1,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.6689,0.45,240.1,miss,0.0,0,0.6778,0.47,240.1
+P123,huro,dex3,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.1311,0.29,240.0,miss,0.0,0,0.1312,0.29,240.1
+P123,huro,dex3,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.1311,0.24,239.8,miss,0.0,0,0.1312,0.22,239.9
+P123,huro,dex3,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.1311,0.29,240.2,miss,0.0,0,0.1312,0.3,240.3
+P123,huro,dex3,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.1313,0.33,240.0,miss,0.0,0,0.1314,0.29,240.1
+P123,huro,dex3,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.1311,0.26,239.8,miss,0.0,0,0.1312,0.23,239.9
+P123,huro,dex3,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.1311,0.3,240.2,miss,0.0,0,0.1312,0.3,240.3
+P123,huro,dex3,Paired shoulder squeeze,top,0.65,-10,miss,,miss,0.0,0,0.1314,0.36,240.0,miss,0.0,0,0.1316,0.3,240.1
+P123,huro,dex3,Paired shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.1311,0.25,239.8,miss,0.0,0,0.1312,0.24,239.9
+P123,huro,dex3,Paired shoulder squeeze,top,0.65,10,miss,,miss,0.0,0,0.1311,0.34,240.2,miss,0.0,0,0.1312,0.28,240.3
+P123,huro,dex3,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.1309,0.32,240.1,miss,0.0,0,0.131,0.36,240.2
+P123,huro,dex3,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.1309,0.27,239.9,miss,0.0,0,0.131,0.2,240.0
+P123,huro,dex3,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.1309,0.38,240.3,miss,0.0,0,0.131,0.38,240.4
+P123,huro,dex3,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.1321,0.37,240.0,miss,0.0,0,0.131,0.36,240.1
+P123,huro,dex3,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.1309,0.26,239.8,miss,0.0,0,0.131,0.21,239.9
+P123,huro,dex3,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.1309,0.33,240.2,miss,0.0,0,0.131,0.35,240.3
+P123,huro,dex3,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.1342,0.43,240.0,miss,0.0,0,0.133,0.37,240.0
+P123,huro,dex3,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.1309,0.27,239.8,miss,0.0,0,0.131,0.22,239.9
+P123,huro,dex3,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.1309,0.43,240.2,miss,0.0,0,0.131,0.36,240.3
+P123,huro,dex3,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.1298,0.4,240.1,miss,0.0,0,0.1299,0.39,240.1
+P123,huro,dex3,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.1298,0.28,239.9,miss,0.0,0,0.1299,0.25,240.0
+P123,huro,dex3,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.1298,0.4,240.2,miss,0.0,0,0.1299,0.43,240.4
+P123,huro,dex3,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.1298,0.44,240.0,miss,0.0,0,0.1299,0.43,240.1
+P123,huro,dex3,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.1298,0.27,239.9,miss,0.0,0,0.1299,0.23,239.9
+P123,huro,dex3,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.1298,0.39,240.2,miss,0.0,0,0.1299,0.39,240.3
+P123,huro,dex3,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.1298,0.48,240.0,miss,0.0,0,0.1299,0.4,240.0
+P123,huro,dex3,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.1298,0.28,239.8,miss,0.0,0,0.1299,0.24,239.9
+P123,huro,dex3,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.1298,0.35,240.2,miss,0.0,0,0.1299,0.38,240.2
+P123,huro,brainco,Paired shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.577,0.28,240.0,miss,0.0,0,0.5826,0.3,240.0
+P123,huro,brainco,Paired shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.5554,0.29,239.9,miss,0.0,0,0.5576,0.29,239.9
+P123,huro,brainco,Paired shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.5324,0.19,240.2,miss,0.0,0,0.5292,0.22,240.3
+P123,huro,brainco,Paired shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6443,0.29,240.0,miss,0.0,0,0.6617,0.28,240.1
+P123,huro,brainco,Paired shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.6403,0.31,239.8,miss,0.0,0,0.6352,0.29,239.9
+P123,huro,brainco,Paired shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.6016,0.27,240.2,miss,0.0,0,0.6067,0.19,240.2
+P123,huro,brainco,Paired shoulder squeeze,top,0.65,-10,miss,,miss,0.0,0,0.7655,0.33,240.1,miss,0.0,0,0.7782,0.35,240.1
+P123,huro,brainco,Paired shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.6912,0.29,239.8,miss,0.0,0,0.6938,0.29,239.9
+P123,huro,brainco,Paired shoulder squeeze,top,0.65,10,miss,,miss,0.0,0,0.6444,0.31,240.1,miss,0.0,0,0.6466,0.2,240.2
+P123,huro,brainco,Paired upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.5322,0.28,240.0,miss,0.0,0,0.5305,0.27,240.1
+P123,huro,brainco,Paired upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.515,0.24,239.9,miss,0.0,0,0.5232,0.25,240.0
+P123,huro,brainco,Paired upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.4978,0.31,240.3,miss,0.0,0,0.5048,0.3,240.4
+P123,huro,brainco,Paired upper squeeze,top,0.35,-10,miss,,miss,0.0,0,0.6264,0.31,240.0,miss,0.0,0,0.6324,0.27,240.1
+P123,huro,brainco,Paired upper squeeze,top,0.35,0,miss,,miss,0.0,0,0.6047,0.23,239.8,miss,0.0,0,0.6011,0.2,239.9
+P123,huro,brainco,Paired upper squeeze,top,0.35,10,miss,,miss,0.0,0,0.5617,0.22,240.2,miss,0.0,0,0.5684,0.24,240.3
+P123,huro,brainco,Paired upper squeeze,top,0.65,-10,miss,,miss,0.0,0,0.7216,0.31,240.0,miss,0.0,0,0.7379,0.27,240.1
+P123,huro,brainco,Paired upper squeeze,top,0.65,0,miss,,miss,0.0,0,0.6946,0.27,239.8,miss,0.0,0,0.6937,0.18,239.8
+P123,huro,brainco,Paired upper squeeze,top,0.65,10,miss,,miss,0.0,0,0.6524,0.23,240.2,miss,0.0,0,0.6616,0.22,240.2
+P123,huro,brainco,Paired seam pinch,top,0.15,-10,miss,,miss,0.0,0,0.5468,0.37,240.1,miss,0.0,0,0.5446,0.39,240.2
+P123,huro,brainco,Paired seam pinch,top,0.15,0,miss,,miss,0.0,0,0.5288,0.35,239.9,miss,0.0,0,0.5314,0.37,240.0
+P123,huro,brainco,Paired seam pinch,top,0.15,10,miss,,miss,0.0,0,0.5103,0.32,240.3,miss,0.0,0,0.5142,0.33,240.4
+P123,huro,brainco,Paired seam pinch,top,0.35,-10,miss,,miss,0.0,0,0.6424,0.39,240.1,miss,0.0,0,0.6426,0.37,240.1
+P123,huro,brainco,Paired seam pinch,top,0.35,0,miss,,miss,0.0,0,0.6193,0.35,239.8,miss,0.0,0,0.6171,0.36,239.9
+P123,huro,brainco,Paired seam pinch,top,0.35,10,miss,,miss,0.0,0,0.5779,0.32,240.2,miss,0.0,0,0.582,0.35,240.3
+P123,huro,brainco,Paired seam pinch,top,0.65,-10,miss,,miss,0.0,0,0.7583,0.31,240.0,miss,0.0,0,0.7567,0.35,240.1
+P123,huro,brainco,Paired seam pinch,top,0.65,0,miss,,miss,0.0,0,0.7307,0.33,239.8,miss,0.0,0,0.7105,0.35,239.9
+P123,huro,brainco,Paired seam pinch,top,0.65,10,miss,,miss,0.0,0,0.676,0.34,240.2,miss,0.0,0,0.6786,0.34,240.2
+P062,fixed,dex1,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.3859,0.33,357.9,miss,0.0,0,0.3846,0.29,364.8
+P062,fixed,dex1,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.3766,0.24,240.0,miss,0.0,0,0.3767,0.24,240.0
+P062,fixed,dex1,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.3859,0.33,357.9,miss,0.0,0,0.3846,0.29,364.8
+P062,fixed,dex1,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.3873,0.35,356.6,miss,0.0,0,0.3869,0.36,605.1
+P062,fixed,dex1,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.3766,0.33,240.0,miss,0.0,0,0.3767,0.34,240.0
+P062,fixed,dex1,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.3873,0.35,356.6,miss,0.0,0,0.3869,0.36,605.1
+P062,fixed,dex1,Seal pinch,top,0.65,-10,miss,,miss,0.0,0,0.3898,0.39,355.2,miss,0.0,0,0.3889,0.41,360.5
+P062,fixed,dex1,Seal pinch,top,0.65,0,miss,,miss,0.0,0,0.3766,0.4,240.0,miss,0.0,0,0.3767,0.42,240.0
+P062,fixed,dex1,Seal pinch,top,0.65,10,miss,,miss,0.0,0,0.3898,0.39,355.2,miss,0.0,0,0.3889,0.41,360.5
+P062,fixed,dex1,Shoulder squeeze,top,0.15,-10,overlap,,overlap,0.0,0,0.5145,2.58,355.8,overlap,0.0,0,0.5459,2.34,360.2
+P062,fixed,dex1,Shoulder squeeze,top,0.15,0,overlap,,overlap,0.0,0,0.4862,2.12,393.0,overlap,0.0,0,0.5186,2.33,672.0
+P062,fixed,dex1,Shoulder squeeze,top,0.15,10,overlap,,overlap,0.0,0,0.5145,2.58,357.1,overlap,0.0,0,0.5376,2.25,600.5
+P062,fixed,dex1,Shoulder squeeze,top,0.35,-10,review,Timestep disagreement,placed,66.5,160,0.3019,0.91,8.0,overlap,66.2,160,0.3092,2.91,27.6
+P062,fixed,dex1,Shoulder squeeze,top,0.35,0,review,Timestep disagreement,placed,66.5,160,0.2844,0.85,6.8,overlap,66.2,160,0.3073,2.85,13.4
+P062,fixed,dex1,Shoulder squeeze,top,0.35,10,review,Timestep disagreement,placed,66.5,160,0.3019,0.92,8.2,overlap,66.2,160,0.309,2.88,28.4
+P062,fixed,dex1,Shoulder squeeze,top,0.65,-10,unsettled,,unsettled,71.8,160,0.3019,0.83,33.4,unsettled,71.9,160,0.3026,0.79,39.0
+P062,fixed,dex1,Shoulder squeeze,top,0.65,0,placed,,placed,71.9,160,0.2844,0.85,4.3,placed,72.0,160,0.2853,0.79,4.9
+P062,fixed,dex1,Shoulder squeeze,top,0.65,10,unsettled,,unsettled,71.8,160,0.3019,0.83,33.0,unsettled,71.9,160,0.3026,0.79,38.9
+P062,fixed,dex1,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.3859,1.03,862.1,miss,0.0,0,0.3844,1.09,819.3
+P062,fixed,dex1,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.3981,1.03,595.9,miss,0.0,0,0.3845,1.09,596.4
+P062,fixed,dex1,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.3859,1.03,862.1,miss,0.0,0,0.3844,1.09,819.3
+P062,fixed,dex1,Side squeeze,right,0.35,-10,review,Flex inversion,miss,2.9,0,0.3766,1.68,415.6,miss,2.2,0,0.3767,1.74,425.5
+P062,fixed,dex1,Side squeeze,right,0.35,0,miss,,miss,3.6,0,0.3766,1.0,426.4,miss,4.1,0,0.3767,1.07,451.8
+P062,fixed,dex1,Side squeeze,right,0.35,10,review,Flex inversion,miss,2.9,0,0.3766,1.68,415.6,miss,2.2,0,0.3767,1.74,425.5
+P062,fixed,dex1,Side squeeze,right,0.65,-10,review,Flex inversion,unsettled,83.7,160,0.3766,1.56,105.5,unsettled,83.4,160,0.3795,1.54,141.5
+P062,fixed,dex1,Side squeeze,right,0.65,0,slip,,slip,64.4,110,0.3768,1.34,52.0,slip,64.2,109,0.3895,1.15,52.2
+P062,fixed,dex1,Side squeeze,right,0.65,10,review,Flex inversion,unsettled,83.7,160,0.3766,1.58,106.8,unsettled,83.4,160,0.3795,1.54,141.5
+P062,fixed,dex3,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.0728,0.34,357.7,miss,0.0,0,0.0729,0.31,571.7
+P062,fixed,dex3,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.0728,0.09,715.0,miss,0.0,0,0.0729,0.08,998.6
+P062,fixed,dex3,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.0728,0.28,356.5,miss,0.0,0,0.0729,0.29,361.0
+P062,fixed,dex3,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.0728,0.3,356.5,miss,0.0,0,0.0729,0.3,568.2
+P062,fixed,dex3,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.0728,0.09,710.3,miss,0.0,0,0.0729,0.08,997.6
+P062,fixed,dex3,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.0728,0.27,355.3,miss,0.0,0,0.0729,0.25,362.3
+P062,fixed,dex3,Seal pinch,top,0.65,-10,miss,,miss,0.0,0,0.0728,0.35,356.4,miss,0.0,0,0.0729,0.3,580.8
+P062,fixed,dex3,Seal pinch,top,0.65,0,miss,,miss,0.0,0,0.0728,0.09,701.8,miss,0.0,0,0.0729,0.08,974.0
+P062,fixed,dex3,Seal pinch,top,0.65,10,miss,,miss,0.0,0,0.0728,0.28,356.2,miss,0.0,0,0.0729,0.29,364.2
+P062,fixed,dex3,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.1088,0.91,358.2,miss,0.0,0,0.112,0.92,362.7
+P062,fixed,dex3,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.1079,0.93,700.8,miss,0.0,0,0.1089,0.92,905.5
+P062,fixed,dex3,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.1037,0.95,1324.1,miss,0.0,0,0.1056,0.96,1341.5
+P062,fixed,dex3,Shoulder squeeze,top,0.35,-10,miss,,miss,2.0,0,0.1209,0.98,728.2,miss,2.1,0,0.1252,0.98,735.1
+P062,fixed,dex3,Shoulder squeeze,top,0.35,0,miss,,miss,2.0,0,0.1203,0.75,608.5,miss,2.2,0,0.1241,0.75,821.5
+P062,fixed,dex3,Shoulder squeeze,top,0.35,10,miss,,miss,2.5,0,0.1189,0.83,1224.8,miss,2.9,0,0.1216,0.85,1290.1
+P062,fixed,dex3,Shoulder squeeze,top,0.65,-10,unsettled,,unsettled,74.8,160,0.072,0.97,26.2,unsettled,74.5,160,0.072,0.98,27.1
+P062,fixed,dex3,Shoulder squeeze,top,0.65,0,unsettled,,unsettled,75.1,160,0.071,0.95,124.9,unsettled,75.0,160,0.0711,0.97,124.3
+P062,fixed,dex3,Shoulder squeeze,top,0.65,10,unsettled,,unsettled,75.2,160,0.0724,0.95,168.4,unsettled,75.1,160,0.0721,0.97,167.2
+P062,fixed,dex3,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.0737,0.91,706.9,miss,0.0,0,0.0737,0.89,1038.4
+P062,fixed,dex3,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.0737,1.09,736.8,miss,0.0,0,0.0737,1.06,518.8
+P062,fixed,dex3,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.0737,0.95,1394.8,miss,0.0,0,0.0737,0.91,1467.4
+P062,fixed,dex3,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.1031,0.82,499.5,miss,0.0,0,0.1029,0.73,500.9
+P062,fixed,dex3,Side squeeze,right,0.35,0,miss,,miss,0.5,0,0.1082,1.34,793.1,miss,0.9,0,0.1127,1.2,989.4
+P062,fixed,dex3,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.1116,0.88,1151.2,miss,0.1,0,0.112,0.77,1196.9
+P062,fixed,dex3,Side squeeze,right,0.65,-10,review,Flex inversion,slip,64.8,59,0.0917,0.91,167.3,slip,63.7,57,0.0919,0.96,150.8
+P062,fixed,dex3,Side squeeze,right,0.65,0,review,Flex inversion,slip,70.0,74,0.0912,1.39,153.6,slip,72.8,80,0.0939,1.26,111.4
+P062,fixed,dex3,Side squeeze,right,0.65,10,review,Flex inversion,slip,49.3,35,0.0919,1.11,164.2,slip,53.5,41,0.0861,0.86,166.1
+P062,fixed,brainco,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.6134,0.38,358.1,miss,0.0,0,0.6137,0.47,661.6
+P062,fixed,brainco,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.6135,0.29,694.0,miss,0.0,0,0.6139,0.28,917.5
+P062,fixed,brainco,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.6135,0.23,357.8,miss,0.0,0,0.6139,0.27,412.0
+P062,fixed,brainco,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.602,0.49,356.9,miss,0.0,0,0.6002,0.43,364.4
+P062,fixed,brainco,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.5977,0.28,661.8,miss,0.0,0,0.6095,0.32,812.6
+P062,fixed,brainco,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.6139,0.26,358.3,miss,0.0,0,0.615,0.3,363.7
+P062,fixed,brainco,Seal pinch,top,0.65,-10,miss,,miss,0.0,0,0.6152,0.38,355.9,miss,0.0,0,0.6091,0.42,362.4
+P062,fixed,brainco,Seal pinch,top,0.65,0,miss,,miss,0.0,0,0.5977,0.35,658.0,miss,0.0,0,0.6017,0.36,834.5
+P062,fixed,brainco,Seal pinch,top,0.65,10,miss,,miss,0.0,0,0.6008,0.37,1120.9,miss,0.0,0,0.6108,0.4,1367.8
+P062,fixed,brainco,Shoulder squeeze,top,0.15,-10,review,Timestep disagreement,miss,0.0,0,0.6135,1.79,361.7,overlap,0.0,0,0.6138,2.04,758.3
+P062,fixed,brainco,Shoulder squeeze,top,0.15,0,review,Timestep disagreement,miss,0.0,0,0.6135,1.76,747.2,overlap,0.0,0,0.6138,2.01,1275.7
+P062,fixed,brainco,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.6135,1.72,1465.4,miss,0.0,0,0.6138,1.96,1557.5
+P062,fixed,brainco,Shoulder squeeze,top,0.35,-10,review,Timestep disagreement,unsettled,71.9,160,0.5576,1.98,71.8,overlap,70.9,160,0.5551,2.23,198.3
+P062,fixed,brainco,Shoulder squeeze,top,0.35,0,review,Timestep disagreement,unsettled,71.9,160,0.559,1.91,47.3,overlap,70.7,160,0.5571,2.18,184.7
+P062,fixed,brainco,Shoulder squeeze,top,0.35,10,review,Timestep disagreement,unsettled,72.1,160,0.5565,1.91,52.1,overlap,71.2,160,0.5571,2.18,134.6
+P062,fixed,brainco,Shoulder squeeze,top,0.65,-10,review,Timestep disagreement,unsettled,73.4,160,0.5807,1.97,119.3,overlap,74.3,160,0.5812,2.2,111.5
+P062,fixed,brainco,Shoulder squeeze,top,0.65,0,review,Timestep disagreement,unsettled,75.3,160,0.5519,1.91,79.7,overlap,76.4,160,0.5525,2.16,77.7
+P062,fixed,brainco,Shoulder squeeze,top,0.65,10,review,Timestep disagreement,unsettled,74.9,160,0.5501,1.94,46.3,overlap,75.9,160,0.5508,2.2,40.4
+P062,fixed,brainco,Side squeeze,right,0.15,-10,miss,,miss,0.1,0,0.6153,0.54,317.0,miss,0.1,0,0.6228,0.57,316.7
+P062,fixed,brainco,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.6155,0.7,834.3,miss,0.0,0,0.6157,0.67,858.4
+P062,fixed,brainco,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.6154,1.4,1802.8,miss,0.0,0,0.6158,1.23,1943.5
+P062,fixed,brainco,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.6025,0.58,270.2,miss,0.0,0,0.6011,0.62,277.2
+P062,fixed,brainco,Side squeeze,right,0.35,0,review,Flex inversion,miss,0.1,0,0.6168,0.76,1388.7,miss,0.0,0,0.6172,0.81,1553.9
+P062,fixed,brainco,Side squeeze,right,0.35,10,review,Flex inversion,miss,0.1,0,0.6168,0.69,1525.8,miss,0.6,0,0.6172,0.79,1577.0
+P062,fixed,brainco,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.6002,0.6,503.8,miss,0.0,0,0.6043,0.64,506.9
+P062,fixed,brainco,Side squeeze,right,0.65,0,review,Flex inversion,miss,18.9,0,0.6168,0.83,319.0,miss,16.8,0,0.6187,0.9,319.7
+P062,fixed,brainco,Side squeeze,right,0.65,10,review,Flex inversion,slip,23.7,0,0.6167,0.9,308.9,slip,21.7,0,0.6187,0.82,315.3
+P062,contact,dex1,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.496,0.83,357.5,miss,0.0,0,0.4944,0.83,362.7
+P062,contact,dex1,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.4844,0.71,240.0,miss,0.0,0,0.4844,0.73,240.0
+P062,contact,dex1,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.496,0.83,357.5,miss,0.0,0,0.4944,0.83,362.7
+P062,contact,dex1,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.4962,0.59,356.8,miss,0.0,0,0.4937,0.6,505.1
+P062,contact,dex1,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.4844,0.59,240.0,miss,0.0,0,0.4844,0.61,240.0
+P062,contact,dex1,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.4962,0.59,356.8,miss,0.0,0,0.4937,0.6,505.1
+P062,contact,dex1,Seal pinch,top,0.65,-10,miss,,miss,3.2,0,0.4964,0.59,358.5,miss,3.1,0,0.4946,0.6,667.6
+P062,contact,dex1,Seal pinch,top,0.65,0,miss,,miss,4.1,0,0.4844,0.59,240.0,miss,3.9,0,0.4844,0.61,239.9
+P062,contact,dex1,Seal pinch,top,0.65,10,miss,,miss,3.2,0,0.4964,0.59,358.5,miss,3.1,0,0.4946,0.6,667.6
+P062,contact,dex1,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.2092,0.92,356.3,miss,0.0,0,0.2228,0.73,363.2
+P062,contact,dex1,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.2082,0.87,240.0,miss,0.0,0,0.2173,0.87,377.5
+P062,contact,dex1,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.209,0.92,355.3,miss,0.0,0,0.2228,0.73,362.5
+P062,contact,dex1,Shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.2446,0.75,355.3,miss,0.0,0,0.2618,0.92,360.7
+P062,contact,dex1,Shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.2301,0.87,451.9,miss,0.0,0,0.2332,0.87,444.3
+P062,contact,dex1,Shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.2448,0.75,354.6,miss,0.0,0,0.2609,0.92,360.5
+P062,contact,dex1,Shoulder squeeze,top,0.65,-10,review,Timestep disagreement,miss,19.0,0,0.2082,0.83,623.1,slip,20.0,0,0.2082,0.82,782.2
+P062,contact,dex1,Shoulder squeeze,top,0.65,0,review,Timestep disagreement,miss,19.3,0,0.2082,0.87,361.9,slip,20.2,0,0.2082,0.87,429.6
+P062,contact,dex1,Shoulder squeeze,top,0.65,10,miss,,miss,18.9,0,0.2082,0.83,675.5,miss,19.9,0,0.2082,0.82,948.7
+P062,contact,dex1,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.1984,0.79,934.6,miss,0.0,0,0.1984,0.83,1180.0
+P062,contact,dex1,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.1984,0.85,248.5,miss,0.0,0,0.1984,0.9,234.0
+P062,contact,dex1,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.1984,0.79,934.6,miss,0.0,0,0.1984,0.83,1180.0
+P062,contact,dex1,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.1984,0.91,1439.2,miss,0.0,0,0.1984,0.96,1565.2
+P062,contact,dex1,Side squeeze,right,0.35,0,miss,,miss,6.4,0,0.2289,0.86,570.3,miss,6.1,0,0.2287,0.9,586.4
+P062,contact,dex1,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.1984,0.91,1439.2,miss,0.0,0,0.1984,0.96,1565.2
+P062,contact,dex1,Side squeeze,right,0.65,-10,slip,,slip,52.2,23,0.3025,1.03,270.4,slip,52.1,24,0.3038,1.09,277.5
+P062,contact,dex1,Side squeeze,right,0.65,0,slip,,slip,87.0,125,0.3004,1.1,89.5,slip,86.3,122,0.3043,1.17,100.8
+P062,contact,dex1,Side squeeze,right,0.65,10,slip,,slip,52.2,23,0.3025,1.03,270.4,slip,52.1,24,0.3038,1.09,277.5
+P062,contact,dex3,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.1309,1.22,357.1,miss,0.0,0,0.131,1.19,571.5
+P062,contact,dex3,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.1309,1.23,620.5,miss,0.0,0,0.131,1.19,806.2
+P062,contact,dex3,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.1336,1.09,357.4,miss,0.0,0,0.1338,1.25,364.9
+P062,contact,dex3,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.1309,0.58,355.8,miss,0.0,0,0.131,0.56,363.4
+P062,contact,dex3,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.1309,0.54,713.3,miss,0.0,0,0.131,0.56,1016.8
+P062,contact,dex3,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.1332,0.55,358.2,miss,0.0,0,0.1333,0.56,503.7
+P062,contact,dex3,Seal pinch,top,0.65,-10,miss,,miss,0.4,0,0.1383,0.62,753.1,miss,0.5,0,0.143,0.58,674.2
+P062,contact,dex3,Seal pinch,top,0.65,0,miss,,miss,1.2,0,0.1426,0.78,1010.0,miss,1.5,0,0.1497,0.56,1382.7
+P062,contact,dex3,Seal pinch,top,0.65,10,miss,,miss,0.6,0,0.1403,0.58,357.4,miss,0.8,0,0.1419,0.57,637.0
+P062,contact,dex3,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.0851,0.89,360.8,miss,0.0,0,0.0852,0.79,711.7
+P062,contact,dex3,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.0851,0.75,739.7,miss,0.0,0,0.0852,0.77,956.2
+P062,contact,dex3,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.0851,0.77,1318.8,miss,0.0,0,0.0852,0.66,1404.7
+P062,contact,dex3,Shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.0851,0.91,359.9,miss,0.0,0,0.0852,0.86,704.4
+P062,contact,dex3,Shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.0851,0.75,798.5,miss,0.0,0,0.0852,0.77,1084.8
+P062,contact,dex3,Shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.0859,0.67,1437.1,miss,0.0,0,0.0861,0.63,1519.0
+P062,contact,dex3,Shoulder squeeze,top,0.65,-10,miss,,miss,8.4,0,0.0851,0.96,683.7,miss,8.7,0,0.0852,0.92,742.8
+P062,contact,dex3,Shoulder squeeze,top,0.65,0,miss,,miss,10.5,0,0.0851,0.75,675.4,miss,9.5,0,0.0852,0.77,611.9
+P062,contact,dex3,Shoulder squeeze,top,0.65,10,miss,,miss,4.5,0,0.0854,0.81,1434.5,miss,5.4,0,0.0856,0.67,1533.5
+P062,contact,dex3,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.0845,0.64,311.4,miss,0.0,0,0.0846,0.51,315.0
+P062,contact,dex3,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.0845,0.7,582.4,miss,0.0,0,0.0846,0.62,617.4
+P062,contact,dex3,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.0845,0.51,355.5,miss,0.0,0,0.0846,0.45,631.8
+P062,contact,dex3,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.0845,0.81,336.9,miss,0.0,0,0.0846,0.7,742.1
+P062,contact,dex3,Side squeeze,right,0.35,0,miss,,miss,0.0,0,0.0845,0.7,612.1,miss,0.0,0,0.0846,0.71,752.5
+P062,contact,dex3,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.0845,0.74,964.5,miss,0.0,0,0.0846,0.75,928.2
+P062,contact,dex3,Side squeeze,right,0.65,-10,miss,,miss,3.8,0,0.0845,0.91,519.7,miss,4.3,0,0.0846,0.78,492.2
+P062,contact,dex3,Side squeeze,right,0.65,0,review,Flex inversion,miss,10.8,0,0.0874,0.89,396.4,miss,11.6,0,0.0905,0.67,391.5
+P062,contact,dex3,Side squeeze,right,0.65,10,miss,,miss,6.2,0,0.0875,0.74,418.9,miss,5.9,0,0.0915,0.68,420.3
+P062,contact,brainco,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.5401,0.93,357.1,miss,0.0,0,0.5399,0.95,585.6
+P062,contact,brainco,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.533,0.97,708.3,miss,0.0,0,0.5334,0.95,967.7
+P062,contact,brainco,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.5331,0.9,356.9,miss,0.0,0,0.5334,0.99,657.8
+P062,contact,brainco,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.54,0.55,357.1,miss,0.0,0,0.5399,0.57,366.0
+P062,contact,brainco,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.533,0.54,681.6,miss,0.0,0,0.5334,0.58,931.2
+P062,contact,brainco,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.533,0.55,355.3,miss,0.0,0,0.5335,0.57,364.9
+P062,contact,brainco,Seal pinch,top,0.65,-10,miss,,miss,4.6,0,0.6781,0.67,852.8,miss,4.7,0,0.6883,0.62,1255.5
+P062,contact,brainco,Seal pinch,top,0.65,0,miss,,miss,4.7,0,0.6956,1.03,1439.2,miss,5.3,0,0.709,0.63,1542.8
+P062,contact,brainco,Seal pinch,top,0.65,10,miss,,miss,5.5,0,0.6926,0.56,1386.0,miss,5.7,0,0.697,0.59,1509.5
+P062,contact,brainco,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.2604,1.09,361.7,miss,0.0,0,0.2638,1.09,731.1
+P062,contact,brainco,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.2727,1.25,918.4,miss,0.0,0,0.2758,1.27,1187.6
+P062,contact,brainco,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.2615,1.31,1404.6,miss,0.0,0,0.2666,1.37,1488.4
+P062,contact,brainco,Shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.3217,0.96,353.5,miss,0.0,0,0.3282,0.97,720.3
+P062,contact,brainco,Shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.3047,0.97,819.1,miss,0.0,0,0.3099,0.98,1136.1
+P062,contact,brainco,Shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.3187,1.32,1512.4,miss,0.0,0,0.3224,1.32,1607.5
+P062,contact,brainco,Shoulder squeeze,top,0.65,-10,miss,,miss,0.2,0,0.3667,0.85,671.9,miss,0.6,0,0.3777,0.87,1107.5
+P062,contact,brainco,Shoulder squeeze,top,0.65,0,miss,,miss,0.2,0,0.3481,0.87,679.1,miss,0.2,0,0.3529,0.87,869.7
+P062,contact,brainco,Shoulder squeeze,top,0.65,10,miss,,miss,1.2,0,0.3296,0.74,1556.1,miss,1.0,0,0.3364,0.75,1645.1
+P062,contact,brainco,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.2351,0.52,319.0,miss,0.0,0,0.2353,0.55,325.0
+P062,contact,brainco,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.2351,0.6,791.2,miss,0.0,0,0.2353,0.63,1037.1
+P062,contact,brainco,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.2398,0.45,1116.3,miss,0.0,0,0.2396,0.48,1229.2
+P062,contact,brainco,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.2351,0.49,309.2,miss,0.0,0,0.2353,0.63,320.3
+P062,contact,brainco,Side squeeze,right,0.35,0,miss,,miss,0.0,0,0.2351,0.56,326.3,miss,0.0,0,0.2353,0.59,723.2
+P062,contact,brainco,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.2351,0.58,1171.4,miss,0.0,0,0.2353,0.62,1281.4
+P062,contact,brainco,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.2351,0.62,325.0,miss,0.0,0,0.2353,0.52,791.9
+P062,contact,brainco,Side squeeze,right,0.65,0,miss,,miss,0.0,0,0.2351,0.61,854.7,miss,0.0,0,0.236,0.64,1285.9
+P062,contact,brainco,Side squeeze,right,0.65,10,miss,,miss,0.0,0,0.2351,0.45,716.0,miss,0.0,0,0.2353,0.37,746.8
+P062,huro,dex1,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.5245,0.84,355.6,miss,0.0,0,0.5245,0.85,365.0
+P062,huro,dex1,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.5245,0.77,588.4,miss,0.0,0,0.5245,0.71,759.5
+P062,huro,dex1,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.5455,0.81,356.9,miss,0.0,0,0.5449,0.82,365.4
+P062,huro,dex1,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.5245,0.59,357.6,miss,0.0,0,0.5245,0.61,364.3
+P062,huro,dex1,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.5245,0.59,612.8,miss,0.0,0,0.5245,0.61,805.9
+P062,huro,dex1,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.5465,0.59,357.9,miss,0.0,0,0.5463,0.6,566.9
+P062,huro,dex1,Seal pinch,top,0.65,-10,miss,,miss,4.8,0,0.5245,0.6,356.5,miss,4.8,0,0.5245,0.62,659.2
+P062,huro,dex1,Seal pinch,top,0.65,0,miss,,miss,3.8,0,0.5245,0.58,659.6,miss,3.6,0,0.5245,0.6,726.6
+P062,huro,dex1,Seal pinch,top,0.65,10,miss,,miss,3.9,0,0.5491,0.59,358.0,miss,3.7,0,0.5486,0.61,670.7
+P062,huro,dex1,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.2597,0.92,355.3,miss,0.0,0,0.2597,0.76,362.0
+P062,huro,dex1,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.2597,0.87,524.8,miss,0.0,0,0.2597,0.87,684.2
+P062,huro,dex1,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.2597,0.9,356.7,miss,0.0,0,0.2597,0.79,565.6
+P062,huro,dex1,Shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.2597,0.93,355.9,miss,0.0,0,0.2597,0.74,365.3
+P062,huro,dex1,Shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.2597,0.87,542.6,miss,0.0,0,0.2597,0.87,607.5
+P062,huro,dex1,Shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.2597,0.84,1290.5,miss,0.0,0,0.2685,0.8,1402.1
+P062,huro,dex1,Shoulder squeeze,top,0.65,-10,miss,,miss,17.6,0,0.2597,0.82,811.7,miss,18.3,0,0.2597,0.9,529.1
+P062,huro,dex1,Shoulder squeeze,top,0.65,0,miss,,miss,17.2,0,0.2597,0.87,694.5,miss,17.8,0,0.2597,0.87,679.7
+P062,huro,dex1,Shoulder squeeze,top,0.65,10,miss,,miss,16.6,0,0.2597,0.74,611.0,miss,18.3,0,0.2597,0.69,1222.2
+P062,huro,dex1,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.2503,0.82,931.6,miss,0.0,0,0.2503,0.86,1105.1
+P062,huro,dex1,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.2503,0.82,984.5,miss,0.0,0,0.2503,0.86,1216.1
+P062,huro,dex1,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.2503,0.81,744.3,miss,0.0,0,0.2503,0.84,1005.7
+P062,huro,dex1,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.2503,0.99,1274.0,miss,0.0,0,0.2503,0.93,1499.9
+P062,huro,dex1,Side squeeze,right,0.35,0,miss,,miss,4.5,0,0.2503,0.88,572.5,miss,4.3,0,0.2503,0.9,587.6
+P062,huro,dex1,Side squeeze,right,0.35,10,miss,,miss,0.9,0,0.2503,0.93,478.6,miss,0.6,0,0.2503,0.97,486.6
+P062,huro,dex1,Side squeeze,right,0.65,-10,slip,,slip,53.3,14,0.2892,0.98,272.7,slip,53.5,12,0.3077,1.03,266.5
+P062,huro,dex1,Side squeeze,right,0.65,0,slip,,slip,79.2,97,0.3068,1.08,158.6,slip,76.9,85,0.3125,1.16,180.1
+P062,huro,dex1,Side squeeze,right,0.65,10,slip,,slip,56.9,34,0.3028,1.05,262.1,slip,56.7,36,0.3087,1.12,269.9
+P062,huro,dex3,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.1337,1.22,359.5,miss,0.0,0,0.133,1.31,726.8
+P062,huro,dex3,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.1313,1.29,819.8,miss,0.0,0,0.1313,1.35,1038.5
+P062,huro,dex3,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.1313,1.19,355.8,miss,0.0,0,0.1313,1.31,362.2
+P062,huro,dex3,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.1342,0.75,359.0,miss,0.0,0,0.1339,0.62,719.0
+P062,huro,dex3,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.1313,0.6,730.5,miss,0.0,0,0.1313,0.63,1018.8
+P062,huro,dex3,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.1313,0.58,356.7,miss,0.0,0,0.1313,0.61,425.2
+P062,huro,dex3,Seal pinch,top,0.65,-10,miss,,miss,6.2,0,0.1582,0.99,780.5,miss,6.4,0,0.1657,0.69,1410.6
+P062,huro,dex3,Seal pinch,top,0.65,0,miss,,miss,6.6,0,0.1596,0.74,1403.8,miss,6.7,0,0.1673,0.67,1520.2
+P062,huro,dex3,Seal pinch,top,0.65,10,miss,,miss,5.7,0,0.1593,0.62,1361.0,miss,5.8,0,0.1666,0.64,1479.4
+P062,huro,dex3,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.1073,0.97,358.8,miss,0.0,0,0.1074,0.92,706.4
+P062,huro,dex3,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.1073,0.9,713.6,miss,0.0,0,0.1074,0.86,1015.7
+P062,huro,dex3,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.1073,0.87,1398.8,miss,0.0,0,0.1074,0.75,1484.9
+P062,huro,dex3,Shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.1073,0.89,360.2,miss,0.0,0,0.1074,0.83,713.3
+P062,huro,dex3,Shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.1073,0.9,1032.3,miss,0.0,0,0.1074,0.86,1330.2
+P062,huro,dex3,Shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.1073,0.69,1421.7,miss,0.0,0,0.1074,0.71,1493.7
+P062,huro,dex3,Shoulder squeeze,top,0.65,-10,miss,,miss,3.9,0,0.1073,0.94,696.1,miss,4.5,0,0.1074,0.82,631.9
+P062,huro,dex3,Shoulder squeeze,top,0.65,0,miss,,miss,3.7,0,0.1073,0.9,938.4,miss,4.4,0,0.1074,0.86,1273.9
+P062,huro,dex3,Shoulder squeeze,top,0.65,10,miss,,miss,4.3,0,0.1073,0.63,1493.3,miss,4.9,0,0.1074,0.65,1585.2
+P062,huro,dex3,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.1066,0.83,797.8,miss,0.0,0,0.1067,0.84,787.0
+P062,huro,dex3,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.1066,1.18,1577.6,miss,0.0,0,0.1067,0.93,1687.1
+P062,huro,dex3,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.1066,0.63,527.3,miss,0.0,0,0.1067,0.66,627.9
+P062,huro,dex3,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.1066,1.32,647.3,miss,0.0,0,0.1067,1.08,655.7
+P062,huro,dex3,Side squeeze,right,0.35,0,miss,,miss,1.1,0,0.1066,1.34,795.5,miss,1.1,0,0.1067,1.25,729.2
+P062,huro,dex3,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.1066,0.78,634.9,miss,0.0,0,0.1067,0.7,828.1
+P062,huro,dex3,Side squeeze,right,0.65,-10,slip,,slip,47.5,27,0.1066,1.24,264.7,slip,46.0,26,0.1067,1.03,270.7
+P062,huro,dex3,Side squeeze,right,0.65,0,slip,,slip,55.3,42,0.1066,1.41,250.9,slip,55.8,43,0.1067,1.29,260.7
+P062,huro,dex3,Side squeeze,right,0.65,10,slip,,slip,40.4,13,0.1066,0.91,295.7,slip,39.9,13,0.1067,0.73,306.4
+P062,huro,brainco,Seal pinch,top,0.15,-10,miss,,miss,0.0,0,0.5231,0.97,355.1,miss,0.0,0,0.5232,0.98,363.1
+P062,huro,brainco,Seal pinch,top,0.15,0,miss,,miss,0.0,0,0.5176,0.96,682.0,miss,0.0,0,0.518,0.96,902.7
+P062,huro,brainco,Seal pinch,top,0.15,10,miss,,miss,0.0,0,0.5176,1.0,357.3,miss,0.0,0,0.5181,1.04,590.0
+P062,huro,brainco,Seal pinch,top,0.35,-10,miss,,miss,0.0,0,0.5234,0.54,357.8,miss,0.0,0,0.5233,0.56,532.2
+P062,huro,brainco,Seal pinch,top,0.35,0,miss,,miss,0.0,0,0.5176,0.53,680.1,miss,0.0,0,0.518,0.56,917.2
+P062,huro,brainco,Seal pinch,top,0.35,10,miss,,miss,0.0,0,0.5176,0.54,355.5,miss,0.0,0,0.518,0.57,362.3
+P062,huro,brainco,Seal pinch,top,0.65,-10,miss,,miss,4.6,0,0.6802,0.64,789.9,miss,4.9,0,0.6973,0.66,1324.0
+P062,huro,brainco,Seal pinch,top,0.65,0,miss,,miss,5.2,0,0.6931,0.67,1486.2,miss,5.4,0,0.7015,0.67,1536.2
+P062,huro,brainco,Seal pinch,top,0.65,10,miss,,miss,4.8,0,0.6774,1.03,1427.3,miss,5.4,0,0.6959,0.63,1501.2
+P062,huro,brainco,Shoulder squeeze,top,0.15,-10,miss,,miss,0.0,0,0.2765,1.21,359.6,miss,0.0,0,0.2821,1.21,731.3
+P062,huro,brainco,Shoulder squeeze,top,0.15,0,miss,,miss,0.0,0,0.2667,1.19,827.4,miss,0.0,0,0.2698,1.28,1165.9
+P062,huro,brainco,Shoulder squeeze,top,0.15,10,miss,,miss,0.0,0,0.2492,1.27,1348.8,miss,0.0,0,0.2558,1.37,1450.7
+P062,huro,brainco,Shoulder squeeze,top,0.35,-10,miss,,miss,0.0,0,0.31,0.94,351.5,miss,0.0,0,0.3175,0.95,359.2
+P062,huro,brainco,Shoulder squeeze,top,0.35,0,miss,,miss,0.0,0,0.2936,0.98,766.4,miss,0.0,0,0.3007,0.99,1034.9
+P062,huro,brainco,Shoulder squeeze,top,0.35,10,miss,,miss,0.0,0,0.3049,1.36,1519.1,miss,0.0,0,0.3126,1.43,1608.2
+P062,huro,brainco,Shoulder squeeze,top,0.65,-10,miss,,miss,0.1,0,0.3553,0.88,698.0,miss,0.3,0,0.3724,0.81,758.8
+P062,huro,brainco,Shoulder squeeze,top,0.65,0,miss,,miss,0.0,0,0.3357,0.91,700.7,miss,0.1,0,0.3449,0.88,808.9
+P062,huro,brainco,Shoulder squeeze,top,0.65,10,miss,,miss,1.2,0,0.3288,0.72,1521.5,miss,1.3,0,0.3299,0.72,1613.4
+P062,huro,brainco,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.2112,0.55,335.1,miss,0.0,0,0.2113,0.57,343.8
+P062,huro,brainco,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.2112,0.6,569.0,miss,0.0,0,0.2113,0.63,546.1
+P062,huro,brainco,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.2171,0.49,1081.6,miss,0.0,0,0.2204,0.51,1143.7
+P062,huro,brainco,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.2112,0.57,315.6,miss,0.0,0,0.2113,0.52,321.7
+P062,huro,brainco,Side squeeze,right,0.35,0,miss,,miss,0.0,0,0.2112,0.73,618.2,miss,0.0,0,0.2113,0.56,711.5
+P062,huro,brainco,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.2112,0.63,1175.1,miss,0.0,0,0.2113,0.49,1274.5
+P062,huro,brainco,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.2112,0.64,340.2,miss,0.0,0,0.2113,0.53,778.1
+P062,huro,brainco,Side squeeze,right,0.65,0,miss,,miss,0.0,0,0.2223,0.64,1147.5,miss,0.0,0,0.2196,0.62,1408.4
+P062,huro,brainco,Side squeeze,right,0.65,10,miss,,miss,0.0,0,0.2112,0.53,566.1,miss,0.0,0,0.2113,0.51,708.7
+P118,fixed,dex1,Upper rim pinch,top,0.15,-10,stack,,stack,99.6,140,0.798655,0.36,5.7,stack,100.1,140,0.7924699999999999,0.39,4.0
+P118,fixed,dex1,Upper rim pinch,top,0.15,0,stack,,stack,99.7,140,0.7923749999999999,0.26,4.8,stack,100.1,140,0.788355,0.26,3.8
+P118,fixed,dex1,Upper rim pinch,top,0.15,10,stack,,stack,99.7,140,0.7982400000000001,0.38,5.0,stack,100.1,140,0.791425,0.4,3.9
+P118,fixed,dex1,Upper rim pinch,top,0.35,-10,stack,,stack,105.2,140,0.790045,0.36,1.9,stack,105.2,140,0.7858499999999999,0.39,2.1
+P118,fixed,dex1,Upper rim pinch,top,0.35,0,stack,,stack,105.2,140,0.79004,0.26,1.9,stack,105.2,140,0.7858499999999999,0.26,2.1
+P118,fixed,dex1,Upper rim pinch,top,0.35,10,stack,,stack,105.2,140,0.79005,0.37,1.9,stack,105.2,140,0.78628,0.31,2.2
+P118,fixed,dex1,Upper rim pinch,top,0.65,-10,stack,,stack,105.0,140,0.79011,0.36,0.2,stack,105.0,140,0.7859149999999999,0.38,0.0
+P118,fixed,dex1,Upper rim pinch,top,0.65,0,stack,,stack,105.0,140,0.790105,0.26,0.1,stack,105.0,140,0.7859099999999999,0.26,0.0
+P118,fixed,dex1,Upper rim pinch,top,0.65,10,stack,,stack,105.1,140,0.79011,0.36,0.1,stack,105.1,140,0.7859099999999999,0.36,0.0
+P118,fixed,dex1,Midwall opposition,top,0.15,-10,stack,,stack,103.1,140,0.793805,0.44,5.8,stack,103.1,140,0.79009,0.38,4.4
+P118,fixed,dex1,Midwall opposition,top,0.15,0,stack,,stack,103.1,140,0.79385,0.26,5.8,stack,103.1,140,0.7898299999999999,0.26,4.2
+P118,fixed,dex1,Midwall opposition,top,0.15,10,stack,,stack,103.1,140,0.7942549999999999,0.45,5.8,stack,103.1,140,0.7902699999999999,0.38,4.5
+P118,fixed,dex1,Midwall opposition,top,0.35,-10,stack,,stack,105.2,140,0.79262,0.44,2.1,stack,105.3,140,0.7885949999999999,0.36,2.1
+P118,fixed,dex1,Midwall opposition,top,0.35,0,stack,,stack,105.2,140,0.7926049999999999,0.26,1.9,stack,105.2,140,0.788585,0.26,2.1
+P118,fixed,dex1,Midwall opposition,top,0.35,10,stack,,stack,105.2,140,0.79263,0.45,2.0,stack,105.2,140,0.788605,0.37,2.3
+P118,fixed,dex1,Midwall opposition,top,0.65,-10,stack,,stack,105.1,140,0.7942899999999999,0.45,0.0,stack,105.0,140,0.78819,0.36,0.1
+P118,fixed,dex1,Midwall opposition,top,0.65,0,stack,,stack,105.0,140,0.791435,0.26,0.1,stack,105.0,140,0.78818,0.26,0.0
+P118,fixed,dex1,Midwall opposition,top,0.65,10,stack,,stack,105.0,140,0.80231,0.43,0.1,stack,105.0,140,0.78819,0.37,0.0
+P118,fixed,dex1,Low wall opposition,top,0.15,-10,review,Joint speed,unsettled,98.0,140,1.2638949999999998,0.42,8.1,stack,100.1,140,0.79501,0.41,3.6
+P118,fixed,dex1,Low wall opposition,top,0.15,0,stack,,stack,97.9,140,0.7970449999999999,0.26,5.3,stack,100.1,140,0.792385,0.26,3.8
+P118,fixed,dex1,Low wall opposition,top,0.15,10,review,Joint speed,unsettled,97.9,140,1.196725,0.46,8.5,stack,100.1,140,0.793605,0.39,4.5
+P118,fixed,dex1,Low wall opposition,top,0.35,-10,stack,,stack,105.2,140,0.793565,0.37,1.8,stack,105.2,140,0.7899799999999999,0.4,2.1
+P118,fixed,dex1,Low wall opposition,top,0.35,0,stack,,stack,105.2,140,0.7935549999999999,0.26,1.8,stack,105.2,140,0.7899799999999999,0.26,2.1
+P118,fixed,dex1,Low wall opposition,top,0.35,10,stack,,stack,105.2,140,0.7935899999999999,0.36,1.9,stack,105.3,140,0.7899849999999999,0.4,2.2
+P118,fixed,dex1,Low wall opposition,top,0.65,-10,stack,,stack,105.0,140,0.7925599999999999,0.38,0.0,stack,105.0,140,0.78921,0.4,0.0
+P118,fixed,dex1,Low wall opposition,top,0.65,0,stack,,stack,105.0,140,0.79255,0.26,0.1,stack,105.0,140,0.789195,0.26,0.0
+P118,fixed,dex1,Low wall opposition,top,0.65,10,stack,,stack,105.1,140,0.7925699999999999,0.36,0.1,stack,105.0,140,0.789205,0.4,0.0
+P118,fixed,dex3,Upper rim pinch,top,0.15,-10,miss,,miss,6.8,0,0.1882366666666667,0.19,178.6,miss,6.7,0,0.19286974999999998,0.26,178.6
+P118,fixed,dex3,Upper rim pinch,top,0.15,0,miss,,miss,9.8,0,0.2241615,0.25,190.2,miss,9.6,0,0.22584975,0.21,189.2
+P118,fixed,dex3,Upper rim pinch,top,0.15,10,miss,,miss,6.2,0,0.19229258333333332,0.31,178.1,miss,6.0,0,0.18034241666666664,0.25,177.6
+P118,fixed,dex3,Upper rim pinch,top,0.35,-10,slip,,slip,35.7,0,0.20004033333333335,0.28,171.6,slip,38.7,0,0.20571983333333332,0.25,173.5
+P118,fixed,dex3,Upper rim pinch,top,0.35,0,stack,,stack,103.2,140,0.11326425,0.25,0.3,stack,103.8,140,0.11271325,0.26,0.5
+P118,fixed,dex3,Upper rim pinch,top,0.35,10,slip,,slip,34.4,0,0.20686908333333334,0.28,174.2,slip,37.3,0,0.20972608333333334,0.3,179.3
+P118,fixed,dex3,Upper rim pinch,top,0.65,-10,unsettled,,unsettled,104.9,140,0.12443125,0.21,11.3,unsettled,104.9,140,0.12433416666666668,0.31,11.3
+P118,fixed,dex3,Upper rim pinch,top,0.65,0,stack,,stack,105.2,140,0.11246991666666667,0.24,0.1,stack,105.2,140,0.11226791666666668,0.26,0.0
+P118,fixed,dex3,Upper rim pinch,top,0.65,10,unsettled,,unsettled,104.8,140,0.12443466666666668,0.22,11.1,unsettled,104.9,140,0.12433616666666668,0.31,11.5
+P118,fixed,dex3,Midwall opposition,top,0.15,-10,stack,,stack,108.1,140,0.12170075000000001,0.18,4.2,stack,108.0,140,0.12232641666666666,0.25,4.6
+P118,fixed,dex3,Midwall opposition,top,0.15,0,stack,,stack,107.0,140,0.11459408333333333,0.17,0.7,stack,106.1,140,0.11378083333333333,0.18,0.6
+P118,fixed,dex3,Midwall opposition,top,0.15,10,unsettled,,unsettled,107.5,140,0.1233405,0.28,8.8,unsettled,107.4,140,0.12327433333333333,0.22,8.7
+P118,fixed,dex3,Midwall opposition,top,0.35,-10,unsettled,,unsettled,105.3,140,0.12446058333333333,0.27,11.6,unsettled,105.5,140,0.12436191666666667,0.22,11.6
+P118,fixed,dex3,Midwall opposition,top,0.35,0,stack,,stack,105.9,140,0.11333225000000001,0.16,0.6,stack,105.6,140,0.11292008333333332,0.17,0.5
+P118,fixed,dex3,Midwall opposition,top,0.35,10,unsettled,,unsettled,105.5,140,0.12446675,0.21,11.6,unsettled,105.5,140,0.1243595,0.24,11.3
+P118,fixed,dex3,Midwall opposition,top,0.65,-10,unsettled,,unsettled,105.4,140,0.12445225,0.22,11.7,unsettled,105.3,140,0.12434425,0.26,11.7
+P118,fixed,dex3,Midwall opposition,top,0.65,0,stack,,stack,105.4,140,0.11245891666666667,0.16,0.9,stack,105.4,140,0.11224841666666667,0.16,0.8
+P118,fixed,dex3,Midwall opposition,top,0.65,10,unsettled,,unsettled,105.3,140,0.12446091666666666,0.19,11.3,unsettled,105.3,140,0.1243585,0.27,11.6
+P118,fixed,dex3,Low wall opposition,top,0.15,-10,collision,,collision,105.9,140,0.34030475,0.44,1.6,collision,105.9,140,0.33365008333333335,0.42,1.6
+P118,fixed,dex3,Low wall opposition,top,0.15,0,collision,,collision,105.8,140,0.37401616666666665,0.57,0.8,collision,105.8,140,0.3786184166666667,0.5,0.7
+P118,fixed,dex3,Low wall opposition,top,0.15,10,collision,,collision,105.6,140,0.3157893333333333,0.52,1.5,collision,105.8,140,0.32628141666666666,0.35,1.4
+P118,fixed,dex3,Low wall opposition,top,0.35,-10,collision,,collision,103.5,140,0.2641874166666667,0.3,7.0,collision,103.4,140,0.26091133333333333,0.3,6.9
+P118,fixed,dex3,Low wall opposition,top,0.35,0,collision,,collision,104.0,140,0.38310333333333335,0.52,0.3,collision,103.8,140,0.38563366666666665,0.56,0.4
+P118,fixed,dex3,Low wall opposition,top,0.35,10,collision,,collision,102.9,140,0.2992846666666667,0.24,6.8,collision,103.1,140,0.2772935833333333,0.31,6.8
+P118,fixed,dex3,Low wall opposition,top,0.65,-10,collision,,collision,102.8,140,0.29319083333333334,0.17,7.3,collision,103.0,140,0.26075391666666664,0.27,7.4
+P118,fixed,dex3,Low wall opposition,top,0.65,0,collision,,collision,103.0,140,0.4065356666666667,0.55,1.8,collision,103.0,140,0.40551475000000003,0.56,1.8
+P118,fixed,dex3,Low wall opposition,top,0.65,10,collision,,collision,102.5,140,0.2881126666666667,0.22,7.6,collision,102.7,140,0.26040033333333334,0.25,7.7
+P118,fixed,brainco,Upper rim pinch,top,0.15,-10,review,Joint speed,miss,0.9,0,1.0548384394974655,0.24,177.3,miss,0.6,0,1.0400555433105576,0.25,177.6
+P118,fixed,brainco,Upper rim pinch,top,0.15,0,review,Joint speed,miss,1.8,0,1.147672911615605,0.2,170.8,miss,1.8,0,1.1475653515538902,0.28,170.8
+P118,fixed,brainco,Upper rim pinch,top,0.15,10,miss,,miss,0.1,0,0.8816870178532069,0.2,174.3,miss,0.2,0,0.9104090808904562,0.26,174.3
+P118,fixed,brainco,Upper rim pinch,top,0.35,-10,review,Joint speed,miss,4.3,0,1.0248684152523695,0.33,175.0,miss,4.5,0,1.0404972448754684,0.28,175.2
+P118,fixed,brainco,Upper rim pinch,top,0.35,0,review,Joint speed,miss,4.8,0,1.1643019616486665,0.31,172.3,miss,5.1,0,1.1678126515318492,0.28,172.9
+P118,fixed,brainco,Upper rim pinch,top,0.35,10,review,Joint speed,miss,2.4,0,1.0724945999559181,0.21,171.5,miss,2.0,0,1.0747524796120786,0.29,171.5
+P118,fixed,brainco,Upper rim pinch,top,0.65,-10,review,Joint speed,miss,19.3,0,1.0317923738152965,0.22,199.4,slip,20.1,0,1.0775534494159136,0.28,195.8
+P118,fixed,brainco,Upper rim pinch,top,0.65,0,review,Joint speed,slip,27.3,0,1.0835173021820586,0.2,188.4,slip,30.4,0,1.0922741899933877,0.29,187.4
+P118,fixed,brainco,Upper rim pinch,top,0.65,10,review,Joint speed,miss,11.5,0,1.0935653515538903,0.24,195.9,miss,11.7,0,1.1049345382411284,0.29,195.0
+P118,fixed,brainco,Midwall opposition,top,0.15,-10,miss,,miss,14.1,0,0.8816870178532069,0.21,160.4,miss,12.7,0,0.8811143927705533,0.21,168.7
+P118,fixed,brainco,Midwall opposition,top,0.15,0,slip,,slip,40.1,0,0.9986483816148282,0.32,210.3,slip,53.3,0,0.957682883452555,0.35,532.8
+P118,fixed,brainco,Midwall opposition,top,0.15,10,review,Joint speed,slip,27.5,0,1.194224377341856,0.19,137.6,slip,39.2,0,1.1754304606568218,0.27,759.4
+P118,fixed,brainco,Midwall opposition,top,0.35,-10,review,Timestep disagreement,slip,102.5,102,0.8816870178532069,0.26,143.4,unsettled,102.7,140,0.8811143927705533,0.26,82.0
+P118,fixed,brainco,Midwall opposition,top,0.35,0,stack,,stack,104.4,140,0.8817998677540225,0.44,3.8,stack,104.4,140,0.8811844831386378,0.44,3.9
+P118,fixed,brainco,Midwall opposition,top,0.35,10,unsettled,,unsettled,104.7,140,0.8817099404893102,0.32,15.5,unsettled,103.5,140,0.8811655278818602,0.29,14.8
+P118,fixed,brainco,Midwall opposition,top,0.65,-10,unsettled,,unsettled,104.0,140,0.8825483799867754,0.26,11.7,unsettled,104.7,140,0.8825444126074499,0.26,11.0
+P118,fixed,brainco,Midwall opposition,top,0.65,0,stack,,stack,104.3,140,0.8817460877231651,0.46,3.8,stack,104.6,140,0.8812475203879215,0.44,3.8
+P118,fixed,brainco,Midwall opposition,top,0.65,10,unsettled,,unsettled,104.4,140,0.881672911615605,0.24,12.6,unsettled,104.7,140,0.8811470134450078,0.22,12.0
+P118,fixed,brainco,Low wall opposition,top,0.15,-10,collision,,collision,104.0,75,0.9620404695095444,0.7,437.0,collision,54.8,0,0.9922945895743588,1.02,143.5
+P118,fixed,brainco,Low wall opposition,top,0.15,0,collision,,collision,97.5,130,0.9612283128482788,0.49,152.4,collision,98.0,140,0.9869437954595547,0.52,4.8
+P118,fixed,brainco,Low wall opposition,top,0.15,10,review,Joint speed,collision,13.3,0,1.2901388582763942,0.21,203.7,collision,12.7,0,1.2795477187568878,0.31,184.4
+P118,fixed,brainco,Low wall opposition,top,0.35,-10,collision,,collision,105.5,140,0.777599735508045,0.28,11.4,collision,105.5,140,0.7774128278598192,0.27,11.5
+P118,fixed,brainco,Low wall opposition,top,0.35,0,collision,,collision,104.1,140,0.8817368305047388,0.32,5.0,collision,104.4,140,0.8810592902799207,0.31,5.2
+P118,fixed,brainco,Low wall opposition,top,0.35,10,collision,,collision,104.0,140,0.88174564690324,0.21,18.6,collision,104.5,140,0.8811765483799868,0.2,13.7
+P118,fixed,brainco,Low wall opposition,top,0.65,-10,collision,,collision,105.8,140,0.7776416134009257,0.3,11.0,collision,105.7,140,0.7771536257438836,0.29,11.0
+P118,fixed,brainco,Low wall opposition,top,0.65,0,review,Joint speed,collision,105.2,140,1.0481919140022922,0.32,5.0,collision,105.1,140,0.8810852986554992,0.3,5.1
+P118,fixed,brainco,Low wall opposition,top,0.65,10,review,Joint speed,collision,105.2,140,1.116990080227641,0.23,13.3,collision,105.1,140,0.9422345176461289,0.21,13.1
+P118,contact,dex1,Upper rim pinch,top,0.15,-10,review,Joint speed,slip,34.2,0,1.2664900000000001,0.21,180.2,slip,40.4,0,1.267375,0.22,180.0
+P118,contact,dex1,Upper rim pinch,top,0.15,0,review,Joint speed,slip,33.3,0,1.2781349999999998,0.12,180.0,slip,40.3,0,1.26637,0.1,180.0
+P118,contact,dex1,Upper rim pinch,top,0.15,10,review,Joint speed,slip,33.2,0,1.28314,0.21,180.6,slip,40.5,0,1.3002749999999998,0.22,180.0
+P118,contact,dex1,Upper rim pinch,top,0.35,-10,review,Joint speed,slip,87.0,0,1.262135,0.26,180.0,stack,98.5,140,0.5,0.19,1.6
+P118,contact,dex1,Upper rim pinch,top,0.35,0,review,Joint speed,slip,95.3,0,1.252985,0.12,180.5,stack,98.5,140,0.499655,0.17,1.5
+P118,contact,dex1,Upper rim pinch,top,0.35,10,review,Joint speed,slip,94.9,0,1.250905,0.2,180.3,stack,98.5,140,0.5000849999999999,0.21,1.4
+P118,contact,dex1,Upper rim pinch,top,0.65,-10,stack,,stack,102.9,140,0.5110899999999999,0.18,0.0,stack,103.8,140,0.49965,0.21,0.3
+P118,contact,dex1,Upper rim pinch,top,0.65,0,stack,,stack,102.9,140,0.50089,0.12,0.1,stack,103.8,140,0.49965,0.1,0.3
+P118,contact,dex1,Upper rim pinch,top,0.65,10,stack,,stack,103.9,140,0.5005999999999999,0.15,0.9,stack,103.8,140,0.49965,0.19,0.4
+P118,contact,dex1,Midwall opposition,top,0.15,-10,review,Joint speed,slip,79.0,0,1.2657049999999999,0.2,186.2,slip,76.1,0,1.21356,0.23,198.0
+P118,contact,dex1,Midwall opposition,top,0.15,0,review,Joint speed,slip,71.4,0,1.1633449999999999,0.18,179.0,slip,94.3,74,0.855535,0.11,91.0
+P118,contact,dex1,Midwall opposition,top,0.15,10,review,Joint speed,slip,84.4,0,1.262335,0.21,138.8,slip,94.3,83,0.90987,0.19,76.7
+P118,contact,dex1,Midwall opposition,top,0.35,-10,stack,,stack,95.8,140,0.502875,0.17,5.1,stack,98.4,140,0.49925499999999995,0.23,2.7
+P118,contact,dex1,Midwall opposition,top,0.35,0,stack,,stack,95.8,140,0.5002,0.17,5.9,stack,98.4,140,0.499155,0.11,2.9
+P118,contact,dex1,Midwall opposition,top,0.35,10,stack,,stack,95.9,140,0.50598,0.16,6.5,stack,98.4,140,0.49926499999999996,0.23,3.0
+P118,contact,dex1,Midwall opposition,top,0.65,-10,stack,,stack,102.8,140,0.52062,0.23,0.1,stack,103.8,140,0.49920499999999995,0.2,0.3
+P118,contact,dex1,Midwall opposition,top,0.65,0,stack,,stack,102.8,140,0.50032,0.11,0.0,stack,103.8,140,0.49920499999999995,0.11,0.2
+P118,contact,dex1,Midwall opposition,top,0.65,10,stack,,stack,102.8,140,0.522135,0.15,0.1,stack,103.8,140,0.49920499999999995,0.23,0.2
+P118,contact,dex1,Low wall opposition,top,0.15,-10,review,Joint speed,slip,81.6,0,1.15228,0.21,181.2,slip,91.0,68,1.0097699999999998,0.2,75.0
+P118,contact,dex1,Low wall opposition,top,0.15,0,review,Joint speed,slip,88.8,43,1.176915,0.22,102.4,slip,92.5,63,1.04399,0.1,94.1
+P118,contact,dex1,Low wall opposition,top,0.15,10,review,Joint speed,slip,90.0,55,1.1133549999999999,0.2,102.3,slip,91.2,63,1.0366849999999999,0.2,98.6
+P118,contact,dex1,Low wall opposition,top,0.35,-10,stack,,stack,101.8,140,0.499975,0.18,6.4,stack,98.9,140,0.500215,0.19,5.1
+P118,contact,dex1,Low wall opposition,top,0.35,0,stack,,stack,101.6,140,0.49993999999999994,0.13,6.2,stack,101.7,140,0.49974499999999994,0.1,3.7
+P118,contact,dex1,Low wall opposition,top,0.35,10,stack,,stack,101.9,140,0.5066149999999999,0.18,6.1,stack,101.7,140,0.49944500000000003,0.19,3.3
+P118,contact,dex1,Low wall opposition,top,0.65,-10,stack,,stack,102.9,140,0.5074599999999999,0.15,0.0,stack,103.7,140,0.49896,0.21,0.3
+P118,contact,dex1,Low wall opposition,top,0.65,0,stack,,stack,102.9,140,0.5,0.13,0.0,stack,103.7,140,0.49896,0.1,0.3
+P118,contact,dex1,Low wall opposition,top,0.65,10,stack,,stack,102.9,140,0.5,0.18,0.1,stack,103.8,140,0.49896,0.18,0.2
+P118,contact,dex3,Upper rim pinch,top,0.15,-10,miss,,miss,7.9,0,0.2811666666666667,0.18,184.1,miss,8.3,0,0.28100366666666665,0.27,185.9
+P118,contact,dex3,Upper rim pinch,top,0.15,0,miss,,miss,8.2,0,0.2811666666666667,0.22,184.9,miss,8.3,0,0.28100366666666665,0.25,185.3
+P118,contact,dex3,Upper rim pinch,top,0.15,10,miss,,miss,7.8,0,0.2811666666666667,0.33,185.5,miss,7.9,0,0.28100366666666665,0.25,185.5
+P118,contact,dex3,Upper rim pinch,top,0.35,-10,slip,,slip,28.8,0,0.2811666666666667,0.3,211.4,slip,24.7,0,0.28100366666666665,0.27,208.0
+P118,contact,dex3,Upper rim pinch,top,0.35,0,slip,,slip,62.6,0,0.2811666666666667,0.22,160.5,slip,65.5,0,0.28100366666666665,0.25,163.7
+P118,contact,dex3,Upper rim pinch,top,0.35,10,miss,,miss,12.8,0,0.2811666666666667,0.27,199.9,miss,12.0,0,0.28100366666666665,0.29,200.3
+P118,contact,dex3,Upper rim pinch,top,0.65,-10,unsettled,,unsettled,106.7,140,0.26689,0.24,11.0,unsettled,106.7,140,0.2666078333333333,0.31,11.0
+P118,contact,dex3,Upper rim pinch,top,0.65,0,stack,,stack,106.3,140,0.269284,0.2,2.9,stack,106.3,140,0.26908383333333336,0.3,2.9
+P118,contact,dex3,Upper rim pinch,top,0.65,10,unsettled,,unsettled,105.7,140,0.2662205,0.25,11.0,unsettled,106.0,140,0.26661966666666664,0.3,11.1
+P118,contact,dex3,Midwall opposition,top,0.15,-10,stack,,stack,108.5,140,0.27126616666666664,0.25,5.1,stack,108.5,140,0.2711314166666667,0.22,5.2
+P118,contact,dex3,Midwall opposition,top,0.15,0,stack,,stack,108.6,140,0.27133033333333334,0.21,0.7,stack,108.7,140,0.2712320833333333,0.3,0.8
+P118,contact,dex3,Midwall opposition,top,0.15,10,stack,,stack,109.2,140,0.27133433333333334,0.21,0.7,stack,108.5,140,0.2713995,0.23,1.8
+P118,contact,dex3,Midwall opposition,top,0.35,-10,unsettled,,unsettled,105.3,140,0.2700730833333333,0.17,9.5,unsettled,105.0,140,0.269998,0.23,9.9
+P118,contact,dex3,Midwall opposition,top,0.35,0,stack,,stack,105.7,140,0.2709034166666667,0.32,2.2,stack,105.6,140,0.2705761666666667,0.24,2.5
+P118,contact,dex3,Midwall opposition,top,0.35,10,unsettled,,unsettled,105.7,140,0.26984566666666665,0.17,10.2,unsettled,105.4,140,0.26928841666666664,0.21,10.5
+P118,contact,dex3,Midwall opposition,top,0.65,-10,unsettled,,unsettled,104.2,140,0.27069825,0.24,9.7,unsettled,104.6,140,0.26929725,0.25,10.1
+P118,contact,dex3,Midwall opposition,top,0.65,0,stack,,stack,105.2,140,0.27003325,0.28,2.4,stack,105.5,140,0.26943758333333334,0.33,2.5
+P118,contact,dex3,Midwall opposition,top,0.65,10,unsettled,,unsettled,104.7,140,0.26945633333333335,0.22,10.0,unsettled,105.2,140,0.26695416666666666,0.23,10.7
+P118,contact,dex3,Low wall opposition,top,0.15,-10,stack,,stack,102.2,140,0.2706713333333333,0.21,4.7,stack,102.2,140,0.27051474999999997,0.26,4.7
+P118,contact,dex3,Low wall opposition,top,0.15,0,stack,,stack,102.7,140,0.270825,0.3,3.5,stack,102.7,140,0.270643,0.29,3.2
+P118,contact,dex3,Low wall opposition,top,0.15,10,stack,,stack,102.6,140,0.27077075,0.3,3.3,stack,102.8,140,0.2705356666666667,0.24,3.2
+P118,contact,dex3,Low wall opposition,top,0.35,-10,stack,,stack,102.5,140,0.2707725,0.29,7.2,stack,102.9,140,0.2706684166666667,0.26,7.3
+P118,contact,dex3,Low wall opposition,top,0.35,0,stack,,stack,102.7,140,0.27111441666666664,0.29,3.4,stack,103.1,140,0.27113158333333337,0.26,3.4
+P118,contact,dex3,Low wall opposition,top,0.35,10,stack,,stack,101.3,140,0.2700470833333333,0.34,7.8,stack,101.8,140,0.2698095833333333,0.27,7.9
+P118,contact,dex3,Low wall opposition,top,0.65,-10,unsettled,,unsettled,104.8,140,0.2691155,0.27,10.1,unsettled,104.9,140,0.2683796666666667,0.27,10.4
+P118,contact,dex3,Low wall opposition,top,0.65,0,stack,,stack,104.7,140,0.26996775,0.28,3.1,stack,104.6,140,0.26943683333333335,0.31,3.1
+P118,contact,dex3,Low wall opposition,top,0.65,10,unsettled,,unsettled,104.7,140,0.26877216666666665,0.27,9.6,unsettled,104.8,140,0.2682049166666667,0.27,9.3
+P118,contact,brainco,Upper rim pinch,top,0.15,-10,miss,,miss,3.7,0,0.6383367864227463,0.19,163.6,miss,3.6,0,0.6379294688119903,0.17,163.6
+P118,contact,brainco,Upper rim pinch,top,0.15,0,miss,,miss,0.3,0,0.6383367864227463,0.13,164.6,miss,0.2,0,0.6379294688119903,0.13,164.6
+P118,contact,brainco,Upper rim pinch,top,0.15,10,miss,,miss,0.0,0,0.6383367864227463,0.03,168.4,miss,0.0,0,0.6379294688119903,0.02,168.4
+P118,contact,brainco,Upper rim pinch,top,0.35,-10,miss,,miss,3.9,0,0.6383367864227463,0.19,164.8,miss,3.8,0,0.6379294688119903,0.17,164.6
+P118,contact,brainco,Upper rim pinch,top,0.35,0,miss,,miss,2.1,0,0.6383367864227463,0.15,163.7,miss,2.0,0,0.6379294688119903,0.13,163.6
+P118,contact,brainco,Upper rim pinch,top,0.35,10,miss,,miss,0.1,0,0.6383367864227463,0.03,167.5,miss,0.0,0,0.6379294688119903,0.02,167.5
+P118,contact,brainco,Upper rim pinch,top,0.65,-10,miss,,miss,4.1,0,0.7285009682646326,0.22,164.8,miss,4.0,0,0.6379294688119903,0.19,164.8
+P118,contact,brainco,Upper rim pinch,top,0.65,0,miss,,miss,2.7,0,0.6383367864227463,0.14,164.0,miss,2.5,0,0.6379294688119903,0.12,163.9
+P118,contact,brainco,Upper rim pinch,top,0.65,10,miss,,miss,0.1,0,0.6383367864227463,0.03,166.9,miss,0.1,0,0.6379294688119903,0.02,166.8
+P118,contact,brainco,Midwall opposition,top,0.15,-10,slip,,slip,104.5,73,0.697201912816662,0.23,563.6,slip,104.6,105,0.6890807414140616,0.23,465.7
+P118,contact,brainco,Midwall opposition,top,0.15,0,miss,,miss,1.2,0,0.6383367864227463,0.16,167.1,miss,1.2,0,0.6379294688119903,0.17,167.2
+P118,contact,brainco,Midwall opposition,top,0.15,10,miss,,miss,0.4,0,0.6383367864227463,0.11,173.3,miss,0.3,0,0.6379294688119903,0.12,173.3
+P118,contact,brainco,Midwall opposition,top,0.35,-10,review,Joint speed,slip,101.8,72,0.6800869462119116,0.22,494.7,slip,102.6,128,1.8238183821908749,0.93,71.6
+P118,contact,brainco,Midwall opposition,top,0.35,0,miss,,miss,8.0,0,0.6383367864227463,0.18,164.5,miss,8.8,0,0.6379294688119903,0.17,164.1
+P118,contact,brainco,Midwall opposition,top,0.35,10,miss,,miss,1.4,0,0.6383367864227463,0.08,171.5,miss,0.9,0,0.6379294688119903,0.12,171.4
+P118,contact,brainco,Midwall opposition,top,0.65,-10,review,Joint speed,unsettled,103.7,135,1.0680935066988104,0.23,15.7,unsettled,103.7,140,0.6895798917124452,0.23,15.7
+P118,contact,brainco,Midwall opposition,top,0.65,0,slip,,slip,44.7,0,0.6383367864227463,0.17,159.6,slip,50.9,0,0.6379294688119903,0.17,81.2
+P118,contact,brainco,Midwall opposition,top,0.65,10,miss,,miss,3.1,0,0.6383367864227463,0.11,170.1,miss,3.4,0,0.6379294688119903,0.13,169.9
+P118,contact,brainco,Low wall opposition,top,0.15,-10,unsettled,,unsettled,101.2,140,0.6384337668062597,0.25,10.1,unsettled,100.1,140,0.6379034604364118,0.23,17.5
+P118,contact,brainco,Low wall opposition,top,0.15,0,miss,,miss,7.5,0,0.6383367864227463,0.14,164.5,miss,7.4,0,0.6379294688119903,0.12,165.7
+P118,contact,brainco,Low wall opposition,top,0.15,10,miss,,miss,0.7,0,0.6383367864227463,0.1,174.0,miss,0.6,0,0.6379294688119903,0.1,173.7
+P118,contact,brainco,Low wall opposition,top,0.35,-10,unsettled,,unsettled,100.6,136,0.6383451620013225,0.26,13.8,unsettled,101.3,140,0.6379669385056205,0.24,14.0
+P118,contact,brainco,Low wall opposition,top,0.35,0,slip,,slip,60.2,0,0.6383367864227463,0.17,114.3,slip,77.4,0,0.6379294688119903,0.17,109.5
+P118,contact,brainco,Low wall opposition,top,0.35,10,miss,,miss,1.0,0,0.6383367864227463,0.1,173.5,miss,1.0,0,0.6379294688119903,0.13,173.5
+P118,contact,brainco,Low wall opposition,top,0.65,-10,unsettled,,unsettled,103.1,140,0.9942844721969727,0.25,14.9,unsettled,103.5,140,0.7893471129905545,0.23,15.0
+P118,contact,brainco,Low wall opposition,top,0.65,0,review,Timestep disagreement,slip,101.0,127,0.8619262538038968,0.17,10.1,unsettled,101.7,140,0.8703944196340355,0.18,9.4
+P118,contact,brainco,Low wall opposition,top,0.65,10,miss,,miss,6.1,0,0.6383367864227463,0.12,170.3,miss,6.2,0,0.6379294688119903,0.13,170.9
+P118,huro,dex1,Upper rim pinch,top,0.15,-10,review,Joint speed,slip,35.9,0,1.3938549999999998,0.18,180.1,slip,43.3,0,1.38401,0.21,180.0
+P118,huro,dex1,Upper rim pinch,top,0.15,0,review,Joint speed,slip,36.4,0,1.3892299999999997,0.12,180.0,slip,43.6,0,1.396805,0.12,180.0
+P118,huro,dex1,Upper rim pinch,top,0.15,10,review,Joint speed,slip,36.4,0,1.3894699999999998,0.19,180.1,slip,43.3,0,1.38312,0.21,180.1
+P118,huro,dex1,Upper rim pinch,top,0.35,-10,review,Joint speed,slip,97.1,56,1.402585,0.22,87.8,stack,99.2,140,0.5109149999999999,0.2,2.1
+P118,huro,dex1,Upper rim pinch,top,0.35,0,review,Joint speed,slip,97.1,78,1.3396649999999999,0.13,76.4,stack,99.2,140,0.5107799999999999,0.12,2.1
+P118,huro,dex1,Upper rim pinch,top,0.35,10,review,Joint speed,slip,97.1,57,1.3729649999999998,0.22,64.3,stack,99.2,140,0.511375,0.19,2.2
+P118,huro,dex1,Upper rim pinch,top,0.65,-10,stack,,stack,105.2,140,0.5121749999999999,0.15,0.9,stack,104.0,140,0.51074,0.22,0.5
+P118,huro,dex1,Upper rim pinch,top,0.65,0,stack,,stack,103.3,140,0.51227,0.12,0.3,stack,104.0,140,0.51074,0.12,0.6
+P118,huro,dex1,Upper rim pinch,top,0.65,10,stack,,stack,103.3,140,0.5306249999999999,0.26,0.2,stack,104.0,140,0.51074,0.24,0.4
+P118,huro,dex1,Midwall opposition,top,0.15,-10,review,Joint speed,slip,93.8,71,1.0262749999999998,0.22,98.0,slip,94.3,77,0.90389,0.19,81.2
+P118,huro,dex1,Midwall opposition,top,0.15,0,slip,,slip,93.7,67,0.96605,0.18,106.7,slip,94.3,77,0.9041349999999999,0.11,84.6
+P118,huro,dex1,Midwall opposition,top,0.15,10,review,Joint speed,slip,93.6,69,0.911995,0.19,100.0,slip,83.2,0,1.296615,0.2,183.0
+P118,huro,dex1,Midwall opposition,top,0.35,-10,stack,,stack,96.8,140,0.5117349999999999,0.23,4.8,stack,99.0,140,0.510435,0.17,2.3
+P118,huro,dex1,Midwall opposition,top,0.35,0,stack,,stack,96.8,140,0.5116799999999999,0.13,4.8,stack,99.0,140,0.51028,0.11,2.2
+P118,huro,dex1,Midwall opposition,top,0.35,10,stack,,stack,97.1,140,0.51396,0.21,3.6,stack,99.0,140,0.510475,0.19,2.3
+P118,huro,dex1,Midwall opposition,top,0.65,-10,stack,,stack,103.3,140,0.511675,0.17,0.2,stack,104.0,140,0.510275,0.19,0.4
+P118,huro,dex1,Midwall opposition,top,0.65,0,stack,,stack,103.2,140,0.5116799999999999,0.11,0.3,stack,104.0,140,0.510275,0.11,0.4
+P118,huro,dex1,Midwall opposition,top,0.65,10,stack,,stack,103.3,140,0.52652,0.18,0.1,stack,104.0,140,0.510275,0.19,0.3
+P118,huro,dex1,Low wall opposition,top,0.15,-10,review,Joint speed,slip,89.2,65,1.1581199999999998,0.22,97.4,slip,97.5,71,0.909905,0.17,115.1
+P118,huro,dex1,Low wall opposition,top,0.15,0,review,Joint speed,slip,88.6,48,1.232165,0.2,105.3,slip,95.1,73,0.952275,0.12,100.4
+P118,huro,dex1,Low wall opposition,top,0.15,10,review,Joint speed,slip,88.6,48,1.282055,0.2,101.7,slip,102.9,112,0.8390899999999999,0.24,130.6
+P118,huro,dex1,Low wall opposition,top,0.35,-10,stack,,stack,101.9,140,0.51178,0.16,5.0,stack,101.9,140,0.5100899999999999,0.18,3.0
+P118,huro,dex1,Low wall opposition,top,0.35,0,stack,,stack,101.9,140,0.5113199999999999,0.13,5.6,stack,101.8,140,0.5102399999999999,0.12,3.0
+P118,huro,dex1,Low wall opposition,top,0.35,10,stack,,stack,102.0,140,0.51164,0.21,5.3,stack,101.8,140,0.51086,0.17,2.5
+P118,huro,dex1,Low wall opposition,top,0.65,-10,stack,,stack,103.2,140,0.5293249999999999,0.15,0.3,stack,104.0,140,0.510015,0.18,0.6
+P118,huro,dex1,Low wall opposition,top,0.65,0,stack,,stack,103.2,140,0.51138,0.12,0.2,stack,104.0,140,0.510015,0.12,0.5
+P118,huro,dex1,Low wall opposition,top,0.65,10,stack,,stack,103.2,140,0.52182,0.14,0.1,stack,104.0,140,0.510015,0.2,0.4
+P118,huro,dex3,Upper rim pinch,top,0.15,-10,miss,,miss,5.6,0,0.18595316666666664,0.25,175.7,miss,5.3,0,0.18584225,0.26,175.5
+P118,huro,dex3,Upper rim pinch,top,0.15,0,miss,,miss,6.8,0,0.18595316666666664,0.26,177.3,miss,6.6,0,0.18584225,0.26,176.7
+P118,huro,dex3,Upper rim pinch,top,0.15,10,miss,,miss,7.5,0,0.21438308333333334,0.24,181.6,miss,7.5,0,0.21565991666666665,0.29,181.5
+P118,huro,dex3,Upper rim pinch,top,0.35,-10,miss,,miss,7.5,0,0.18595316666666664,0.25,179.9,miss,7.4,0,0.18584225,0.27,180.2
+P118,huro,dex3,Upper rim pinch,top,0.35,0,miss,,miss,8.2,0,0.18595316666666664,0.26,181.0,miss,8.1,0,0.18584225,0.26,180.7
+P118,huro,dex3,Upper rim pinch,top,0.35,10,miss,,miss,8.0,0,0.20856249999999998,0.34,181.9,miss,7.9,0,0.21033374999999999,0.28,181.5
+P118,huro,dex3,Upper rim pinch,top,0.65,-10,unsettled,,unsettled,105.8,140,0.17392300000000002,0.25,11.0,unsettled,105.9,140,0.17383883333333336,0.27,11.0
+P118,huro,dex3,Upper rim pinch,top,0.65,0,stack,,stack,104.5,140,0.18663025,0.26,0.4,stack,104.8,140,0.17380183333333332,0.26,0.9
+P118,huro,dex3,Upper rim pinch,top,0.65,10,slip,,slip,66.5,0,0.2056241666666667,0.3,160.3,slip,78.0,0,0.2088645,0.28,155.9
+P118,huro,dex3,Midwall opposition,top,0.15,-10,slip,,slip,104.9,57,0.19402391666666666,0.23,103.0,slip,105.1,73,0.19847925,0.18,334.0
+P118,huro,dex3,Midwall opposition,top,0.15,0,slip,,slip,103.2,45,0.19958483333333332,0.24,212.9,slip,104.0,66,0.2123205,0.22,261.0
+P118,huro,dex3,Midwall opposition,top,0.15,10,slip,,slip,72.4,0,0.2049235,0.28,185.3,slip,74.6,0,0.20780966666666667,0.25,158.5
+P118,huro,dex3,Midwall opposition,top,0.35,-10,unsettled,,unsettled,106.0,140,0.17540958333333334,0.23,12.6,unsettled,106.1,140,0.17503291666666665,0.19,12.7
+P118,huro,dex3,Midwall opposition,top,0.35,0,stack,,stack,104.8,140,0.17414174999999998,0.24,0.9,stack,105.0,140,0.17422908333333334,0.21,0.9
+P118,huro,dex3,Midwall opposition,top,0.35,10,unsettled,,unsettled,104.5,140,0.17170300000000002,0.27,9.7,unsettled,104.9,140,0.17160908333333333,0.26,9.7
+P118,huro,dex3,Midwall opposition,top,0.65,-10,unsettled,,unsettled,106.2,140,0.17480291666666667,0.23,13.0,unsettled,106.2,140,0.17455866666666667,0.19,13.0
+P118,huro,dex3,Midwall opposition,top,0.65,0,stack,,stack,105.5,140,0.1736990833333333,0.21,1.9,stack,105.5,140,0.17362591666666669,0.2,1.9
+P118,huro,dex3,Midwall opposition,top,0.65,10,unsettled,,unsettled,105.5,140,0.17214583333333333,0.23,9.5,unsettled,105.5,140,0.17196666666666668,0.22,9.4
+P118,huro,dex3,Low wall opposition,top,0.15,-10,unsettled,,unsettled,106.2,140,0.17665966666666666,0.15,8.6,unsettled,106.2,140,0.1767554166666667,0.19,8.6
+P118,huro,dex3,Low wall opposition,top,0.15,0,stack,,stack,106.8,140,0.17674416666666667,0.23,4.5,stack,106.9,140,0.176705,0.3,4.5
+P118,huro,dex3,Low wall opposition,top,0.15,10,unsettled,,unsettled,107.4,140,0.1748809166666667,0.22,10.8,unsettled,107.5,140,0.17488841666666666,0.25,10.3
+P118,huro,dex3,Low wall opposition,top,0.35,-10,unsettled,,unsettled,105.2,140,0.17738125000000002,0.15,10.4,unsettled,105.2,140,0.1770725,0.19,10.3
+P118,huro,dex3,Low wall opposition,top,0.35,0,stack,,stack,104.3,140,0.17656583333333334,0.24,0.8,stack,104.2,140,0.17633316666666665,0.23,0.8
+P118,huro,dex3,Low wall opposition,top,0.35,10,unsettled,,unsettled,105.8,140,0.17553725,0.17,9.6,unsettled,105.4,140,0.17446808333333333,0.21,9.9
+P118,huro,dex3,Low wall opposition,top,0.65,-10,unsettled,,unsettled,105.4,140,0.17399925000000002,0.16,10.6,unsettled,105.6,140,0.17377325,0.2,10.3
+P118,huro,dex3,Low wall opposition,top,0.65,0,stack,,stack,103.8,140,0.17534233333333335,0.19,0.6,stack,103.9,140,0.17506258333333333,0.28,0.6
+P118,huro,dex3,Low wall opposition,top,0.65,10,unsettled,,unsettled,104.4,140,0.17368141666666667,0.18,9.5,unsettled,104.4,140,0.17338891666666667,0.23,9.6
+P118,huro,brainco,Upper rim pinch,top,0.15,-10,miss,,miss,3.7,0,0.7620110204981265,0.2,163.4,miss,3.6,0,0.7615283226801852,0.2,163.4
+P118,huro,brainco,Upper rim pinch,top,0.15,0,miss,,miss,0.3,0,0.7620110204981265,0.1,164.3,miss,0.3,0,0.7615283226801852,0.12,164.3
+P118,huro,brainco,Upper rim pinch,top,0.15,10,miss,,miss,0.0,0,0.7620110204981265,0.03,168.1,miss,0.0,0,0.7615283226801852,0.02,168.2
+P118,huro,brainco,Upper rim pinch,top,0.35,-10,miss,,miss,3.9,0,0.7620110204981265,0.2,164.2,miss,3.8,0,0.7615283226801852,0.21,164.5
+P118,huro,brainco,Upper rim pinch,top,0.35,0,miss,,miss,2.2,0,0.7620110204981265,0.15,163.4,miss,1.9,0,0.7615283226801852,0.14,163.3
+P118,huro,brainco,Upper rim pinch,top,0.35,10,miss,,miss,0.1,0,0.7620110204981265,0.03,167.3,miss,0.0,0,0.7615283226801852,0.02,167.3
+P118,huro,brainco,Upper rim pinch,top,0.65,-10,miss,,miss,4.3,0,0.7620110204981265,0.22,165.3,miss,4.1,0,0.7615283226801852,0.18,164.9
+P118,huro,brainco,Upper rim pinch,top,0.65,0,miss,,miss,2.6,0,0.7620110204981265,0.13,163.7,miss,2.5,0,0.7615283226801852,0.14,163.7
+P118,huro,brainco,Upper rim pinch,top,0.65,10,miss,,miss,0.1,0,0.7620110204981265,0.03,166.7,miss,0.1,0,0.7615283226801852,0.02,166.6
+P118,huro,brainco,Midwall opposition,top,0.15,-10,slip,,slip,104.5,74,0.7620110204981265,0.2,101.6,slip,104.6,103,0.7615283226801852,0.21,396.5
+P118,huro,brainco,Midwall opposition,top,0.15,0,miss,,miss,1.0,0,0.7620110204981265,0.2,166.9,miss,0.9,0,0.7615283226801852,0.17,166.9
+P118,huro,brainco,Midwall opposition,top,0.15,10,miss,,miss,0.3,0,0.7620110204981265,0.1,173.2,miss,0.2,0,0.7615283226801852,0.12,173.0
+P118,huro,brainco,Midwall opposition,top,0.35,-10,review,Joint speed,slip,102.0,72,0.7620110204981265,0.22,406.4,unsettled,102.7,140,1.1830152082874148,0.38,68.8
+P118,huro,brainco,Midwall opposition,top,0.35,0,miss,,miss,8.9,0,0.7620110204981265,0.17,166.3,miss,8.6,0,0.7615283226801852,0.17,163.7
+P118,huro,brainco,Midwall opposition,top,0.35,10,miss,,miss,1.2,0,0.7620110204981265,0.12,171.0,miss,0.6,0,0.7615283226801852,0.11,171.0
+P118,huro,brainco,Midwall opposition,top,0.65,-10,unsettled,,unsettled,103.7,139,0.7620096980383513,0.23,15.6,unsettled,103.7,140,0.7615252369407097,0.23,15.8
+P118,huro,brainco,Midwall opposition,top,0.65,0,slip,,slip,44.5,0,0.7620110204981265,0.17,85.0,slip,54.1,0,0.7615283226801852,0.17,156.2
+P118,huro,brainco,Midwall opposition,top,0.65,10,miss,,miss,3.9,0,0.7620110204981265,0.14,169.1,miss,3.6,0,0.7615283226801852,0.13,169.6
+P118,huro,brainco,Low wall opposition,top,0.15,-10,unsettled,,unsettled,101.0,140,0.7620965395635882,0.23,10.0,unsettled,100.9,140,0.7615613841745648,0.24,11.0
+P118,huro,brainco,Low wall opposition,top,0.15,0,miss,,miss,7.6,0,0.7620110204981265,0.15,163.4,miss,7.8,0,0.7615283226801852,0.12,165.3
+P118,huro,brainco,Low wall opposition,top,0.15,10,miss,,miss,0.5,0,0.7620110204981265,0.06,173.7,miss,0.6,0,0.7615283226801852,0.09,173.7
+P118,huro,brainco,Low wall opposition,top,0.35,-10,unsettled,,unsettled,100.5,140,0.761992065241349,0.26,14.5,unsettled,101.3,140,0.7616200132245978,0.24,14.1
+P118,huro,brainco,Low wall opposition,top,0.35,0,slip,,slip,61.5,0,0.7620110204981265,0.18,113.4,slip,68.2,0,0.7615283226801852,0.17,108.7
+P118,huro,brainco,Low wall opposition,top,0.35,10,miss,,miss,1.0,0,0.7620110204981265,0.13,173.4,miss,1.0,0,0.7615283226801852,0.13,173.3
+P118,huro,brainco,Low wall opposition,top,0.65,-10,review,Joint speed,unsettled,103.1,140,1.148314824329131,0.25,15.0,unsettled,103.5,140,0.7615243553008597,0.24,15.2
+P118,huro,brainco,Low wall opposition,top,0.65,0,review,Joint speed,slip,101.0,128,1.0307655218748766,0.18,10.3,unsettled,101.7,140,0.7615195062816839,0.18,9.6
+P118,huro,brainco,Low wall opposition,top,0.65,10,miss,,miss,5.8,0,0.7620110204981265,0.16,169.5,miss,6.0,0,0.7615283226801852,0.14,169.5
+P010,fixed,dex1,Neck pinch,top,0.15,-10,miss,,miss,0.0,0,0.8327241127208604,0.4742249929166068,240.21,miss,0.0,0,0.8323666391619492,0.47181991820427627,240.21
+P010,fixed,dex1,Neck pinch,top,0.15,0,miss,,miss,0.0,0,0.8327899006219789,0.4658676497779638,240.0,miss,0.0,0,0.8325852766717429,0.463489804419294,240.0
+P010,fixed,dex1,Neck pinch,top,0.15,10,miss,,miss,0.0,0,0.8327341453400934,0.4542501872652496,240.21,miss,0.0,0,0.8324328836329007,0.453352797349206,240.21
+P010,fixed,dex1,Neck pinch,top,0.35,-10,miss,,miss,0.0,0,0.8329109904227147,0.4737802152720031,240.21,miss,0.0,0,0.8324525516847253,0.47092386380409723,240.21
+P010,fixed,dex1,Neck pinch,top,0.35,0,miss,,miss,0.0,0,0.83277730383225,0.4650586652836811,240.0,miss,0.0,0,0.8324539761543001,0.4647901141147118,240.0
+P010,fixed,dex1,Neck pinch,top,0.35,10,miss,,miss,0.0,0,0.8327187164234426,0.45377118250467113,240.21,miss,0.0,0,0.8324726200943592,0.4541875117165542,240.21
+P010,fixed,dex1,Neck pinch,top,0.65,-10,miss,,miss,0.0,0,0.8328355233413434,0.4716508005377388,240.21,miss,0.0,0,0.8324037695071274,0.4713576655455701,240.21
+P010,fixed,dex1,Neck pinch,top,0.65,0,miss,,miss,0.0,0,0.832694627550287,0.4658774069600261,240.0,miss,0.0,0,0.8324585456932978,0.4645791570644945,240.0
+P010,fixed,dex1,Neck pinch,top,0.65,10,miss,,miss,0.0,0,0.8328526861479509,0.4540673470655468,240.21,miss,0.0,0,0.8323818576780656,0.4532419563663695,240.21
+P010,fixed,dex1,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.008168836356120037,0.7256586413126899,240.21,blocked,0.0,0,0.008424843944425421,0.7165618124121443,240.21
+P010,fixed,dex1,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.0023877129504288235,0.7212055064176904,240.0,blocked,0.0,0,0.0025595301815303294,0.7132723513644268,240.0
+P010,fixed,dex1,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.0007341864178764472,0.7120095011188288,240.21,blocked,0.0,0,0.0006719716209563671,0.7035419913190588,240.21
+P010,fixed,dex1,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.008212789730465063,0.724310000432662,240.21,blocked,0.0,0,0.00818963954750405,0.7197433305451996,240.21
+P010,fixed,dex1,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.002445422923047655,0.7233707115404965,240.0,blocked,0.0,0,0.002962031848016206,0.7140640952988409,240.0
+P010,fixed,dex1,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.0005827844896491033,0.7106072016802045,240.21,blocked,0.0,0,0.0006356706319442687,0.7033410237359283,240.21
+P010,fixed,dex1,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.00840389256984716,0.7267659923108095,240.21,blocked,0.0,0,0.008377497721827307,0.7184283742603405,240.21
+P010,fixed,dex1,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.002582857659771985,0.7147387424094065,240.0,blocked,0.0,0,0.00247496292751123,0.7120222154548572,240.0
+P010,fixed,dex1,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.0006476098586455214,0.7101309523633326,240.21,blocked,0.0,0,0.0005373234778777357,0.7016933517278745,240.21
+P010,fixed,dex1,Side squeeze,left,0.15,-10,miss,,miss,0.01,0,0.6487828689698268,0.5804655298910998,83.52,miss,0.0,0,0.6512390453770633,0.5577354596325919,80.01
+P010,fixed,dex1,Side squeeze,left,0.15,0,miss,,miss,0.01,0,0.9736762301042782,0.5797501403668509,83.14,miss,0.02,0,0.963651571359196,0.5637343678071822,82.65
+P010,fixed,dex1,Side squeeze,left,0.15,10,miss,,miss,0.01,0,0.6480674313941385,0.5761940878807491,81.51,miss,0.01,0,0.6407494084561645,0.5644525747145718,83.04
+P010,fixed,dex1,Side squeeze,left,0.35,-10,miss,,miss,0.0,0,0.7447593134046394,0.5842734722693347,82.71,miss,0.01,0,0.7365009782315891,0.5730892617510277,83.9
+P010,fixed,dex1,Side squeeze,left,0.35,0,review,Joint speed,miss,0.02,0,1.234435681640469,0.5948727774184847,87.81,miss,0.01,0,1.2219747585206708,0.5791757554222629,88.21
+P010,fixed,dex1,Side squeeze,left,0.35,10,miss,,miss,0.01,0,0.7263109223381816,0.5860015274540716,92.34,miss,0.01,0,0.7187659592040826,0.7015978336361144,82.82
+P010,fixed,dex1,Side squeeze,left,0.65,-10,review,Joint speed,miss,0.18,0,1.1996562312667733,0.5799095078670471,94.09,miss,0.06,0,1.160601499043098,0.31619317344045766,125.77
+P010,fixed,dex1,Side squeeze,left,0.65,0,review,Joint speed,slip,58.36,0,1.2724651105652764,0.1105743837024748,244.28,slip,71.43,0,1.2494709474974466,0.11058623011632411,216.59
+P010,fixed,dex1,Side squeeze,left,0.65,10,review,Joint speed,miss,0.11,0,1.1800798545655078,0.9374768241840995,87.17,miss,0.09,0,1.1648228623127432,0.4458324633784802,53.94
+P010,fixed,dex3,Neck pinch,top,0.15,-10,review,Timestep disagreement,unsettled,105.2,160,0.22280759024838634,1.1696334790930432,51.08,placed,104.51,160,0.22380220244478435,1.0037439870658118,23.22
+P010,fixed,dex3,Neck pinch,top,0.15,0,review,Timestep disagreement,placed,105.65,160,0.2149636198699237,0.5951033319562614,16.57,unsettled,105.51,160,0.21485187010656567,0.693224781729087,42.81
+P010,fixed,dex3,Neck pinch,top,0.15,10,placed,,placed,105.61,160,0.21489568324155664,0.4703404004421239,18.77,placed,105.46,160,0.2148180969364194,0.47590944063005014,10.38
+P010,fixed,dex3,Neck pinch,top,0.35,-10,unsettled,,unsettled,104.58,160,0.22036516649742002,0.8264885507409873,32.63,unsettled,104.2,160,0.2183918556850961,0.8377878951681597,31.49
+P010,fixed,dex3,Neck pinch,top,0.35,0,unsettled,,unsettled,102.09,160,0.2462391698989156,0.7496714661156083,35.11,unsettled,101.09,160,0.24198928509496406,0.9182100768554269,34.73
+P010,fixed,dex3,Neck pinch,top,0.35,10,unsettled,,unsettled,105.77,160,0.21488702750511887,0.48924292763462124,35.13,unsettled,105.56,160,0.21478580561120655,0.616252733122052,31.69
+P010,fixed,dex3,Neck pinch,top,0.65,-10,review,Timestep disagreement,placed,102.98,160,0.3990315176212073,0.7019928535416353,23.21,unsettled,103.23,160,0.45007670105528963,0.7680585922570152,29.53
+P010,fixed,dex3,Neck pinch,top,0.65,0,unsettled,,unsettled,102.4,160,0.36890765678839754,1.065588181781324,18.26,unsettled,102.56,160,0.4391439046298456,0.7322290534605642,25.98
+P010,fixed,dex3,Neck pinch,top,0.65,10,review,Timestep disagreement,unsettled,105.89,160,0.2149267840945879,0.4370526025291324,29.16,placed,105.69,160,0.2147937799528492,0.47062531064771185,22.91
+P010,fixed,dex3,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.06545506349346644,0.83636781748942,239.38,blocked,0.0,0,0.06606909586591736,0.7609795277527188,239.68
+P010,fixed,dex3,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.06545506349346644,0.9526019889441449,240.05,blocked,0.0,0,0.06606909586591736,0.8938462735891654,240.05
+P010,fixed,dex3,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.06545506349346644,0.7644391396459894,240.21,blocked,0.0,0,0.06606909586591736,0.7603311688770197,240.21
+P010,fixed,dex3,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.06545506349346644,0.9088236868470346,240.25,blocked,0.0,0,0.06606909586591736,0.8842765654703991,240.21
+P010,fixed,dex3,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.06545506349346644,0.8936186674768254,239.99,blocked,0.0,0,0.06606909586591736,0.8955704673691894,239.99
+P010,fixed,dex3,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.06545506349346644,0.7365245967770059,240.21,blocked,0.0,0,0.06606909586591736,0.7445122181457673,240.21
+P010,fixed,dex3,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.06545506349346644,0.9037041536105871,240.17,blocked,0.0,0,0.06606909586591736,0.890954689338984,240.28
+P010,fixed,dex3,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.06545506349346644,0.9158919964459024,239.99,blocked,0.0,0,0.06606909586591736,0.8968230364512157,239.99
+P010,fixed,dex3,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.06545506349346644,1.0152504728050542,240.21,blocked,0.0,0,0.06606909586591736,0.9614604502185524,240.21
+P010,fixed,dex3,Side squeeze,left,0.15,-10,miss,,miss,0.01,0,0.1401787876945017,0.5512714843886566,107.46,miss,0.01,0,0.1403206596206203,0.47568696566575264,98.23
+P010,fixed,dex3,Side squeeze,left,0.15,0,miss,,miss,0.06,0,0.13864235563797736,0.5066434485636879,173.63,miss,0.11,0,0.13927680315239122,0.5555779630385397,152.93
+P010,fixed,dex3,Side squeeze,left,0.15,10,miss,,miss,0.0,0,0.14562393448691785,0.3600065363488574,181.97,miss,0.01,0,0.14516251607451058,0.5437545613640787,108.31
+P010,fixed,dex3,Side squeeze,left,0.35,-10,miss,,miss,0.01,0,0.14463343333969006,0.47079184161887966,139.9,miss,0.02,0,0.14315999218507605,0.5348449125565438,68.74
+P010,fixed,dex3,Side squeeze,left,0.35,0,miss,,miss,0.04,0,0.14034599801439487,0.5256298929791956,35.02,miss,0.08,0,0.1406442306222118,0.8222419243914943,73.65
+P010,fixed,dex3,Side squeeze,left,0.35,10,miss,,miss,0.02,0,0.1459737936282033,0.25465833032148844,57.3,miss,0.04,0,0.1467596490856268,0.8923752389333728,105.62
+P010,fixed,dex3,Side squeeze,left,0.65,-10,review,Joint speed,miss,0.24,0,1.6193042771845894,0.8928835374383286,116.08,miss,0.15,0,1.6045877187681918,0.8890801060014798,113.04
+P010,fixed,dex3,Side squeeze,left,0.65,0,miss,,miss,6.61,0,0.21509617443478504,0.24999064063984944,143.5,miss,5.77,0,0.20877966642976561,0.3234706511214703,144.04
+P010,fixed,dex3,Side squeeze,left,0.65,10,review,Joint speed,miss,0.04,0,1.7050070449786345,0.9026479608488195,135.34,miss,0.13,0,1.601227057959198,0.8787405739178149,122.11
+P010,fixed,brainco,Neck pinch,top,0.15,-10,review,Joint speed,unsettled,97.72,160,1.23872756034754,0.8876374404014324,38.4,unsettled,97.65,160,0.9939437037655499,0.8712063258087641,44.77
+P010,fixed,brainco,Neck pinch,top,0.15,0,review,Joint speed,unsettled,97.09,160,1.640011109052456,1.6909556909153785,66.52,unsettled,97.67,160,1.3928603005562836,1.4071735658408235,77.5
+P010,fixed,brainco,Neck pinch,top,0.15,10,blocked,,blocked,0.0,0,0.09494544172605837,0.5467130648774696,240.18,blocked,0.0,0,0.09877135430728927,0.5355216360282635,240.23
+P010,fixed,brainco,Neck pinch,top,0.35,-10,unsettled,,unsettled,98.15,160,0.9937718139376491,1.1386958642027902,64.9,unsettled,99.21,160,0.9939372715495829,1.114293849342972,40.83
+P010,fixed,brainco,Neck pinch,top,0.35,0,review,Joint speed,unsettled,97.95,160,1.1275072896327967,1.1471807842675807,49.56,unsettled,98.66,160,1.0709048508755565,1.229996291414127,48.69
+P010,fixed,brainco,Neck pinch,top,0.35,10,blocked,,blocked,0.0,0,0.012302446818810405,0.7084794588591401,240.38,blocked,0.0,0,0.012335075668929303,0.7025619506391505,240.4
+P010,fixed,brainco,Neck pinch,top,0.65,-10,unsettled,,unsettled,102.94,160,0.9937696283997804,0.8248004165428082,44.84,unsettled,103.35,160,0.9939360283129658,0.751225132243594,39.02
+P010,fixed,brainco,Neck pinch,top,0.65,0,unsettled,,unsettled,102.42,160,0.9937653561810714,0.9309647988141693,57.19,unsettled,102.84,160,0.9939330194021634,0.896532748900694,27.69
+P010,fixed,brainco,Neck pinch,top,0.65,10,blocked,,blocked,0.0,0,0.016120013694479934,0.7517129407668721,240.11,blocked,0.0,0,0.012689520185845597,0.745956500983812,240.11
+P010,fixed,brainco,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.5191511388365636,1.1639492894215184,240.11,blocked,0.0,0,0.5642009856513962,1.1486001398846302,240.1
+P010,fixed,brainco,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.022764879566007576,0.9788320480603524,240.1,blocked,0.0,0,0.022730624773588046,0.9212659933757358,240.1
+P010,fixed,brainco,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.2283101368420065,0.6626501666049617,240.2,blocked,0.0,0,0.2729817722697182,0.7090562576971657,240.21
+P010,fixed,brainco,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.2649945099958981,0.8496472951812781,240.22,blocked,0.0,0,0.2978905482557075,0.8618168298624174,240.21
+P010,fixed,brainco,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.0186772922464945,1.145624915612306,239.71,blocked,0.0,0,0.02093777246265367,1.1524990366693717,239.82
+P010,fixed,brainco,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.017885018176372336,0.8265097488474777,240.47,blocked,0.0,0,0.019202107481502667,0.8099321174743179,240.4
+P010,fixed,brainco,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.18148911190993358,0.9439770308345196,240.22,blocked,0.0,0,0.18197791255746892,0.936517322321617,240.22
+P010,fixed,brainco,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.01875511238172089,1.1548151284787742,239.81,blocked,0.0,0,0.02129316859870984,1.1450970035178667,239.98
+P010,fixed,brainco,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.01788708749910709,0.8244273735215584,240.46,blocked,0.0,0,0.018887677456926447,0.8093801188001305,240.34
+P010,fixed,brainco,Side squeeze,left,0.15,-10,miss,,miss,0.01,0,0.8251970489323062,0.6624025936284853,90.14,miss,0.0,0,0.8248932815070981,0.712469799223568,93.87
+P010,fixed,brainco,Side squeeze,left,0.15,0,miss,,miss,0.07,0,0.8252422238981708,0.5120921687968665,261.47,miss,0.02,0,0.8248887170642822,0.6002950122065314,84.82
+P010,fixed,brainco,Side squeeze,left,0.15,10,review,Timestep disagreement,miss,0.03,0,0.8330485453956814,0.5280277814326283,86.02,overlap,0.0,0,0.8319924186990216,2.8048696411040575,206.74
+P010,fixed,brainco,Side squeeze,left,0.35,-10,miss,,miss,0.02,0,0.8252095365762397,0.36308473010373177,83.22,miss,0.01,0,0.8249067825782892,0.48849760263150216,83.43
+P010,fixed,brainco,Side squeeze,left,0.35,0,miss,,miss,0.08,0,0.82524235710265,0.784607967958734,192.24,miss,0.3,0,0.8428916613766808,0.8698036201030949,146.3
+P010,fixed,brainco,Side squeeze,left,0.35,10,miss,,miss,0.02,0,0.8431336758496417,0.5796382821755152,84.97,miss,0.0,0,0.8371892414113383,0.5755071821269474,81.16
+P010,fixed,brainco,Side squeeze,left,0.65,-10,miss,,miss,0.05,0,0.8252415551656337,0.551974897620887,80.29,miss,0.01,0,0.8248940874948736,0.7505748999204112,84.48
+P010,fixed,brainco,Side squeeze,left,0.65,0,miss,,miss,0.05,0,0.8252037277038187,0.42296900227834433,81.19,miss,0.0,0,0.8248640511682543,0.6984609066612396,77.19
+P010,fixed,brainco,Side squeeze,left,0.65,10,miss,,miss,0.02,0,0.8761019266394586,0.6865926359287732,77.12,miss,0.0,0,0.8559638748343456,0.3037949277803272,76.24
+P010,contact,dex1,Neck pinch,top,0.15,-10,miss,,miss,0.0,0,0.809837693598236,0.0,240.21,miss,0.0,0,0.808336085874985,0.0,240.21
+P010,contact,dex1,Neck pinch,top,0.15,0,miss,,miss,0.0,0,0.809837693598236,0.0,240.0,miss,0.0,0,0.808336085874985,0.0,240.0
+P010,contact,dex1,Neck pinch,top,0.15,10,miss,,miss,0.0,0,0.809837693598236,0.0,240.21,miss,0.0,0,0.808336085874985,0.0,240.21
+P010,contact,dex1,Neck pinch,top,0.35,-10,miss,,miss,0.0,0,0.8096985368282478,0.0,240.21,miss,0.0,0,0.808336085874985,0.0,240.21
+P010,contact,dex1,Neck pinch,top,0.35,0,miss,,miss,0.0,0,0.8096985368282478,0.0,240.0,miss,0.0,0,0.808336085874985,0.0,240.0
+P010,contact,dex1,Neck pinch,top,0.35,10,miss,,miss,0.0,0,0.8096985368282478,0.0,240.21,miss,0.0,0,0.808336085874985,0.0,240.21
+P010,contact,dex1,Neck pinch,top,0.65,-10,miss,,miss,0.0,0,0.8095105951312648,0.0,240.21,miss,0.0,0,0.808336085874985,0.0,240.21
+P010,contact,dex1,Neck pinch,top,0.65,0,miss,,miss,0.0,0,0.8095105951312648,0.0,240.0,miss,0.0,0,0.808336085874985,0.0,240.0
+P010,contact,dex1,Neck pinch,top,0.65,10,miss,,miss,0.0,0,0.8095105951312648,0.0,240.21,miss,0.0,0,0.808336085874985,0.0,240.21
+P010,contact,dex1,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.007928282815779753,0.7496058712256916,240.21,blocked,0.0,0,0.007144767560487411,0.7273563058689004,240.21
+P010,contact,dex1,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.0023528186022319024,0.74522763004792,240.0,blocked,0.0,0,0.0025146786649301776,0.7173205958025975,240.0
+P010,contact,dex1,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.0005616534425819813,0.7344782435019815,240.21,blocked,0.0,0,0.0006450908562601647,0.7054846002384507,240.21
+P010,contact,dex1,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.008003188488500661,0.7501618417324353,240.21,blocked,0.0,0,0.006914646723489256,0.7236451095465913,240.21
+P010,contact,dex1,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.002599794042965908,0.7452364086577591,240.0,blocked,0.0,0,0.0024492042062150936,0.7192465160302831,240.0
+P010,contact,dex1,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.00034455869052940077,0.7300565225943935,240.21,blocked,0.0,0,0.0005297644177014695,0.7039529427638214,240.21
+P010,contact,dex1,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.007780999146653436,0.7575432992292265,240.21,blocked,0.0,0,0.007057390251766799,0.7222120974541025,240.21
+P010,contact,dex1,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.0028308775038531644,0.7439532310671316,240.0,blocked,0.0,0,0.0026662650178853552,0.7183457996996513,240.0
+P010,contact,dex1,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.0008652502277635034,0.7371065433671743,240.21,blocked,0.0,0,0.0006139320515813948,0.7054260182826089,240.21
+P010,contact,dex1,Side squeeze,left,0.15,-10,miss,,miss,0.01,0,0.22526539339098114,0.6190924528400052,82.36,miss,0.0,0,0.2247819249133336,0.5540671496544795,83.53
+P010,contact,dex1,Side squeeze,left,0.15,0,miss,,miss,0.02,0,0.34299233980110455,0.5652157130805473,82.49,miss,0.01,0,0.31672344002557934,0.5539271589296232,82.6
+P010,contact,dex1,Side squeeze,left,0.15,10,miss,,miss,0.02,0,0.22518442115097034,0.566634168007726,83.25,miss,0.0,0,0.22509183442576713,0.5551751370895336,84.33
+P010,contact,dex1,Side squeeze,left,0.35,-10,miss,,miss,0.03,0,0.24237037651382287,0.951205032358667,84.52,miss,0.0,0,0.23244119476159708,1.0399785074951833,80.67
+P010,contact,dex1,Side squeeze,left,0.35,0,miss,,miss,0.02,0,0.5417928800224568,0.9728631788704392,82.95,miss,0.01,0,0.5303883714773249,0.9997718666440508,83.06
+P010,contact,dex1,Side squeeze,left,0.35,10,miss,,miss,0.03,0,0.2423198738756244,0.988837083496416,82.45,miss,0.0,0,0.23470366152869335,1.0140836855732045,82.44
+P010,contact,dex1,Side squeeze,left,0.65,-10,miss,,miss,1.44,0,0.2662632229412514,1.0531166744225564,159.37,miss,0.59,0,0.2455110052870707,1.0589794220521083,157.07
+P010,contact,dex1,Side squeeze,left,0.65,0,miss,,miss,1.8,0,0.9494873986908278,0.10508432266179255,140.8,miss,1.68,0,0.8454131795225437,0.10506644400337976,147.14
+P010,contact,dex1,Side squeeze,left,0.65,10,miss,,miss,2.08,0,0.26563957026819696,1.0539599688755639,161.79,miss,0.39,0,0.23872777620586907,1.0485490274103433,157.93
+P010,contact,dex3,Neck pinch,top,0.15,-10,unsettled,,unsettled,85.78,160,0.19754873576487367,0.8689463352109228,59.95,unsettled,85.44,160,0.19683334804356423,0.695565461483358,45.92
+P010,contact,dex3,Neck pinch,top,0.15,0,review,Timestep disagreement,placed,89.02,160,0.19031218579553935,0.5146864197144729,18.6,unsettled,95.64,158,0.33620835254648723,1.07632713213513,28.47
+P010,contact,dex3,Neck pinch,top,0.15,10,unsettled,,unsettled,92.62,159,0.19048339756096455,0.5309670490328549,30.79,unsettled,92.7,159,0.19037650530624964,0.4404446525065336,26.76
+P010,contact,dex3,Neck pinch,top,0.35,-10,unsettled,,unsettled,98.08,160,0.36877819652727534,1.0783741221075989,49.63,unsettled,97.29,160,0.38689211861758327,1.0107588023333265,50.9
+P010,contact,dex3,Neck pinch,top,0.35,0,unsettled,,unsettled,96.77,160,0.23250982985710852,0.7274675552778411,45.01,unsettled,98.44,160,0.19032288762725244,0.5717372351835329,42.15
+P010,contact,dex3,Neck pinch,top,0.35,10,unsettled,,unsettled,100.61,160,0.22064582271884114,0.46763823063092264,45.02,unsettled,100.54,160,0.19833999380541079,0.2836379855687854,45.21
+P010,contact,dex3,Neck pinch,top,0.65,-10,unsettled,,unsettled,102.0,160,0.3167067930865745,0.5060103766105167,48.37,unsettled,101.95,160,0.3105752832038476,0.561673083465585,48.63
+P010,contact,dex3,Neck pinch,top,0.65,0,unsettled,,unsettled,99.06,160,0.19054058347797173,0.685361501492315,37.41,unsettled,99.28,160,0.19055690239308368,0.6825936502257124,34.39
+P010,contact,dex3,Neck pinch,top,0.65,10,unsettled,,unsettled,102.43,160,0.19129203974441475,0.326711594505575,35.28,unsettled,102.3,160,0.19035663636485403,0.3139615368880735,33.65
+P010,contact,dex3,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.0654550634934664,0.9225973041364768,240.21,blocked,0.0,0,0.06606909586591737,0.86051003905667,239.58
+P010,contact,dex3,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.0654550634934664,1.0787048853897705,240.06,blocked,0.0,0,0.06606909586591737,0.9921878432957465,240.05
+P010,contact,dex3,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.0654550634934664,1.0585976819157057,240.15,blocked,0.0,0,0.06606909586591737,0.9303213639312821,240.21
+P010,contact,dex3,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.0654550634934664,0.9898830801434264,240.04,blocked,0.0,0,0.06606909586591737,0.971249047843931,240.17
+P010,contact,dex3,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.0654550634934664,1.0063219719434957,240.0,blocked,0.0,0,0.06606909586591737,0.9780524852281169,239.99
+P010,contact,dex3,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.0654550634934664,0.7996415803711903,240.21,blocked,0.0,0,0.06606909586591737,0.8623732713702698,240.19
+P010,contact,dex3,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.0654550634934664,0.9942256877681248,240.17,blocked,0.0,0,0.06606909586591737,0.9810610879043724,240.19
+P010,contact,dex3,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.0654550634934664,0.9910112001846052,239.99,blocked,0.0,0,0.06606909586591737,0.9831608720555225,239.99
+P010,contact,dex3,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.0654550634934664,0.9796549685807431,240.21,blocked,0.0,0,0.06606909586591737,0.8477457433381529,240.21
+P010,contact,dex3,Side squeeze,left,0.15,-10,miss,,miss,0.0,0,0.2583904900038991,0.12285041974629086,87.71,miss,0.0,0,0.25831552395466595,0.16538953357696728,93.72
+P010,contact,dex3,Side squeeze,left,0.15,0,miss,,miss,0.01,0,0.2583904887747617,0.19626660841583912,76.12,miss,0.0,0,0.2583155217401456,0.2083898903204432,70.68
+P010,contact,dex3,Side squeeze,left,0.15,10,miss,,miss,0.01,0,0.2583904894134413,0.15328618231938237,72.15,miss,0.01,0,0.25831552413150016,0.15817626268625784,73.09
+P010,contact,dex3,Side squeeze,left,0.35,-10,miss,,miss,0.03,0,0.25839048883945975,0.2003030832062819,84.26,miss,0.02,0,0.25831552189227375,0.1517965288313558,85.96
+P010,contact,dex3,Side squeeze,left,0.35,0,miss,,miss,0.01,0,0.25839044818861223,0.5800026741087702,87.98,miss,0.01,0,0.25831551318324414,0.19311773363144094,69.83
+P010,contact,dex3,Side squeeze,left,0.35,10,miss,,miss,0.02,0,0.25839048863591896,0.11576642061410224,65.16,miss,0.0,0,0.2583155216516989,0.12075040335122843,65.12
+P010,contact,dex3,Side squeeze,left,0.65,-10,miss,,miss,0.03,0,0.25839044443687903,0.6017508013994174,86.54,miss,0.0,0,0.25831547466897037,0.4860933812297088,86.47
+P010,contact,dex3,Side squeeze,left,0.65,0,miss,,miss,0.01,0,0.2583904883148006,0.20110640784329611,60.33,miss,0.01,0,0.2583155209702193,0.21739436270744145,60.84
+P010,contact,dex3,Side squeeze,left,0.65,10,miss,,miss,0.01,0,0.2583904882959948,0.11387961221675152,53.05,miss,0.0,0,0.25831552084445425,0.19973917464921268,53.04
+P010,contact,brainco,Neck pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.012302446818808356,1.002582608251034,240.18,blocked,0.0,0,0.012335075668929057,1.0379275209314385,240.2
+P010,contact,brainco,Neck pinch,top,0.15,0,blocked,,blocked,0.0,0,0.05773028519496916,0.6979505532012763,240.01,blocked,0.0,0,0.0846079673113689,0.6398730365695785,240.02
+P010,contact,brainco,Neck pinch,top,0.15,10,blocked,,blocked,0.0,0,0.0588686366071508,0.680586326428936,240.21,blocked,0.0,0,0.06791359760462914,0.6682950699795486,240.21
+P010,contact,brainco,Neck pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.0862969698438816,1.1416855553917264,239.41,blocked,0.0,0,0.012335075668929057,1.4457259334305068,239.48
+P010,contact,brainco,Neck pinch,top,0.35,0,blocked,,blocked,0.0,0,0.012302446818808356,0.7338638175343632,239.97,blocked,0.0,0,0.012335075668929057,0.8170041900206543,239.97
+P010,contact,brainco,Neck pinch,top,0.35,10,blocked,,blocked,0.0,0,0.06971242382883089,0.6212436536069167,240.29,blocked,0.0,0,0.08597213480719874,0.5319478429482537,240.25
+P010,contact,brainco,Neck pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.02725688879403959,0.9377715442607196,239.62,blocked,0.0,0,0.02108534350555832,1.4949974481228836,239.3
+P010,contact,brainco,Neck pinch,top,0.65,0,blocked,,blocked,0.0,0,0.012302446818808356,0.7305053584414455,239.96,blocked,0.0,0,0.012335075668929057,0.7253279294377872,239.96
+P010,contact,brainco,Neck pinch,top,0.65,10,blocked,,blocked,0.0,0,0.6923811392038511,0.81003212868256,240.19,blocked,0.0,0,0.6783177053748518,0.7959682883204898,240.19
+P010,contact,brainco,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.8087051555944571,0.5411388008132478,240.21,blocked,0.0,0,0.7786529881240751,0.5585292694431763,240.21
+P010,contact,brainco,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.024781812749500122,1.0189791859091513,240.14,blocked,0.0,0,0.037821978071956176,1.1657531916361248,240.19
+P010,contact,brainco,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.02638633834935476,1.1219356763233528,240.39,blocked,0.0,0,0.027716249138030093,1.1207354104557732,240.41
+P010,contact,brainco,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.7701057325027301,0.5568269315331882,240.21,blocked,0.0,0,0.6892176396483346,0.5456272911930201,240.21
+P010,contact,brainco,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.41409060284663346,1.2342074561713559,239.71,blocked,0.0,0,0.3944917847946691,1.2086522050990305,239.67
+P010,contact,brainco,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.021804776578213968,1.1934633264140824,240.17,blocked,0.0,0,0.022407813419896137,1.1276744210606662,240.3
+P010,contact,brainco,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.21351884566075288,1.0752466868951547,240.19,blocked,0.0,0,0.21879249709145487,1.0528101045204006,240.19
+P010,contact,brainco,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.4194470881451677,1.2098832254178744,239.83,blocked,0.0,0,0.39767512529814514,1.1835029567568456,239.83
+P010,contact,brainco,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.021113355105587164,1.0908751282807942,240.96,blocked,0.0,0,0.020882678279098118,1.0924601209439855,240.76
+P010,contact,brainco,Side squeeze,left,0.15,-10,miss,,miss,1.22,0,0.6110734733851559,1.5961084112294235,189.47,miss,0.22,0,0.6115123915810663,1.5537196479722326,177.21
+P010,contact,brainco,Side squeeze,left,0.15,0,miss,,miss,0.03,0,0.6110644533169934,0.5735826522124343,81.34,miss,0.0,0,0.6108596741734176,0.31980385370236425,82.36
+P010,contact,brainco,Side squeeze,left,0.15,10,miss,,miss,0.04,0,0.6110773029500269,0.5509372083107349,113.02,miss,0.0,0,0.6108130108957374,0.4124662068937595,94.79
+P010,contact,brainco,Side squeeze,left,0.35,-10,miss,,miss,0.01,0,0.6110733534874963,0.29023050776261444,80.23,miss,0.07,0,0.6108106572702244,0.23265526549807408,81.69
+P010,contact,brainco,Side squeeze,left,0.35,0,miss,,miss,0.01,0,0.6110732908653864,0.26424583353499276,84.76,miss,0.0,0,0.6108101666543583,0.407868334135476,84.62
+P010,contact,brainco,Side squeeze,left,0.35,10,miss,,miss,0.0,0,0.6110749429000505,0.431678267640103,82.92,miss,0.01,0,0.6108135764011169,0.4607314446370641,84.44
+P010,contact,brainco,Side squeeze,left,0.65,-10,miss,,miss,0.01,0,0.6110731879710942,0.2071953911218002,80.27,miss,0.04,0,0.6108106636999886,0.21498116828762454,81.79
+P010,contact,brainco,Side squeeze,left,0.65,0,miss,,miss,0.01,0,0.6110724874024983,0.19430565035661285,86.41,miss,0.0,0,0.6108103899005731,0.38456939637841636,81.72
+P010,contact,brainco,Side squeeze,left,0.65,10,miss,,miss,0.01,0,0.6110744766889661,0.3248481773358264,81.36,miss,0.0,0,0.6108138811352406,0.26170314008679946,88.77
+P010,huro,dex1,Neck pinch,top,0.15,-10,miss,,miss,0.0,0,0.8115138973892971,0.0,240.21,miss,0.0,0,0.8074162633215481,0.0,240.21
+P010,huro,dex1,Neck pinch,top,0.15,0,miss,,miss,0.0,0,0.8115138973892971,0.0,240.0,miss,0.0,0,0.8074162633215481,0.0,240.0
+P010,huro,dex1,Neck pinch,top,0.15,10,miss,,miss,0.0,0,0.8115138973892971,0.0,240.21,miss,0.0,0,0.8074162633215481,0.0,240.21
+P010,huro,dex1,Neck pinch,top,0.35,-10,miss,,miss,0.0,0,0.811336091830331,0.0,240.21,miss,0.0,0,0.8072648869530488,0.0,240.21
+P010,huro,dex1,Neck pinch,top,0.35,0,miss,,miss,0.0,0,0.811336091830331,0.0,240.0,miss,0.0,0,0.8072648869530488,0.0,240.0
+P010,huro,dex1,Neck pinch,top,0.35,10,miss,,miss,0.0,0,0.811336091830331,0.0,240.21,miss,0.0,0,0.8072648869530488,0.0,240.21
+P010,huro,dex1,Neck pinch,top,0.65,-10,miss,,miss,0.0,0,0.8102476425357499,0.0,240.21,miss,0.0,0,0.8071836649605615,0.0,240.21
+P010,huro,dex1,Neck pinch,top,0.65,0,miss,,miss,0.0,0,0.8102476425357499,0.0,240.0,miss,0.0,0,0.8071836649605615,0.0,240.0
+P010,huro,dex1,Neck pinch,top,0.65,10,miss,,miss,0.0,0,0.8102476425357499,0.0,240.21,miss,0.0,0,0.8071836649605615,0.0,240.21
+P010,huro,dex1,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.008853511358453471,0.7494247270701827,240.21,blocked,0.0,0,0.007832395262466233,0.7230284443552916,240.21
+P010,huro,dex1,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.0032851676879050917,0.7449047087530493,240.0,blocked,0.0,0,0.0029141406181747848,0.7179742264079049,240.0
+P010,huro,dex1,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.00036197840684650033,0.7454846963180796,240.21,blocked,0.0,0,0.0005045634943692015,0.7106749946225754,240.21
+P010,huro,dex1,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.008349736899877298,0.7547629952133229,240.21,blocked,0.0,0,0.007662065864899298,0.7260876403221729,240.21
+P010,huro,dex1,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.002689201966846176,0.7531818031844019,240.0,blocked,0.0,0,0.002791014693075964,0.7206334352881117,240.0
+P010,huro,dex1,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.0003320422265588726,0.7397012073169252,240.21,blocked,0.0,0,0.0006362792978551284,0.7105688011209721,240.21
+P010,huro,dex1,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.008105198375768544,0.7513176452412808,240.21,blocked,0.0,0,0.007801256612621833,0.7248260268530339,240.21
+P010,huro,dex1,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.0026035051278678585,0.7530767638300763,240.0,blocked,0.0,0,0.002577308133171074,0.7160809946699677,240.0
+P010,huro,dex1,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.000654978171886594,0.7401569450037916,240.21,blocked,0.0,0,0.0004305609578421254,0.7106369939687296,240.21
+P010,huro,dex1,Side squeeze,left,0.15,-10,miss,,miss,0.03,0,0.24255740194402078,0.7054741361380242,81.89,miss,0.0,0,0.23484644334924976,0.5537246319280087,82.54
+P010,huro,dex1,Side squeeze,left,0.15,0,miss,,miss,0.02,0,0.3473253989736067,0.5655398915113884,82.37,miss,0.01,0,0.33360105958582104,0.5540263680875954,82.57
+P010,huro,dex1,Side squeeze,left,0.15,10,miss,,miss,0.03,0,0.2477421317877162,0.5687283854522233,85.01,miss,0.0,0,0.24979009827785137,0.5541975555218308,83.68
+P010,huro,dex1,Side squeeze,left,0.35,-10,miss,,miss,0.03,0,0.24294635465328723,0.9893799252480133,82.46,miss,0.01,0,0.23468620918954533,1.015016530733419,82.37
+P010,huro,dex1,Side squeeze,left,0.35,0,miss,,miss,0.01,0,0.5904591149922764,0.9723816918870352,82.72,miss,0.01,0,0.5405680062016347,0.9976743550286445,83.34
+P010,huro,dex1,Side squeeze,left,0.35,10,miss,,miss,0.02,0,0.2732926422404302,0.9753083124923695,82.93,miss,0.01,0,0.25746538340887665,1.0228722024084989,82.22
+P010,huro,dex1,Side squeeze,left,0.65,-10,miss,,miss,0.56,0,0.2716731216041868,1.0568440653931195,158.97,miss,1.24,0,0.24555409204837245,1.0530867491291966,156.24
+P010,huro,dex1,Side squeeze,left,0.65,0,review,Joint speed,miss,1.66,0,1.013302714811515,0.10562542068511294,137.35,miss,1.39,0,1.0041579823105924,0.10551832163095806,144.81
+P010,huro,dex1,Side squeeze,left,0.65,10,miss,,miss,1.99,0,0.28765685834420085,1.0531288761766946,160.94,miss,0.62,0,0.2841108640645045,1.0490179219937683,156.71
+P010,huro,dex3,Neck pinch,top,0.15,-10,review,Timestep disagreement,unsettled,83.69,157,0.3285420623326973,0.7231158694823894,168.17,placed,83.68,160,0.3280347897821973,0.7896832051847544,10.54
+P010,huro,dex3,Neck pinch,top,0.15,0,unsettled,,unsettled,84.32,155,0.3235075292696569,0.6365444989610937,174.48,unsettled,84.23,156,0.4312202845508925,0.6240076044374328,154.57
+P010,huro,dex3,Neck pinch,top,0.15,10,unsettled,,unsettled,80.02,160,0.42748773557770736,0.6673886606083188,46.01,unsettled,80.49,160,0.32328556200097036,0.8667465213943909,42.29
+P010,huro,dex3,Neck pinch,top,0.35,-10,unsettled,,unsettled,93.85,160,0.39327303172295475,1.5884505496450252,92.12,unsettled,93.77,160,0.4342956825117971,1.1044239176968513,42.2
+P010,huro,dex3,Neck pinch,top,0.35,0,unsettled,,unsettled,95.58,160,0.3233217403051855,0.6173223111669272,39.57,unsettled,95.54,160,0.39136577554369506,0.49589042201142863,29.4
+P010,huro,dex3,Neck pinch,top,0.35,10,unsettled,,unsettled,87.15,160,0.5022959794097759,0.4782417699755772,50.63,unsettled,87.75,160,0.46085734513199356,0.5216745705857081,49.5
+P010,huro,dex3,Neck pinch,top,0.65,-10,unsettled,,unsettled,97.75,160,0.3498602636546799,0.7455025747027891,29.33,unsettled,98.41,160,0.388791470160299,0.650679870055002,36.06
+P010,huro,dex3,Neck pinch,top,0.65,0,review,Timestep disagreement,placed,100.71,160,0.33566495895872867,0.7686629405751194,24.2,unsettled,101.78,160,0.3231322200829623,0.8565184004011303,31.96
+P010,huro,dex3,Neck pinch,top,0.65,10,unsettled,,unsettled,99.93,160,0.44594462613078095,0.5638335812492489,45.11,unsettled,100.33,157,0.44547169869678793,0.7805853220124337,48.48
+P010,huro,dex3,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.0654550634934664,1.0093391894286772,239.94,blocked,0.0,0,0.0660690958659174,0.9590053977319298,239.5
+P010,huro,dex3,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.0654550634934664,1.1544454266711617,240.07,blocked,0.0,0,0.0660690958659174,1.1375278468848584,240.08
+P010,huro,dex3,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.0654550634934664,0.9289492828795085,240.16,blocked,0.0,0,0.0660690958659174,0.8005418962318951,240.16
+P010,huro,dex3,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.0654550634934664,0.8532078223224835,240.19,blocked,0.0,0,0.0660690958659174,0.8413616143836125,240.3
+P010,huro,dex3,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.0654550634934664,0.863657349484346,240.0,blocked,0.0,0,0.0660690958659174,0.8434031932031443,239.99
+P010,huro,dex3,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.0654550634934664,0.689802666489125,240.19,blocked,0.0,0,0.0660690958659174,0.6467635343139027,240.19
+P010,huro,dex3,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.0654550634934664,0.850680584817895,240.17,blocked,0.0,0,0.0660690958659174,0.8340445111737268,240.22
+P010,huro,dex3,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.0654550634934664,0.8625842528622641,240.0,blocked,0.0,0,0.0660690958659174,0.8485087906624647,240.0
+P010,huro,dex3,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.0654550634934664,0.6765455810617658,240.2,blocked,0.0,0,0.0660690958659174,0.6346605375574946,240.2
+P010,huro,dex3,Side squeeze,left,0.15,-10,miss,,miss,0.01,0,0.32329060867900655,0.26226575662560736,87.79,miss,0.01,0,0.32319919223092997,0.24052597473502674,87.05
+P010,huro,dex3,Side squeeze,left,0.15,0,miss,,miss,0.02,0,0.32329060955422123,0.3747842742852433,74.51,miss,0.0,0,0.3231991927559718,0.2290216403185123,75.0
+P010,huro,dex3,Side squeeze,left,0.15,10,miss,,miss,0.01,0,0.32329060890815287,0.3464569638034222,74.03,miss,0.01,0,0.32319919224202764,0.22394998614018455,78.89
+P010,huro,dex3,Side squeeze,left,0.35,-10,miss,,miss,0.01,0,0.32329060872349596,0.32646010642560425,62.77,miss,0.02,0,0.3231991922500797,0.30560606068407536,57.16
+P010,huro,dex3,Side squeeze,left,0.35,0,miss,,miss,0.01,0,0.3232906095013159,0.12870702734395867,58.4,miss,0.0,0,0.3231991930766277,0.19301562916428028,62.91
+P010,huro,dex3,Side squeeze,left,0.35,10,miss,,miss,0.02,0,0.32329060915610885,0.20924547021339873,64.55,miss,0.0,0,0.32319919228078536,0.21837748970479826,57.7
+P010,huro,dex3,Side squeeze,left,0.65,-10,miss,,miss,0.02,0,0.3232906091872538,0.3088233543316032,60.22,miss,0.0,0,0.3231991925789815,0.3368489954888519,61.95
+P010,huro,dex3,Side squeeze,left,0.65,0,miss,,miss,0.01,0,0.32329060979032154,0.24120135368999568,49.97,miss,0.01,0,0.3231991930017511,0.23319633241504656,53.84
+P010,huro,dex3,Side squeeze,left,0.65,10,miss,,miss,0.02,0,0.3232906092604734,0.20824527443433788,50.45,miss,0.01,0,0.32319919261238456,0.21470915771917956,52.56
+P010,huro,brainco,Neck pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.01230244681880832,1.0014861636609498,240.44,blocked,0.0,0,0.012335075668928797,1.063316569159231,240.06
+P010,huro,brainco,Neck pinch,top,0.15,0,blocked,,blocked,0.0,0,0.05293155750782306,0.6831339983419963,240.02,blocked,0.0,0,0.06945351917484072,0.664467496951589,240.02
+P010,huro,brainco,Neck pinch,top,0.15,10,blocked,,blocked,0.0,0,0.07616616025375443,0.6573670841033118,240.21,blocked,0.0,0,0.07085808877682376,0.6578671164226878,240.21
+P010,huro,brainco,Neck pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.07685166938548928,1.141785326354408,239.27,blocked,0.0,0,0.012824619949260326,1.4629011100727487,239.4
+P010,huro,brainco,Neck pinch,top,0.35,0,blocked,,blocked,0.0,0,0.01230244681880832,0.7335169080900837,239.97,blocked,0.0,0,0.012335075668928797,0.8152644192733222,239.97
+P010,huro,brainco,Neck pinch,top,0.35,10,blocked,,blocked,0.0,0,0.07909943821680455,0.6228590686774832,240.21,blocked,0.0,0,0.08525569610290845,0.5594218445751401,240.23
+P010,huro,brainco,Neck pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.029237218842233348,0.9341697266820075,239.49,blocked,0.0,0,0.025984779276540016,0.9664103303274441,239.7
+P010,huro,brainco,Neck pinch,top,0.65,0,blocked,,blocked,0.0,0,0.01230244681880832,0.7383128418998706,239.96,blocked,0.0,0,0.012335075668928797,0.7289500248414332,239.96
+P010,huro,brainco,Neck pinch,top,0.65,10,blocked,,blocked,0.0,0,0.6832517785886774,0.8048812932468519,240.21,blocked,0.0,0,0.6859351207026825,0.8009262382400898,240.19
+P010,huro,brainco,Shoulder squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.8727208613958476,0.386419307607279,240.21,blocked,0.0,0,0.8560881593633456,0.3607247525553491,240.21
+P010,huro,brainco,Shoulder squeeze,top,0.15,0,blocked,,blocked,0.0,0,0.03657768969128401,1.1717699510945752,240.28,blocked,0.0,0,0.02878885702414678,0.8391785233313183,240.07
+P010,huro,brainco,Shoulder squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.019443694040439878,1.0643028642531815,239.82,blocked,0.0,0,0.01988247520682708,1.0538218848821728,240.03
+P010,huro,brainco,Shoulder squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.853546832546729,0.3892419120279425,240.21,blocked,0.0,0,0.8793601785853792,0.3558399292730226,240.21
+P010,huro,brainco,Shoulder squeeze,top,0.35,0,blocked,,blocked,0.0,0,0.41017168397753423,1.1971169870421887,239.59,blocked,0.0,0,0.39111359664271206,1.199181361935326,239.73
+P010,huro,brainco,Shoulder squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.02220238791477037,1.0757181495115575,239.97,blocked,0.0,0,0.02199338649071702,1.0666934582400598,239.9
+P010,huro,brainco,Shoulder squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.21740291044247573,1.0737110388235116,240.2,blocked,0.0,0,0.22208379982220727,1.0521945793163698,240.2
+P010,huro,brainco,Shoulder squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.41971099613304935,1.221691772279205,239.77,blocked,0.0,0,0.3903626195284734,1.212833549214222,239.72
+P010,huro,brainco,Shoulder squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.019212988841466595,1.0788176735941928,240.48,blocked,0.0,0,0.021387176103666763,1.0586568740174291,240.42
+P010,huro,brainco,Side squeeze,left,0.15,-10,miss,,miss,0.01,0,0.6267052640826907,0.6591519211375054,82.51,miss,0.05,0,0.6264368193910516,0.46922269168452047,82.71
+P010,huro,brainco,Side squeeze,left,0.15,0,miss,,miss,0.01,0,0.6267087738454761,0.25293812112069014,84.49,miss,0.0,0,0.6264371140678997,0.4442466841826788,80.87
+P010,huro,brainco,Side squeeze,left,0.15,10,miss,,miss,0.0,0,0.6267046937458121,0.426437391893582,93.42,miss,0.0,0,0.6264367377267566,0.32218906850417256,92.83
+P010,huro,brainco,Side squeeze,left,0.35,-10,miss,,miss,0.03,0,0.6267050369791941,0.3047686190443736,83.59,miss,0.06,0,0.6264364985484372,0.288298511395482,82.4
+P010,huro,brainco,Side squeeze,left,0.35,0,miss,,miss,0.02,0,0.6267044928407122,0.516158336553348,80.07,miss,0.01,0,0.6264365451032748,0.44928401147429453,80.77
+P010,huro,brainco,Side squeeze,left,0.35,10,miss,,miss,0.01,0,0.6267044391663713,0.335205903962085,82.74,miss,0.01,0,0.6264368352997188,0.43612251527331364,82.71
+P010,huro,brainco,Side squeeze,left,0.65,-10,miss,,miss,0.02,0,0.6267050392619335,0.3192423786053499,80.84,miss,0.05,0,0.6264364649067465,0.29463299317307934,82.5
+P010,huro,brainco,Side squeeze,left,0.65,0,miss,,miss,0.02,0,0.6267047938789101,0.3210335569433682,84.49,miss,0.0,0,0.6264385990018613,0.2941869688396881,82.01
+P010,huro,brainco,Side squeeze,left,0.65,10,miss,,miss,0.02,0,0.6267048839643531,0.33139680817762807,81.89,miss,0.0,0,0.6264369260508921,0.3207865234848887,81.92
+P046,fixed,dex1,Lip pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.07922414331132535,0.4051528383545506,240.21,blocked,0.0,0,0.05566442610957576,0.2939371189998316,240.21
+P046,fixed,dex1,Lip pinch,top,0.15,0,review,Joint speed,miss,0.0,0,1.264699191487414,0.09747133757728357,240.0,miss,0.0,0,1.2565335757094704,0.13131761044828386,240.0
+P046,fixed,dex1,Lip pinch,top,0.15,10,blocked,,blocked,0.0,0,0.07922414331132509,0.40515283835452287,240.21,blocked,0.0,0,0.05566442610957479,0.2939371189998316,240.21
+P046,fixed,dex1,Lip pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.07922414331132596,0.4051528383545506,240.21,blocked,0.0,0,0.05566442610957554,0.2939371189998316,240.21
+P046,fixed,dex1,Lip pinch,top,0.35,0,review,Joint speed,miss,0.02,0,1.271851893841189,0.11116326361403195,240.0,miss,0.01,0,1.2555625938584882,0.13131761044827692,239.99
+P046,fixed,dex1,Lip pinch,top,0.35,10,blocked,,blocked,0.0,0,0.07922414331132493,0.40515283835452287,240.21,blocked,0.0,0,0.055664426109575026,0.2939371189998316,240.21
+P046,fixed,dex1,Lip pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.07922414331132603,0.4051528383545506,240.21,blocked,0.0,0,0.05566442610957561,0.2939371189998316,240.21
+P046,fixed,dex1,Lip pinch,top,0.65,0,review,Joint speed,slip,75.07,45,1.2589507507782165,0.10983665437273223,168.9,slip,80.81,108,1.2525113975937046,0.5241291820651122,32.2
+P046,fixed,dex1,Lip pinch,top,0.65,10,blocked,,blocked,0.0,0,0.07922414331132459,0.40515283835452287,240.21,blocked,0.0,0,0.05566442610957507,0.2939371189998316,240.21
+P046,fixed,dex1,Upper squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.0881831179125607,0.48710347762466166,240.21,blocked,0.0,0,0.09071406383136436,0.4360309792891967,240.21
+P046,fixed,dex1,Upper squeeze,top,0.15,0,review,Joint speed,miss,0.0,0,1.2571393707295537,0.09747133755247799,240.0,miss,0.0,0,1.257599320776243,0.13131761042771772,240.0
+P046,fixed,dex1,Upper squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.08818311791255795,0.48710347762466166,240.21,blocked,0.0,0,0.09071406383136436,0.43603097928922446,240.21
+P046,fixed,dex1,Upper squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.08818311791255963,0.48710347762466166,240.21,blocked,0.0,0,0.09071406383136427,0.4360309792891967,240.21
+P046,fixed,dex1,Upper squeeze,top,0.35,0,review,Joint speed,miss,0.05,0,1.2697642251480123,0.1149514849749385,240.0,miss,0.02,0,1.244230118611204,0.13131761042771772,240.01
+P046,fixed,dex1,Upper squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.08818311791255773,0.48710347762466166,240.21,blocked,0.0,0,0.09071406383136423,0.43603097928922446,240.21
+P046,fixed,dex1,Upper squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.08818311791255982,0.48710347762466166,240.21,blocked,0.0,0,0.09071406383136424,0.4360309792891967,240.21
+P046,fixed,dex1,Upper squeeze,top,0.65,0,review,Timestep disagreement,unsettled,76.79,150,0.5962757509972677,0.1820856290326606,31.04,slip,80.2,138,0.5340881121294393,0.13131761042771078,33.99
+P046,fixed,dex1,Upper squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.08818311791255841,0.48710347762466166,240.21,blocked,0.0,0,0.0907140638313641,0.43603097928922446,240.21
+P046,fixed,dex1,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.6133497442315592,0.2474997396191688,268.0,miss,0.0,0,0.5674980023712136,0.18179043288333258,268.09
+P046,fixed,dex1,Side squeeze,right,0.15,0,review,Joint speed,miss,0.0,0,1.2636999913640896,0.13893755279847195,239.94,miss,0.0,0,1.2608869865685997,0.13131760387579916,239.92
+P046,fixed,dex1,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.6133497351087386,0.24749983898824626,268.0,miss,0.0,0,0.5674980004675271,0.1817905322534859,268.09
+P046,fixed,dex1,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.671356509271579,0.2587267710793974,266.98,miss,0.0,0,0.6319245269911844,0.19612363070923822,267.01
+P046,fixed,dex1,Side squeeze,right,0.35,0,review,Joint speed,miss,0.01,0,1.268042242460834,0.15423978544197472,232.69,miss,0.01,0,1.2483138911794138,0.1313176036742112,227.38
+P046,fixed,dex1,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.671356508868522,0.2587268706141082,266.98,miss,0.0,0,0.631924524966439,0.19612373052246398,267.01
+P046,fixed,dex1,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.7739466057149474,0.2632306874777039,266.89,miss,0.0,0,0.7572237066301493,0.21002948847375338,267.07
+P046,fixed,dex1,Side squeeze,right,0.65,0,review,Joint speed,slip,38.9,80,1.2708923754933081,0.3310152412928618,66.14,slip,41.85,117,1.253815118642327,0.6281057570657658,45.03
+P046,fixed,dex1,Side squeeze,right,0.65,10,miss,,miss,0.0,0,0.7739466013998508,0.263230786698789,266.89,miss,0.0,0,0.7572237014898227,0.21002940719604424,267.07
+P046,fixed,dex3,Lip pinch,top,0.15,-10,miss,,miss,0.0,0,0.24129438542760098,0.3809598923651177,240.2,miss,0.0,0,0.23798280796777369,0.31064137019140853,240.2
+P046,fixed,dex3,Lip pinch,top,0.15,0,miss,,miss,0.0,0,0.26508073726013154,0.24637037076387305,240.0,miss,0.0,0,0.2646677163116668,0.26914345473428264,239.99
+P046,fixed,dex3,Lip pinch,top,0.15,10,miss,,miss,0.0,0,0.26247524877172773,0.25390503425675004,240.19,miss,0.0,0,0.262285822024858,0.34382688126004507,240.2
+P046,fixed,dex3,Lip pinch,top,0.35,-10,miss,,miss,19.03,0,0.30906278927742226,0.3349098833613247,240.21,miss,17.95,0,0.30725009285087435,0.27880752635525213,240.19
+P046,fixed,dex3,Lip pinch,top,0.35,0,miss,,miss,7.12,0,0.3127070371325765,0.2360008596102392,240.39,miss,5.78,0,0.30436880752666046,0.24497360523349587,240.36
+P046,fixed,dex3,Lip pinch,top,0.35,10,miss,,miss,1.72,0,0.2639161762145768,0.3883009545347142,240.11,miss,1.9,0,0.2675386335872661,0.3926253127300071,240.13
+P046,fixed,dex3,Lip pinch,top,0.65,-10,placed,,placed,102.97,160,0.1404095437945542,0.2694297784397673,17.31,placed,102.74,160,0.1370831225125898,0.3809126310045549,17.61
+P046,fixed,dex3,Lip pinch,top,0.65,0,placed,,placed,101.11,160,0.2052150979792924,0.2392979631450931,8.7,placed,101.47,160,0.13780783152021395,0.2442546999603886,8.53
+P046,fixed,dex3,Lip pinch,top,0.65,10,placed,,placed,100.26,160,0.18536605799485428,0.3515524267314812,1.73,placed,100.76,160,0.18775767758978565,0.4454070168503501,1.89
+P046,fixed,dex3,Upper squeeze,top,0.15,-10,miss,,miss,0.03,0,0.23769957772813224,0.1746120531737421,240.04,miss,0.01,0,0.23526931340676627,0.1670279319892154,240.09
+P046,fixed,dex3,Upper squeeze,top,0.15,0,miss,,miss,0.06,0,0.22768229437065857,0.309246599450854,240.05,miss,0.11,0,0.21848114372387661,0.31279666692972874,240.22
+P046,fixed,dex3,Upper squeeze,top,0.15,10,miss,,miss,0.09,0,0.22591204873624696,0.21844012846497626,240.24,miss,0.02,0,0.22257762380470078,0.2773039638528754,240.18
+P046,fixed,dex3,Upper squeeze,top,0.35,-10,placed,,placed,97.08,160,0.1371302249294543,0.2113173839452182,11.27,placed,97.83,160,0.14540677276393876,0.18831637235943996,10.8
+P046,fixed,dex3,Upper squeeze,top,0.35,0,placed,,placed,96.22,160,0.13868116477815076,0.3029491499491534,11.05,placed,97.42,160,0.15754496037282087,0.2951006154361815,10.74
+P046,fixed,dex3,Upper squeeze,top,0.35,10,placed,,placed,97.23,160,0.14788578900498092,0.2636506326367453,10.8,placed,98.6,160,0.1563020895662845,0.27944806084831875,10.83
+P046,fixed,dex3,Upper squeeze,top,0.65,-10,placed,,placed,104.19,160,0.1371316715937235,0.19987874542972872,3.73,placed,104.05,160,0.1370627631587778,0.19657062455686972,3.84
+P046,fixed,dex3,Upper squeeze,top,0.65,0,placed,,placed,103.96,160,0.1371484139385639,0.2298536930825813,3.69,placed,103.74,160,0.13707705354246472,0.28390355091755565,3.91
+P046,fixed,dex3,Upper squeeze,top,0.65,10,placed,,placed,104.7,160,0.15852175358116496,0.23686544290191977,1.51,placed,104.72,160,0.1516678814120109,0.3071346397299155,1.81
+P046,fixed,dex3,Side squeeze,right,0.15,-10,miss,,miss,0.05,0,0.2010655391759277,0.4628534032553855,221.86,miss,0.01,0,0.2022018435297894,0.6278043704633212,222.97
+P046,fixed,dex3,Side squeeze,right,0.15,0,miss,,miss,0.06,0,0.2444706040997006,0.3278798774631482,233.45,miss,0.02,0,0.25240091185806013,0.3182225631070207,234.39
+P046,fixed,dex3,Side squeeze,right,0.15,10,miss,,miss,0.01,0,0.2811714772853395,0.23498769811870374,242.3,miss,0.01,0,0.2796065160301178,0.27268325934838417,240.63
+P046,fixed,dex3,Side squeeze,right,0.35,-10,miss,,miss,0.43,0,0.2010026619094015,0.28561599238739144,288.94,miss,0.55,0,0.21880756236299673,0.3458769669556929,251.13
+P046,fixed,dex3,Side squeeze,right,0.35,0,miss,,miss,0.76,0,0.20953703559668294,0.3009890555564196,262.73,miss,0.24,0,0.2178871931336747,0.2927906982594544,269.75
+P046,fixed,dex3,Side squeeze,right,0.35,10,miss,,miss,2.05,0,0.2225590992764623,0.2589924852152529,214.65,miss,0.21,0,0.21609039372298244,0.32830395615035646,261.86
+P046,fixed,dex3,Side squeeze,right,0.65,-10,miss,,miss,13.08,0,0.24951737415805456,0.36012219334900714,181.19,miss,13.05,0,0.2505600550010487,0.34438766302429796,181.35
+P046,fixed,dex3,Side squeeze,right,0.65,0,miss,,miss,12.48,0,0.24654954899738524,0.3485119293730859,182.58,miss,12.16,0,0.2541938640921591,0.3023088257196498,181.02
+P046,fixed,dex3,Side squeeze,right,0.65,10,miss,,miss,14.83,0,0.2634421901444573,0.4532652275130001,181.47,miss,13.98,0,0.26428214120109034,0.39372749262936446,179.61
+P046,fixed,brainco,Lip pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.4617272128490606,0.3448145798457505,240.21,blocked,0.0,0,0.48108695899398535,0.3294021505282212,240.21
+P046,fixed,brainco,Lip pinch,top,0.15,0,review,Joint speed,miss,0.0,0,1.433185899499292,0.23660257563522863,242.94,miss,0.0,0,1.4329807198028575,0.23899591061873887,242.92
+P046,fixed,brainco,Lip pinch,top,0.15,10,review,Joint speed,miss,0.06,0,1.4362245473421762,0.19515468464004412,240.03,miss,0.0,0,1.4351074553145515,0.21853885881889704,240.02
+P046,fixed,brainco,Lip pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.46228230663610836,0.3448284206949355,240.21,blocked,0.0,0,0.481655023380191,0.32942522836971805,240.21
+P046,fixed,brainco,Lip pinch,top,0.35,0,blocked,,blocked,0.0,0,0.8237958314939131,0.12633088742423326,240.0,blocked,0.0,0,0.8167246942782601,0.12136463501593255,240.0
+P046,fixed,brainco,Lip pinch,top,0.35,10,review,Joint speed,miss,10.15,0,1.4061085927590493,0.2492255535583822,231.44,miss,10.06,0,1.431505054830532,0.2313296180077457,231.9
+P046,fixed,brainco,Lip pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.46237893661825413,0.3448291519763437,240.21,blocked,0.0,0,0.4817588690236151,0.3294252345938734,240.21
+P046,fixed,brainco,Lip pinch,top,0.65,0,blocked,,blocked,0.0,0,0.49198088693373593,0.45945509166435244,240.0,blocked,0.0,0,0.5092258886168787,0.4333798385462841,240.0
+P046,fixed,brainco,Lip pinch,top,0.65,10,review,Joint speed,unsettled,103.35,160,1.4273152067430963,0.5217531604170184,31.19,unsettled,103.16,160,1.426929226875643,0.5223539086422828,31.84
+P046,fixed,brainco,Upper squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.6334547168371817,0.4541963066404647,240.21,blocked,0.0,0,0.6911821158022868,0.3730416866958162,240.21
+P046,fixed,brainco,Upper squeeze,top,0.15,0,review,Joint speed,miss,0.02,0,1.4331242874575605,0.21500442040896528,245.94,miss,0.04,0,1.4266348702810483,0.2142577357579138,246.55
+P046,fixed,brainco,Upper squeeze,top,0.15,10,review,Joint speed,miss,0.04,0,1.4336657376737663,0.21426240301906058,243.39,miss,0.01,0,1.4266542906021356,0.21371046059746185,243.33
+P046,fixed,brainco,Upper squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.6338677857298879,0.45433074488940833,240.21,blocked,0.0,0,0.6919075633243594,0.373043164591266,240.21
+P046,fixed,brainco,Upper squeeze,top,0.35,0,review,Joint speed,blocked,0.0,0,1.1644793372396827,0.1264601216786937,240.0,blocked,0.0,0,1.1688079956872306,0.15504710717390854,240.0
+P046,fixed,brainco,Upper squeeze,top,0.35,10,review,Joint speed,unsettled,94.61,160,1.4268222278905554,0.7632393904194047,32.33,unsettled,95.32,160,1.876459090062091,0.4978057215536323,35.87
+P046,fixed,brainco,Upper squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.6339446498878604,0.4544514202663886,240.21,blocked,0.0,0,0.6920743276419745,0.37316431824835905,240.21
+P046,fixed,brainco,Upper squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.46056855692630216,0.4953120451731228,240.0,blocked,0.0,0,0.4673319565698896,0.47725809151386184,240.0
+P046,fixed,brainco,Upper squeeze,top,0.65,10,review,Joint speed,placed,101.31,160,2.0402455283936343,0.31827127219119195,17.55,placed,101.26,160,1.9836082945192028,0.30705203335292763,15.96
+P046,fixed,brainco,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.825687890817834,0.11429176667625895,270.65,miss,0.0,0,0.8251280400569476,0.14908537625380386,270.86
+P046,fixed,brainco,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.8256131555154945,0.1805205028685712,267.44,miss,0.0,0,0.8251280012127319,0.11287602520228184,269.22
+P046,fixed,brainco,Side squeeze,right,0.15,10,review,Joint speed,miss,0.04,0,1.4041782025171254,0.49817959890418106,251.06,miss,0.06,0,1.408962491252073,0.5723755620168945,250.06
+P046,fixed,brainco,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.8256253833178471,0.1149183783928514,269.54,miss,0.0,0,0.8251279723312502,0.14964715835450576,269.53
+P046,fixed,brainco,Side squeeze,right,0.35,0,miss,,miss,0.01,0,0.8258134105512022,0.19837959014561132,269.36,miss,0.0,0,0.8252497289774824,0.14098928127875002,269.54
+P046,fixed,brainco,Side squeeze,right,0.35,10,review,Joint speed,miss,0.25,0,1.4059748167891475,0.24075501986606587,211.56,miss,0.16,0,1.3845193559343634,0.18834366768943042,219.55
+P046,fixed,brainco,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.8254559341869254,0.11667164861607957,269.38,miss,0.0,0,0.8251279456156236,0.15164442006762882,269.34
+P046,fixed,brainco,Side squeeze,right,0.65,0,miss,,miss,0.0,0,0.825559911596719,0.21874340789966895,269.04,miss,0.0,0,0.8252951513463013,0.1635099510396425,269.07
+P046,fixed,brainco,Side squeeze,right,0.65,10,review,Joint speed,placed,99.6,160,1.2892864599013565,0.19299556653047073,20.85,placed,100.26,160,1.422060116329042,0.19139895558215125,19.65
+P046,contact,dex1,Lip pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.0666858866380505,0.3419790687553874,240.21,blocked,0.0,0,0.06995086687963732,0.3390080139159015,240.21
+P046,contact,dex1,Lip pinch,top,0.15,0,review,Joint speed,miss,0.0,0,1.2021839663932945,0.07438924763088425,240.0,miss,0.0,0,1.2047158442954289,0.06564408565986027,240.0
+P046,contact,dex1,Lip pinch,top,0.15,10,blocked,,blocked,0.0,0,0.06668588663805211,0.3419790687553874,240.21,blocked,0.0,0,0.06995086687963696,0.3390080139159293,240.21
+P046,contact,dex1,Lip pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.06668588663805043,0.3419790687553874,240.21,blocked,0.0,0,0.06995086687963728,0.3390080139159015,240.21
+P046,contact,dex1,Lip pinch,top,0.35,0,review,Joint speed,miss,0.02,0,1.2109210033873712,0.11198340213026443,240.0,miss,0.01,0,1.219324944261279,0.06564408565986721,240.0
+P046,contact,dex1,Lip pinch,top,0.35,10,blocked,,blocked,0.0,0,0.06668588663805121,0.3419790687553874,240.21,blocked,0.0,0,0.0699508668796369,0.3390080139159293,240.21
+P046,contact,dex1,Lip pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.06668588663805046,0.3419790687553874,240.21,blocked,0.0,0,0.06995086687963736,0.3390080139159015,240.21
+P046,contact,dex1,Lip pinch,top,0.65,0,review,Joint speed,slip,61.96,0,1.1788129321363359,0.10253243235501427,239.92,slip,68.67,0,1.1764213371494328,0.06564408565986721,239.68
+P046,contact,dex1,Lip pinch,top,0.65,10,blocked,,blocked,0.0,0,0.06668588663805071,0.3419790687553874,240.21,blocked,0.0,0,0.06995086687963696,0.3390080139159293,240.21
+P046,contact,dex1,Upper squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.06401281285356417,0.3465604785351201,240.21,blocked,0.0,0,0.09522183417162604,0.4399221387818254,240.21
+P046,contact,dex1,Upper squeeze,top,0.15,0,review,Joint speed,miss,0.0,0,1.1867761849820755,0.07438925140492335,240.0,miss,0.0,0,1.1988921761051248,0.06564408565755665,240.0
+P046,contact,dex1,Upper squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.06401281285356487,0.3465604785351201,240.21,blocked,0.0,0,0.09522183417162651,0.4399221387818254,240.21
+P046,contact,dex1,Upper squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.06401281285356343,0.3465604785351201,240.21,blocked,0.0,0,0.09522183417162594,0.4399221387818254,240.21
+P046,contact,dex1,Upper squeeze,top,0.35,0,review,Joint speed,miss,0.05,0,1.1947670041281466,0.11116319933363197,240.0,miss,0.01,0,1.1806358067902893,0.06634984485020777,240.0
+P046,contact,dex1,Upper squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.06401281285356399,0.3465604785351201,240.21,blocked,0.0,0,0.09522183417162652,0.4399221387818254,240.21
+P046,contact,dex1,Upper squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.06401281285356379,0.3465604785351201,240.21,blocked,0.0,0,0.09522183417162622,0.4399221387818254,240.21
+P046,contact,dex1,Upper squeeze,top,0.65,0,review,Joint speed,unsettled,77.22,147,1.2675152986587637,0.6879372478736582,35.51,slip,80.51,139,0.46814835376201547,0.07995480873684856,35.02
+P046,contact,dex1,Upper squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.06401281285356511,0.3465604785351201,240.21,blocked,0.0,0,0.09522183417162636,0.4399221387818254,240.21
+P046,contact,dex1,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.2998481482381978,0.1029085686326682,259.89,miss,0.0,0,0.2755666675096057,0.15937449941370382,260.29
+P046,contact,dex1,Side squeeze,right,0.15,0,review,Joint speed,miss,0.0,0,1.199894612679251,0.08935862574627723,239.95,miss,0.0,0,1.1695466376028687,0.0656441216362749,239.81
+P046,contact,dex1,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.2998481458034003,0.10290866423980796,259.89,miss,0.0,0,0.27556666563182075,0.15937459884787034,260.29
+P046,contact,dex1,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.3567066072376088,0.09789660965499838,259.84,miss,0.0,0,0.32577427582690277,0.17549837938036147,259.88
+P046,contact,dex1,Side squeeze,right,0.35,0,review,Joint speed,miss,0.1,0,1.2213972095038235,0.16509096840916995,200.94,miss,0.03,0,1.2181968925770508,0.08155112017410443,202.63
+P046,contact,dex1,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.35670660253349223,0.09789670954257285,259.84,miss,0.0,0,0.3257742728383802,0.17549847924070308,259.88
+P046,contact,dex1,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.35344068631357406,0.11095518631518497,260.06,miss,0.0,0,0.311986792896258,0.18735668188237864,260.15
+P046,contact,dex1,Side squeeze,right,0.65,0,review,Joint speed,slip,38.61,26,1.1851468993642056,0.5435581035115284,203.09,slip,39.83,26,1.2037387790276803,0.5168629280770296,203.78
+P046,contact,dex1,Side squeeze,right,0.65,10,miss,,miss,0.0,0,0.35344068160079495,0.11095508707475278,260.06,miss,0.0,0,0.3119867937179084,0.18735678092330504,260.15
+P046,contact,dex3,Lip pinch,top,0.15,-10,miss,,miss,0.0,0,0.2554326532292941,0.31722143339471043,240.21,miss,0.0,0,0.25535484097652,0.2546771320570937,240.21
+P046,contact,dex3,Lip pinch,top,0.15,0,miss,,miss,0.0,0,0.2554326563577363,0.27481896501036934,239.99,miss,0.0,0,0.25535484560047383,0.25009658020910824,240.0
+P046,contact,dex3,Lip pinch,top,0.15,10,miss,,miss,0.0,0,0.2554326579315109,0.2890118638590048,240.19,miss,0.0,0,0.25535484744630677,0.2887578460155381,240.2
+P046,contact,dex3,Lip pinch,top,0.35,-10,miss,,miss,0.01,0,0.25543264370267516,0.1798019553748944,240.2,miss,0.0,0,0.25535482678382354,0.24885025028772442,240.21
+P046,contact,dex3,Lip pinch,top,0.35,0,miss,,miss,0.01,0,0.2554326468479748,0.2022126461965036,239.99,miss,0.0,0,0.25535483133088427,0.26463580983805607,240.0
+P046,contact,dex3,Lip pinch,top,0.35,10,miss,,miss,0.01,0,0.2554326416475216,0.35526371620535463,240.16,miss,0.02,0,0.255354824595194,0.27665529348516554,240.14
+P046,contact,dex3,Lip pinch,top,0.65,-10,slip,,slip,32.23,0,0.2554323965535878,0.23174047111109752,241.35,slip,32.52,0,0.2553544907496333,0.23054009358298205,241.4
+P046,contact,dex3,Lip pinch,top,0.65,0,miss,,miss,19.13,0,0.2554324988039431,0.14405737345330227,241.52,miss,19.9,0,0.2553546181889288,0.1936711304749664,241.53
+P046,contact,dex3,Lip pinch,top,0.65,10,slip,,slip,77.56,2,0.25543202468048704,0.3212404118584411,249.3,slip,82.48,10,0.2553539653325655,0.23550924469804527,250.48
+P046,contact,dex3,Upper squeeze,top,0.15,-10,miss,,miss,0.01,0,0.25543262155928054,0.21350092983676464,240.11,miss,0.0,0,0.2553547970759452,0.2280024958019286,240.14
+P046,contact,dex3,Upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.25543261777214454,0.1685331536147463,240.0,miss,0.0,0,0.2553547932213115,0.2252751605360019,239.99
+P046,contact,dex3,Upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.25543261149554436,0.24716614296540898,240.18,miss,0.0,0,0.25535478405323303,0.2464638059132972,240.2
+P046,contact,dex3,Upper squeeze,top,0.35,-10,miss,,miss,0.09,0,0.25543254330417015,0.16733156695328455,240.03,miss,0.06,0,0.25535469179623177,0.24144200503040314,239.98
+P046,contact,dex3,Upper squeeze,top,0.35,0,miss,,miss,0.04,0,0.25543253763448254,0.23628920858895056,240.09,miss,0.02,0,0.25535467859641153,0.1736408764126952,240.03
+P046,contact,dex3,Upper squeeze,top,0.35,10,miss,,miss,0.05,0,0.25543252748208795,0.30309917905653483,240.24,miss,0.07,0,0.25535466741157364,0.22117323736557085,239.84
+P046,contact,dex3,Upper squeeze,top,0.65,-10,placed,,placed,92.22,160,0.25194278531997755,0.23544902033957993,8.08,placed,93.15,160,0.25178803823024565,0.2375873244194441,5.08
+P046,contact,dex3,Upper squeeze,top,0.65,0,placed,,placed,92.99,160,0.2547517909667411,0.18213773363492639,8.15,placed,93.88,157,0.2546660646066537,0.2005841248702077,4.32
+P046,contact,dex3,Upper squeeze,top,0.65,10,placed,,placed,93.63,160,0.254708893769133,0.2571699918465464,8.75,placed,95.53,160,0.25472372746852007,0.2529372426586785,4.22
+P046,contact,dex3,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.25584327569374177,0.30746245198063127,239.0,miss,0.0,0,0.2557691693549618,0.2971868590070582,238.77
+P046,contact,dex3,Side squeeze,right,0.15,0,miss,,miss,0.0,0,0.25584327627933917,0.24569061164751407,239.25,miss,0.0,0,0.25576917062260557,0.22288278206531628,239.55
+P046,contact,dex3,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.25584327637541776,0.2768569470999182,237.51,miss,0.0,0,0.2557691708841346,0.2666901992445613,237.78
+P046,contact,dex3,Side squeeze,right,0.35,-10,miss,,miss,0.01,0,0.2558432752962119,0.2860171641810911,236.47,miss,0.01,0,0.2557691686220535,0.30426669145633656,236.21
+P046,contact,dex3,Side squeeze,right,0.35,0,miss,,miss,0.09,0,0.25584328404779366,0.18789025645440235,198.66,miss,0.03,0,0.255769192809431,0.18276004997779066,203.85
+P046,contact,dex3,Side squeeze,right,0.35,10,miss,,miss,0.12,0,0.2558432898095423,0.29257170330076165,190.27,miss,0.05,0,0.2557692002583457,0.19849399700220943,193.94
+P046,contact,dex3,Side squeeze,right,0.65,-10,miss,,miss,5.92,0,0.25584329980544507,0.2642146436088987,168.84,miss,8.01,0,0.2557692285214808,0.25470690625201714,169.08
+P046,contact,dex3,Side squeeze,right,0.65,0,miss,,miss,1.43,0,0.25584329694789737,0.20974889004207825,191.12,miss,4.1,0,0.2557692224854358,0.21380836954949559,172.29
+P046,contact,dex3,Side squeeze,right,0.65,10,miss,,miss,1.04,0,0.25584329563945457,0.2539177372911165,212.2,miss,1.53,0,0.2557692168558891,0.26618329329848334,203.29
+P046,contact,brainco,Lip pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.5505293935461529,0.3712741331096385,240.21,blocked,0.0,0,0.58585169524511,0.33083796389492026,240.21
+P046,contact,brainco,Lip pinch,top,0.15,0,miss,,miss,0.0,0,0.7398448291877809,0.17943173718562241,241.6,miss,0.0,0,0.7319996288646329,0.1760904506178005,241.87
+P046,contact,brainco,Lip pinch,top,0.15,10,miss,,miss,0.01,0,0.8003001917412238,0.21230174317701175,236.57,miss,0.0,0,0.8160716257558288,0.17339899499578318,236.57
+P046,contact,brainco,Lip pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.5510157236105339,0.37134425911998675,240.21,blocked,0.0,0,0.5863499493855383,0.3309167775674681,240.21
+P046,contact,brainco,Lip pinch,top,0.35,0,miss,,miss,0.05,0,0.7495785283488745,0.2014301107410843,241.12,miss,0.03,0,0.7355155437134964,0.16674970720967947,241.13
+P046,contact,brainco,Lip pinch,top,0.35,10,miss,,miss,0.05,0,0.854440073868886,0.21504989899643884,239.56,miss,0.01,0,0.8520603496466582,0.181765349827344,239.47
+P046,contact,brainco,Lip pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.5510937833774602,0.3714193139169837,240.21,blocked,0.0,0,0.5864667902242086,0.3310184302928503,240.21
+P046,contact,brainco,Lip pinch,top,0.65,0,slip,,slip,44.06,0,0.7170532903550256,0.20772623838637405,233.56,slip,46.13,0,0.7208649865239258,0.1977458781438374,237.91
+P046,contact,brainco,Lip pinch,top,0.65,10,miss,,miss,4.65,0,0.7779097759359149,0.21319151161091854,238.04,miss,4.82,0,0.7778371597116819,0.17763842970887006,238.83
+P046,contact,brainco,Upper squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.5074707844850362,0.42842943649470905,240.21,blocked,0.0,0,0.5647223623883983,0.3550992949123424,240.21
+P046,contact,brainco,Upper squeeze,top,0.15,0,review,Joint speed,miss,0.02,0,1.0648249520297142,0.17915400354667244,243.39,miss,0.02,0,0.9619698866818692,0.1787734958215659,243.28
+P046,contact,brainco,Upper squeeze,top,0.15,10,miss,,miss,0.01,0,0.9821640099052312,0.17090979718517227,238.72,miss,0.01,0,0.9611130923977402,0.16751077029735978,238.44
+P046,contact,brainco,Upper squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.5079354242305227,0.4284754047344428,240.21,blocked,0.0,0,0.565300502461617,0.3550564650682262,240.21
+P046,contact,brainco,Upper squeeze,top,0.35,0,review,Joint speed,slip,58.99,0,1.0134446287775853,0.1565919744929247,215.17,slip,65.97,7,0.8334738644203592,0.15637911333978222,215.44
+P046,contact,brainco,Upper squeeze,top,0.35,10,review,Joint speed,slip,82.46,44,0.8093181827558344,0.1821160235917476,144.71,slip,85.9,79,2.60720898757329,0.6163534172134484,68.94
+P046,contact,brainco,Upper squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.508000289935885,0.4285594187896769,240.21,blocked,0.0,0,0.5654164881563345,0.35522234395538876,240.21
+P046,contact,brainco,Upper squeeze,top,0.65,0,review,Joint speed,placed,101.84,160,1.619042847414948,0.22737977847535507,11.62,placed,101.76,160,1.412699118842324,0.19292769696409523,11.25
+P046,contact,brainco,Upper squeeze,top,0.65,10,review,Joint speed,placed,102.19,160,1.6328827683103246,0.2287909629323953,7.47,placed,102.15,160,1.4066311469484254,0.18582226820449835,7.69
+P046,contact,brainco,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.5842798286934543,0.14076974206171278,268.01,miss,0.0,0,0.584110017103173,0.170080006523378,267.76
+P046,contact,brainco,Side squeeze,right,0.15,0,miss,,miss,0.11,0,0.7060077433112644,0.17864749951641204,256.21,miss,0.01,0,0.6849438181325317,0.1636032572216516,256.45
+P046,contact,brainco,Side squeeze,right,0.15,10,miss,,miss,0.05,0,0.7111429180362178,0.16298800559876317,250.38,miss,0.01,0,0.7180158951028146,0.2943051490518958,251.02
+P046,contact,brainco,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.5843336009906046,0.14077031318988872,266.71,miss,0.0,0,0.5840985374917043,0.1700847887748865,266.78
+P046,contact,brainco,Side squeeze,right,0.35,0,miss,,miss,0.11,0,0.7180383181329434,0.20710934329296588,228.9,miss,0.04,0,0.7023166174442667,0.17961216062602317,229.92
+P046,contact,brainco,Side squeeze,right,0.35,10,miss,,miss,0.12,0,0.7125746597429539,0.1889963847043719,229.14,miss,0.04,0,0.6937831256949695,0.17922016241298436,228.27
+P046,contact,brainco,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.5843818161320288,0.1407695165820538,266.74,miss,0.0,0,0.5840697385382048,0.17008394325623974,266.76
+P046,contact,brainco,Side squeeze,right,0.65,0,miss,,miss,0.0,0,0.6894605896415886,0.21430795810016742,257.26,miss,0.0,0,0.584088923110686,0.13135108470841964,258.29
+P046,contact,brainco,Side squeeze,right,0.65,10,review,Joint speed,miss,0.22,0,1.046012633342947,0.15453597262296423,214.08,miss,0.16,0,0.8554560067551574,0.18383176925310607,209.85
+P046,huro,dex1,Lip pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.06818396110405696,0.3415978483080645,240.21,blocked,0.0,0,0.0715178007434174,0.3387037221779836,240.21
+P046,huro,dex1,Lip pinch,top,0.15,0,review,Joint speed,miss,0.0,0,1.1843157520372491,0.07447414671137859,240.0,miss,0.0,0,1.1862411664349488,0.07634589949345359,240.0
+P046,huro,dex1,Lip pinch,top,0.15,10,blocked,,blocked,0.0,0,0.06518191247096801,0.3423522147866023,240.21,blocked,0.0,0,0.06837745728459882,0.3393054464049443,240.21
+P046,huro,dex1,Lip pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.06818396110405682,0.3415978483080645,240.21,blocked,0.0,0,0.07151780074341726,0.3387037221779836,240.21
+P046,huro,dex1,Lip pinch,top,0.35,0,review,Joint speed,miss,0.02,0,1.2081521879942285,0.11198421090974035,240.0,miss,0.01,0,1.208694628939614,0.06589287527515325,240.0
+P046,huro,dex1,Lip pinch,top,0.35,10,blocked,,blocked,0.0,0,0.06518191247096837,0.3423522147866023,240.21,blocked,0.0,0,0.06837745728459861,0.3393054464049443,240.21
+P046,huro,dex1,Lip pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.06818396110405653,0.3415978483080645,240.21,blocked,0.0,0,0.07151780074341739,0.3387037221779836,240.21
+P046,huro,dex1,Lip pinch,top,0.65,0,review,Joint speed,slip,61.92,0,1.170148190273941,0.10246199893412611,240.26,slip,68.62,0,1.1676271043772792,0.06586210771441481,239.62
+P046,huro,dex1,Lip pinch,top,0.65,10,blocked,,blocked,0.0,0,0.06518191247096886,0.3423522147866023,240.21,blocked,0.0,0,0.06837745728459885,0.3393054464049443,240.21
+P046,huro,dex1,Upper squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.06546182612775515,0.34628745921619825,240.21,blocked,0.0,0,0.09734710168733966,0.43954761595568204,240.21
+P046,huro,dex1,Upper squeeze,top,0.15,0,review,Joint speed,miss,0.0,0,1.1754692357343957,0.07444945077242829,240.0,miss,0.0,0,1.1988921758301525,0.08013860161458045,240.0
+P046,huro,dex1,Upper squeeze,top,0.15,10,blocked,,blocked,0.0,0,0.06255883872061875,0.34682760255903744,240.21,blocked,0.0,0,0.09308726708972978,0.4402881858772325,240.21
+P046,huro,dex1,Upper squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.06546182612775461,0.34628745921619825,240.21,blocked,0.0,0,0.09734710168733968,0.43954761595568204,240.21
+P046,huro,dex1,Upper squeeze,top,0.35,0,review,Joint speed,miss,0.05,0,1.1947670046235384,0.1111634001186163,240.0,miss,0.01,0,1.1814571373366445,0.08628020671823508,240.0
+P046,huro,dex1,Upper squeeze,top,0.35,10,blocked,,blocked,0.0,0,0.06255883872061867,0.34682760255903744,240.21,blocked,0.0,0,0.09308726708972961,0.4402881858772325,240.21
+P046,huro,dex1,Upper squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.065461826127755,0.34628745921619825,240.21,blocked,0.0,0,0.09734710168733961,0.43954761595568204,240.21
+P046,huro,dex1,Upper squeeze,top,0.65,0,review,Joint speed,unsettled,77.54,157,1.2666854834637222,0.7412058066634976,31.53,slip,80.45,137,0.44936192646615225,0.0889517481338219,35.34
+P046,huro,dex1,Upper squeeze,top,0.65,10,blocked,,blocked,0.0,0,0.06255883872061778,0.34682760255903744,240.21,blocked,0.0,0,0.09308726708972957,0.4402881858772325,240.21
+P046,huro,dex1,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.3321529892843904,0.09833708846108319,259.87,miss,0.0,0,0.28914206844688456,0.15848553982180608,260.05
+P046,huro,dex1,Side squeeze,right,0.15,0,review,Joint speed,miss,0.0,0,1.1787093707260798,0.08935968577463173,239.95,miss,0.0,0,1.175212110129804,0.07816997316752511,239.77
+P046,huro,dex1,Side squeeze,right,0.15,10,miss,,miss,0.0,0,0.275676199237558,0.0951827713645348,260.0,miss,0.0,0,0.26531260397989365,0.1602794293358568,260.05
+P046,huro,dex1,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.3464458510649519,0.09649379302562491,259.8,miss,0.0,0,0.3207038524088032,0.17430049854228363,259.86
+P046,huro,dex1,Side squeeze,right,0.35,0,review,Joint speed,miss,0.07,0,1.2016554075153094,0.1706870280153759,200.45,miss,0.02,0,1.1752239205921118,0.0820995009232048,199.97
+P046,huro,dex1,Side squeeze,right,0.35,10,miss,,miss,0.0,0,0.31472506790044863,0.09925119640079194,259.96,miss,0.0,0,0.279962826470556,0.17665100358587144,259.93
+P046,huro,dex1,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.4197926192991318,0.11039214516180022,260.09,miss,0.0,0,0.37259054573740846,0.187024861097921,260.14
+P046,huro,dex1,Side squeeze,right,0.65,0,review,Joint speed,slip,38.83,26,1.172486630004862,0.47874644769364944,207.73,slip,39.62,24,1.184657257922564,0.498881105674617,205.83
+P046,huro,dex1,Side squeeze,right,0.65,10,miss,,miss,0.0,0,0.33761062458400753,0.11151659742516636,260.23,miss,0.0,0,0.3360629867517405,0.1876863266260748,260.27
+P046,huro,dex3,Lip pinch,top,0.15,-10,miss,,miss,0.0,0,0.22894119365567545,0.33037316487352825,239.95,miss,0.0,0,0.22829270184153203,0.3375773069077505,239.98
+P046,huro,dex3,Lip pinch,top,0.15,0,miss,,miss,0.0,0,0.22836236668469026,0.16212877729330605,240.07,miss,0.0,0,0.2282927051601882,0.20500384698931187,240.06
+P046,huro,dex3,Lip pinch,top,0.15,10,miss,,miss,0.0,0,0.2283623692750388,0.24760742827146934,240.24,miss,0.0,0,0.22829270782638642,0.35710182139452096,240.24
+P046,huro,dex3,Lip pinch,top,0.35,-10,miss,,miss,0.0,0,0.228362356494923,0.274923053598326,240.07,miss,0.0,0,0.22829268968949223,0.29778607988600253,240.06
+P046,huro,dex3,Lip pinch,top,0.35,0,miss,,miss,0.0,0,0.2283623602521718,0.22791393183516587,240.21,miss,0.0,0,0.22829269449219505,0.22386028125879032,240.2
+P046,huro,dex3,Lip pinch,top,0.35,10,miss,,miss,0.03,0,0.2283623574329489,0.23823608001710783,240.31,miss,0.0,0,0.22829269084949178,0.2453702027645467,240.4
+P046,huro,dex3,Lip pinch,top,0.65,-10,miss,,miss,16.38,0,0.2283622551620481,0.26050637916581276,240.76,miss,16.93,0,0.2282925461192072,0.2700638489995861,240.85
+P046,huro,dex3,Lip pinch,top,0.65,0,miss,,miss,11.05,0,0.22836228563543773,0.17702490205777205,240.31,miss,11.19,0,0.22829259061452667,0.20499896071247667,240.23
+P046,huro,dex3,Lip pinch,top,0.65,10,slip,,slip,33.58,0,0.22836214550420272,0.20937457271505597,240.66,slip,33.72,0,0.22829240483420254,0.29943407424746676,240.67
+P046,huro,dex3,Upper squeeze,top,0.15,-10,miss,,miss,0.0,0,0.22836234354425486,0.25659531674605224,238.49,miss,0.0,0,0.2282926716448863,0.2063638202894612,238.36
+P046,huro,dex3,Upper squeeze,top,0.15,0,miss,,miss,0.0,0,0.2283623432158646,0.26101258940117755,240.82,miss,0.0,0,0.22829267183761925,0.213214285050209,240.78
+P046,huro,dex3,Upper squeeze,top,0.15,10,miss,,miss,0.0,0,0.2283623404135159,0.25359877291321103,241.33,miss,0.0,0,0.22829266689065406,0.19450838592520653,241.34
+P046,huro,dex3,Upper squeeze,top,0.35,-10,miss,,miss,0.28,0,0.2283622638238396,0.17026134659332198,242.02,miss,0.21,0,0.22829255717909727,0.2466882983778951,242.54
+P046,huro,dex3,Upper squeeze,top,0.35,0,miss,,miss,1.64,0,0.22836225371904073,0.15908251003639054,245.97,miss,1.58,0,0.228292546852768,0.2313373570949294,245.93
+P046,huro,dex3,Upper squeeze,top,0.35,10,miss,,miss,10.99,0,0.22836219865036145,0.24368127513674148,251.32,miss,11.75,0,0.2282924684675658,0.23763354627711125,251.13
+P046,huro,dex3,Upper squeeze,top,0.65,-10,placed,,placed,94.89,160,0.22387062420858228,0.27498684866290923,7.72,placed,95.98,160,0.22348897982616378,0.2770731941941359,9.67
+P046,huro,dex3,Upper squeeze,top,0.65,0,placed,,placed,95.42,160,0.2276471033216428,0.18362482701443736,8.03,placed,96.07,160,0.2275685138376677,0.136863003379449,9.9
+P046,huro,dex3,Upper squeeze,top,0.65,10,placed,,placed,95.25,160,0.22769015021580052,0.2624598920114471,9.25,placed,96.3,160,0.22761500636246343,0.195727798464834,11.43
+P046,huro,dex3,Side squeeze,right,0.15,-10,miss,,miss,0.01,0,0.22946045293360232,0.32195268104554203,239.5,miss,0.0,0,0.22948480730302823,0.34537669085003403,238.76
+P046,huro,dex3,Side squeeze,right,0.15,0,miss,,miss,0.02,0,0.2287328619450311,0.16486550644779827,238.82,miss,0.0,0,0.22866607088832505,0.2257500499178491,238.81
+P046,huro,dex3,Side squeeze,right,0.15,10,miss,,miss,0.01,0,0.22873286231290146,0.3218993391424294,235.58,miss,0.0,0,0.22866607148308307,0.2572104184346114,235.67
+P046,huro,dex3,Side squeeze,right,0.35,-10,miss,,miss,0.03,0,0.23122134575506623,0.2216921057257,227.07,miss,0.02,0,0.22866606691732136,0.30976304657820675,229.01
+P046,huro,dex3,Side squeeze,right,0.35,0,miss,,miss,0.08,0,0.22873286214849517,0.2806566443370896,205.91,miss,0.03,0,0.22866607149310894,0.3027303011848108,207.34
+P046,huro,dex3,Side squeeze,right,0.35,10,miss,,miss,0.13,0,0.22873286555381192,0.40613822727085913,188.67,miss,0.05,0,0.22866608072170724,0.2794202421732589,195.08
+P046,huro,dex3,Side squeeze,right,0.65,-10,miss,,miss,1.53,0,0.23263765697945138,0.19897960064248005,189.42,miss,1.88,0,0.2312822796366584,0.29383351327129775,194.09
+P046,huro,dex3,Side squeeze,right,0.65,0,miss,,miss,1.57,0,0.22873286845488797,0.22629503324316136,199.54,miss,1.67,0,0.22866609543173513,0.18990322366182372,187.72
+P046,huro,dex3,Side squeeze,right,0.65,10,miss,,miss,1.84,0,0.22873286817520175,0.30080760937394396,220.17,miss,1.39,0,0.2286660938630232,0.2851138348897018,211.39
+P046,huro,brainco,Lip pinch,top,0.15,-10,blocked,,blocked,0.0,0,0.5087076996799516,0.379824503116264,240.21,blocked,0.0,0,0.5559508098431977,0.31323905862699397,240.21
+P046,huro,brainco,Lip pinch,top,0.15,0,miss,,miss,0.0,0,0.8131266661263421,0.21873735691299512,241.57,miss,0.0,0,0.8310145707157134,0.20571680452651972,241.82
+P046,huro,brainco,Lip pinch,top,0.15,10,miss,,miss,0.01,0,0.8423872584392695,0.2152092410026338,238.44,miss,0.0,0,0.8500637164115046,0.2027793930878391,238.64
+P046,huro,brainco,Lip pinch,top,0.35,-10,blocked,,blocked,0.0,0,0.5091842896606794,0.3799052706971684,240.21,blocked,0.0,0,0.5566245076518692,0.3132896993876283,240.21
+P046,huro,brainco,Lip pinch,top,0.35,0,miss,,miss,0.02,0,0.8467614888829229,0.23739423888538086,241.33,miss,0.01,0,0.841248128095064,0.17803641755937574,241.3
+P046,huro,brainco,Lip pinch,top,0.35,10,miss,,miss,2.2,0,0.8637500833287799,0.17488137806886134,237.19,miss,2.23,0,0.8834402707773127,0.19729828130903215,237.31
+P046,huro,brainco,Lip pinch,top,0.65,-10,blocked,,blocked,0.0,0,0.5092659922466146,0.3799716232903742,240.21,blocked,0.0,0,0.5567488186682532,0.31330902686116896,240.21
+P046,huro,brainco,Lip pinch,top,0.65,0,blocked,,blocked,0.0,0,0.8654619214926499,0.16008940476243946,240.0,blocked,0.0,0,0.7318410155249785,0.09012796755822551,240.0
+P046,huro,brainco,Lip pinch,top,0.65,10,slip,,slip,28.39,0,0.8198739423959368,0.18067046197645759,230.4,slip,24.83,0,0.8197184206675782,0.17430465687892432,228.27
+P046,huro,brainco,Upper squeeze,top,0.15,-10,blocked,,blocked,0.0,0,0.4993830627664823,0.38069089657701494,240.21,blocked,0.0,0,0.5227293794647667,0.3628858653370266,240.21
+P046,huro,brainco,Upper squeeze,top,0.15,0,review,Joint speed,miss,0.01,0,1.2130232178915792,0.18812500172374794,244.96,miss,0.01,0,1.0876736215087681,0.18802962559636044,244.94
+P046,huro,brainco,Upper squeeze,top,0.15,10,review,Joint speed,miss,0.01,0,1.0789820398882937,0.17887659541074208,240.93,miss,0.03,0,1.071121787370899,0.18076214041804609,240.65
+P046,huro,brainco,Upper squeeze,top,0.35,-10,blocked,,blocked,0.0,0,0.4999499454919115,0.38069324085290446,240.21,blocked,0.0,0,0.5233075717010163,0.36293926989013475,240.21
+P046,huro,brainco,Upper squeeze,top,0.35,0,review,Timestep disagreement,blocked,0.0,0,0.9568262590547181,0.14637306443203044,240.0,slip,73.41,14,0.9781083535446775,0.17042126968081914,203.45
+P046,huro,brainco,Upper squeeze,top,0.35,10,slip,,slip,84.22,48,0.8722078664224636,0.17865443198526673,130.2,slip,85.11,63,0.9012199058491382,0.1742653772147878,83.63
+P046,huro,brainco,Upper squeeze,top,0.65,-10,blocked,,blocked,0.0,0,0.5000548674288212,0.38069386889048223,240.21,blocked,0.0,0,0.5234165983741422,0.36293661749882755,240.21
+P046,huro,brainco,Upper squeeze,top,0.65,0,blocked,,blocked,0.0,0,0.7270377108170789,0.1869081213780154,240.0,blocked,0.0,0,0.8315527345225502,0.17273617384378742,240.0
+P046,huro,brainco,Upper squeeze,top,0.65,10,review,Joint speed,placed,101.76,160,1.860516232794281,0.22792865764142548,8.82,placed,101.71,160,1.6058901149697564,0.19230254773344457,8.79
+P046,huro,brainco,Side squeeze,right,0.15,-10,miss,,miss,0.0,0,0.6179125213068266,0.14826580161360925,267.6,miss,0.0,0,0.6175125695468046,0.17751530616477945,267.57
+P046,huro,brainco,Side squeeze,right,0.15,0,miss,,miss,0.03,0,0.8082540510067417,0.17470801488746374,253.82,miss,0.01,0,0.7831349512512289,0.22135064087799006,253.28
+P046,huro,brainco,Side squeeze,right,0.15,10,miss,,miss,0.05,0,0.8163019357837417,0.18913609833597678,250.07,miss,0.07,0,0.8218458508665082,0.2254927205832991,250.73
+P046,huro,brainco,Side squeeze,right,0.35,-10,miss,,miss,0.0,0,0.617878469755869,0.14826579324920522,267.15,miss,0.0,0,0.6174665865426934,0.1775216711999217,267.04
+P046,huro,brainco,Side squeeze,right,0.35,0,miss,,miss,0.01,0,0.6179752454801923,0.13172300419978597,265.58,miss,0.01,0,0.6175213478224091,0.1254765755097521,265.72
+P046,huro,brainco,Side squeeze,right,0.35,10,miss,,miss,0.1,0,0.8634786145243495,0.23033402926892502,221.91,miss,0.11,0,0.8096138762270597,0.21600411475043668,223.93
+P046,huro,brainco,Side squeeze,right,0.65,-10,miss,,miss,0.0,0,0.6179827785386498,0.14826459060040864,266.94,miss,0.0,0,0.6174661812856267,0.1775206494159763,266.99
+P046,huro,brainco,Side squeeze,right,0.65,0,miss,,miss,0.01,0,0.6177577691089434,0.18535739543992907,265.77,miss,0.0,0,0.6175507000415144,0.18390265082419124,265.64
+P046,huro,brainco,Side squeeze,right,0.65,10,review,Joint speed,miss,4.81,0,1.0766787131540407,0.1619561011917946,215.62,miss,4.71,0,0.9542300705656658,0.16974558832246944,214.0

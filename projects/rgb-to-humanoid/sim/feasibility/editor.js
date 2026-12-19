@@ -11,6 +11,22 @@ import {flexSurface} from './flexSurface.js?v=34'
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const q=new URLSearchParams(location.search)
+const methods={fixed:'Fixed',contact:'Contact IK',huro:'HuRo + IK'}
+let method=Object.hasOwn(methods,q.get('method'))?q.get('method'):'fixed'
+const notes={
+ fixed:'Preset closure at the selected target.',
+ contact:'Fits wrist position and finger closure to opposing contact points before the approach.',
+ huro:'Fits the same contacts with a finger posture estimated from two RGB frames using HuRo.'
+}
+const clips={
+ p123:'Pure Harmony bag · 6.667–6.833 s. Proxy for Supreme Source, with one observed hand mirrored.',
+ p062:'Chips Oman · 15.167–15.333 s. Proxy for Lay’s. The clip shows shelf fronting.',
+ 'beef-profile':'Canned food stocking · 2.167–2.333 s. The exact flavor is unverified.',
+ p010:'Quaker Lightly Salted · 27.833–28 s in the shelf excerpt.',
+ p046:'De Cecco carton · 4.833–5 s. Exact pasta cut unverified.'
+}
+const published={}
+function reportPath(k,m){return m==='fixed'?'primitives/'+k+'.json':'strategies/'+k+'-'+m+'.json'}
 const definitions=await read('primitives/sites.json')
 const ids=inventory.map(i=>i.id)
 let id=ids.includes(q.get('sku'))?q.get('sku'):'p062'
@@ -89,7 +105,7 @@ const can=()=>new GLTFLoader().loadAsync('beef-profile/can.glb?v=2').then(g=>{
  const root=new T.Group();root.add(g.scene);return root
 })
 async function closure(token){
- const shot=showLive?{frame:currentLive.cases.find(c=>c.hand===hand&&c.mu===.35&&c.offset===0).runs[0].frame}:shots.find(r=>r.hand===hand&&r.site===list[index].name)
+ const shot=showLive?{frame:currentLive.cases.find(c=>c.hand===hand&&c.mu===.35&&c.offset===0).runs[0].frame}:method!=='fixed'?report.cases.find(c=>c.hand===hand&&c.site===list[index].name&&c.mu===.35&&c.offset===0):shots.find(r=>r.hand===hand&&r.site===list[index].name)
  const [links,meta]=await Promise.all([visuals(hand),id==='p062'?Promise.all([read('p062/surfaces.json'),read('p062/revised/rig.json')]):read('fidelity.json')])
  if(token!==revision)return
  const [bodies,shape,contacts,force,pads=[]]=shot.frame
@@ -166,7 +182,7 @@ ui.import.onclick=()=>ui.file.click()
 ui.file.onchange=async()=>{
  try{
   const r=JSON.parse(await ui.file.files[0].text())
-  if(r.sku!==id||r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==r.sites.length*27)throw Error()
+  if((r.method&&r.method!=='fixed')||r.sku!==id||r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==r.sites.length*27)throw Error()
   for(const s of r.sites){
    if(!list.some(t=>['name','x','z','side'].every(k=>t[k]===s[k])))throw Error()
    for(const key of Object.keys(names)){
@@ -214,16 +230,49 @@ function results(source=report){
   ui.detail.textContent+=' Published target · '+(baseline.reason||baseline.decision)+'.'
  }
 }
+function choose(m,n=hand){
+ if(job)return
+ method=m;hand=n;preferPublished=false
+ update(mode==='preview'?'preview':'rotate')
+}
+function compare(s,tested){
+ ui.methods.replaceChildren()
+ for(const [m,name] of Object.entries(methods))button(ui.methods,name,method===m,()=>choose(m))
+ ui.methodNote.textContent=notes[method]
+ ui.origin.textContent=clips[id]
+ ui.matrix.replaceChildren()
+ const label=(tag,v)=>{const node=document.createElement(tag);node.textContent=v;ui.matrix.append(node)}
+ label('small','Pass · Review')
+ for(const n of Object.values(names))label('span',n)
+ for(const [m,title] of Object.entries(methods)){
+  const src=showLive||!tested?getRun(s,m):published[m]
+  label('b',title)
+  for(const n of Object.keys(names)){
+   const rows=src?.cases.filter(c=>c.site===s.name&&c.hand===n)??[]
+   const passes=rows.filter(success).length
+   const b=button(ui.matrix,rows.length?passes+' · '+rows.filter(c=>c.reason).length:'—',method===m&&hand===n,()=>{
+    method=m;hand=n;preferPublished=!showLive&&tested;update(mode==='preview'?'preview':'rotate')
+   })
+   b.disabled=!rows.length
+   b.setAttribute('aria-label',title+' '+names[n]+(rows.length?' '+passes+' passes':' untested'))
+   if(passes)b.className='pass'
+  }
+ }
+ ui.caption.textContent=(showLive||!tested?'Browser runs only. Dashes indicate untested strategies.':'Published runs. Select a cell to inspect one hand.')+' Nine conditions per cell.'
+}
 function update(next='rotate'){
+ report=published[method]
+ ui.import.disabled=method!=='fixed'
  const s=list[index],base=definitions[id][index],tested=base&&['name','x','z','side'].every(k=>base[k]===s[k])
  ui.sites.replaceChildren()
  list.forEach((t,i)=>button(ui.sites,t.name,i===index,()=>{index=i;preferPublished=false;update()},['Left','Top','Right'][t.side+1]))
  ui.x.value=s.x;ui.z.value=s.z;ui.side.value=s.side
  ui.x.disabled=id==='p123';ui.side.disabled=['p123','beef-profile'].includes(id)
  ui.remove.hidden=!!base;ui.reset.hidden=!base;ui.reset.disabled=!!tested
- const custom=!tested&&localReport?.sites.some(t=>['name','x','z','side'].every(k=>t[k]===s[k]))
+ const custom=method==='fixed'&&!tested&&localReport?.sites.some(t=>['name','x','z','side'].every(k=>t[k]===s[k]))
  currentLive=getRun(s)
  showLive=!!currentLive&&!preferPublished
+ compare(s,tested)
  ui.source.hidden=!currentLive
  ui.reference.disabled=!tested
  ui.live.setAttribute('aria-pressed',showLive)
@@ -241,8 +290,8 @@ function update(next='rotate'){
  ui.results.hidden=!tested&&!custom&&!showLive;ui.draft.hidden=!ui.results.hidden;ui.data.hidden=!!custom&&!showLive
  if(liveUrl)URL.revokeObjectURL(liveUrl)
  liveUrl=showLive?URL.createObjectURL(new Blob([JSON.stringify(currentLive)],{type:'application/json'})):null
- ui.data.href=liveUrl||'primitives/'+id+'.json'
- ui.data.download=id+(showLive?'-browser':'-published')+'.json'
+ ui.data.href=liveUrl||reportPath(id,method)
+ ui.data.download=id+'-'+method+(showLive?'-browser':'-published')+'.json'
  if(!ui.results.hidden)results(showLive?currentLive:custom?localReport:report)
  if(ui.preview.disabled&&next==='preview')next='rotate'
  if(!job){
@@ -251,7 +300,7 @@ function update(next='rotate'){
  }
  mark();setMode(next)
  const url=new URL(location.href)
- url.searchParams.set('sku',id);url.searchParams.set('hand',hand);url.searchParams.set('site',index)
+ url.searchParams.set('sku',id);url.searchParams.set('hand',hand);url.searchParams.set('site',index);url.searchParams.set('method',method)
  history.replaceState(null,'',url)
  if(parent!==window)parent.postMessage({type:'grasp-selection',url:url.href},location.origin)
 }
@@ -259,7 +308,11 @@ async function load(){
  ui.sku.value=id
  const path='primitives/'+id
  ;[report,shots,object]=await Promise.all([read(path+'.json'),read(path+'-closure.json'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
- if(JSON.stringify(report.sites)!==JSON.stringify(definitions[id]))throw Error('Stale results')
+ published.fixed=report
+ ;[published.contact,published.huro]=await Promise.all(['contact','huro'].map(m=>read(reportPath(id,m))))
+ for(const [m,r] of Object.entries(published)){
+  if(r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==81||JSON.stringify(r.sites)!==JSON.stringify(definitions[id])||(r.method||'fixed')!==m)throw Error('Stale results')
+ }
  object.userData.repaint=draw
  if(id==='p046')object.rotation.x=Math.PI/2
  const bb=new T.Box3().setFromObject(object,true)
@@ -277,14 +330,15 @@ async function load(){
  'beef-profile':'95.25 g profiled can. Top approach at three closure heights. Offset along depth.'
  })[id]+(id==='beef-profile'?' Stack on another can 180 mm away.':' Transfer 240 mm. Offset along depth.')
  update();reset()
+ if(q.get('summary')==='1')ui.overview.click()
 }
 for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
 ui.sku.onchange=()=>{const url=new URL(location.href);url.searchParams.set('sku',ui.sku.value);url.searchParams.delete('site');location.replace(url)}
 let job=null,currentLive=null,showLive=false,preferPublished=false,liveUrl=null
 const runs=new Map()
-const keyFor=s=>'grasp-run-v36-'+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
-function getRun(s){
- const key=keyFor(s)
+const keyFor=(s,m=method)=>(m==='fixed'?'grasp-run-v36-':'grasp-run-v37-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
+function getRun(s,m=method){
+ const key=keyFor(s,m)
  try{
   const r=runs.get(key)||JSON.parse(localStorage.getItem(key))
   if(r?.mesh===report.mesh&&r.engine===report.engine&&r.cases.length===27)return r
@@ -307,8 +361,8 @@ function finishRun(message){
 }
 ui.run.onclick=()=>{
  if(job){finishRun('Cancelled. Previous results are unchanged.');return}
- const site={...list[index]},workers=[],rows=new Array(27)
- const locked=[...document.querySelectorAll('#sites button,#side,#x,#z,#add,#remove,#reset,#sku,#place,#import,#preview,#hands button,#source button,#grid button')].filter(e=>!e.disabled)
+ const site={...list[index]},workers=[],rows=new Array(27),plans={}
+ const locked=[...document.querySelectorAll('#methods button,#matrix button,#sites button,#side,#x,#z,#add,#remove,#reset,#sku,#place,#import,#preview,#hands button,#source button,#grid button')].filter(e=>!e.disabled)
  const task={workers,locked}
  job=task
  setMode('rotate')
@@ -321,16 +375,17 @@ ui.run.onclick=()=>{
  const failed=why=>{if(job===task)finishRun('Run stopped. '+why)}
  try{
   Object.keys(names).forEach((n,h)=>{
-   const worker=new Worker(new URL('./trial-worker.js?v=36',import.meta.url),{type:'module'})
+   const worker=new Worker(new URL('./trial-worker.js?v=37',import.meta.url),{type:'module'})
    workers.push(worker)
    worker.onerror=e=>failed(e.message||'Could not start MuJoCo. Try reloading the page.')
-   worker.onmessage=({data:{error,row,i}})=>{
+   worker.onmessage=({data:{error,row,i,plan}})=>{
     if(task!==job)return
     if(error){failed(error);return}
     if(row.hand!==n||row.site!==site.name||i<0||i>8||rows[h*9+i]){failed('Invalid trial response.');return}
+    if(plan)plans[n]=plan
     rows[h*9+i]=row;counts[h]++;ui.progress.value++;tick()
     if(ui.progress.value!==27)return
-    const result={sku:id,mesh:report.mesh,engine:report.engine,backend:'MuJoCo WASM',created:Date.now(),sites:[site],cases:rows}
+    const result={sku:id,method,plans,mesh:report.mesh,engine:report.engine,backend:'MuJoCo WASM',created:Date.now(),sites:[site],cases:rows}
     const key=keyFor(site)
     runs.set(key,result)
     let saved=true
@@ -338,30 +393,59 @@ ui.run.onclick=()=>{
     preferPublished=false;cell=4
     finishRun('27 conditions complete · 54 rollouts · '+(saved?'Saved on this device':'Session only. Download to keep.'))
    }
-   worker.postMessage({sku:id,hand:n,site,engine:report.engine})
+   worker.postMessage({sku:id,hand:n,site,method,engine:report.engine})
   })
  }catch(e){failed(e.message)}
 }
 addEventListener('pagehide',()=>{if(job)finishRun('Cancelled on leaving editor.')})
 load().catch(e=>{ui.hint.textContent='Cannot verify model or trial data.';console.error(e)})
 ui.close.onclick=()=>ui.summary.close()
-ui.overview.onclick=async()=>{
- ui.summary.showModal()
- if(ui.totals.children.length)return
- const reports=await Promise.all(ids.map(k=>read('primitives/'+k+'.json')))
- for(const r of reports){
-  const group=ui.totals.insertRow().insertCell()
-  group.colSpan=4;group.className='group';group.style.textAlign='left'
-  group.textContent=inventory.find(i=>i.id===r.sku).name
-  for(const t of r.sites){
+ui.summary.onclose=()=>{
+ const u=new URL(location.href);u.searchParams.delete('summary')
+ history.replaceState(null,'',u)
+ if(parent!==window)parent.postMessage({type:'grasp-selection',url:u.href},location.origin)
+}
+let allReports
+async function overview(){
+ allReports??=Promise.all(ids.map(k=>Promise.all(Object.keys(methods).map(m=>read(reportPath(k,m))))))
+ const all=await allReports
+ ui.totals.replaceChildren()
+ const metric=ui.overviewMode.value
+ const score=c=>metric==='pass'?success(c):metric==='review'?!!c.reason:
+  !c.reason&&!['collision','overlap','blocked'].includes(c.decision)&&c.runs.every(a=>a.held>=(a.deck===undefined?145:130))
+ const metricName=ui.overviewMode.selectedOptions[0].textContent
+ const table=document.createElement('table')
+ const header=table.insertRow()
+ for(const label of [metricName,...Object.values(names)]){
+  const th=document.createElement('th');th.textContent=label;header.append(th)
+ }
+ for(const [i,methodName] of Object.values(methods).entries()){
+  const row=table.insertRow()
+  const label=document.createElement('th');label.textContent=methodName;row.append(label)
+  for(const n of Object.keys(names)){
+   const samples=all.flatMap(series=>series[i].cases.filter(c=>c.hand===n))
+   const cell=row.insertCell(),v=samples.filter(score).length
+   cell.textContent=v+' / '+samples.length
+   if(v&&metric!=='review')cell.className='good'
+  }
+ }
+ ui.aggregate.replaceChildren(table)
+ for(const series of all){
+  const r=series[0]
+  for(const t of [null,...r.sites]){
    const row=ui.totals.insertRow()
-   row.insertCell().textContent=t.name
+   const name=row.insertCell()
+   if(!t)row.className='group'
+   name.style.textAlign='left'
+   name.textContent=t?t.name:inventory.find(i=>i.id===r.sku).name
    for(const n of Object.keys(names)){
-    const trials=r.cases.filter(c=>c.site===t.name&&c.hand===n)
-    const el=row.insertCell(),passes=trials.filter(success).length
-    el.textContent=passes+'/9 · '+trials.filter(c=>c.reason).length
-    if(passes)el.className='good'
+    const counts=series.map(s=>s.cases.filter(c=>(!t||c.site===t.name)&&c.hand===n&&score(c)).length)
+    const el=row.insertCell()
+    el.textContent=counts.join(' / ')
+    if(metric!=='review'&&Math.max(...counts)>0)el.className='good'
    }
   }
  }
 }
+ui.overview.onclick=()=>{ui.summary.showModal();overview().catch(()=>{ui.summary.querySelector('p').textContent='Comparison data unavailable. Reload to retry.'})}
+ui.overviewMode.onchange=overview

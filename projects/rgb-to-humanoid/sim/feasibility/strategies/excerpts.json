@@ -1,0 +1,47 @@
+{
+ "p123": {
+  "seconds": [
+   6.667,
+   6.833
+  ],
+  "sha256": "a29cf42994b156dc58f03a17c31f9e376eff5eb9d56cff58531d9b13193da175",
+  "path": "p123.mp4",
+  "match": "Proxy bag, Pure Harmony"
+ },
+ "p062": {
+  "seconds": [
+   15.167,
+   15.333
+  ],
+  "sha256": "ea95f28442e0c5e99972bc0858b252149626cb7842e1c4f6f1c7b8a1817a65e4",
+  "path": "p062.mp4",
+  "match": "Proxy bag, Chips Oman"
+ },
+ "beef-profile": {
+  "seconds": [
+   2.167,
+   2.333
+  ],
+  "sha256": "8dce807d8647bf747a5b8c9edfbc64a4ad3dc9e614c487780a6a3b615281fd6f",
+  "path": "beef-profile.mp4",
+  "match": "Canned food, flavor unverified"
+ },
+ "p010": {
+  "seconds": [
+   27.833,
+   28.0
+  ],
+  "sha256": "9d42cb487e2cbdd711579e36f0a2f2fb4738ba7676fedfe6ee2969a465e51609",
+  "path": "p010.mp4",
+  "match": "Quaker Lightly Salted"
+ },
+ "p046": {
+  "seconds": [
+   4.833,
+   5.0
+  ],
+  "sha256": "ea1547b7719211c1fc50ab1f463b9ec712ce2993164d11b1a2c8a09e5f15ec8d",
+  "path": "p046.mp4",
+  "match": "De Cecco carton, cut unverified"
+ }
+}

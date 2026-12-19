@@ -34,6 +34,7 @@ jobs:
           python release_checks.py
           python verify_primitives.py
           python verify_web_models.py
+          python verify_strategies.py
           git diff --exit-code
       - name: Build the same Pages site for testing and deployment
         uses: actions/jekyll-build-pages@v1
@@ -51,6 +52,8 @@ jobs:
           node "$GENERATOR/verify_packages.mjs" http://127.0.0.1:8954
           node "$GENERATOR/verify_editor.mjs" http://127.0.0.1:8954
           node "$GENERATOR/verify_run.mjs" http://127.0.0.1:8954
+          node "$GENERATOR/verify_contacts.mjs" http://127.0.0.1:8954
+          node "$GENERATOR/verify_methods.mjs" http://127.0.0.1:8954
           node "$GENERATOR/verify_site.mjs" http://127.0.0.1:8954
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
