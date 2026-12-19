@@ -137,3 +137,15 @@ P123 uses two position-controlled Cartesian wrist rigs. The additional hand refl
 P062 keeps the original collision meshes and adds separate 6 mm thick shoes on 2, 3 or 5 distal links. See bag_tools.py for dimensions and mounting transforms. A 1,100 kg/m³ mass estimate, passive 1,800 N/m spring, 6 N·s/m damping and nominal 4 mm slide travel model the proposed hardware. The surfaces retain original contact properties. Shoes and parent links count as one link for the hold test. Finger target excursions are 0.61, 0.76 and 0.86 times the original. The wrist releases 10 mm higher. Neither deformation nor slip is inferred from real tactile sensors.
 
 Both revisions split the 240 mm transfer into two overlapping 120 mm smooth ramps starting at 1.16 and 1.50 seconds, lasting 0.73 seconds each. The scoring window, duration and 105 mm lift target are unchanged. Settings were piloted at 255 mm, μ 0.65 and zero offset. This is an in-sample comparison of complete strategies, not an isolated causal estimate of hardware changes. Mesh inversion checks cover saved frames only. No object actuator, weld, mocap or applied lift is used.
+
+## P062 affordance search
+
+From this directory with MuJoCo 4.1.0, run
+
+    python discover.py && python verify_discovery.py
+
+This rebuilds p062/discovery including map.json, results.csv and 270 primary replays. The Heatmap tab reads those files and the unchanged P062 wide-pad rig. Trial IDs follow hand, target, friction, offset. All lengths in the target pair and reference mesh are meters. The CSV uses mm for x, height, offset, lift, overlap and error. Side is the signed X approach origin (0 for top). The target is a command in the nominal bag frame. The Y perturbation moves the bag without moving the target.
+
+The sampler pairs opposite surface points along matching vertical mesh edges. Four normalized bands and three interior columns are a search prior for this package. The center column is omitted for lateral approach because it requires reaching through the body. No video-derived grasp coordinates, manual per-hand annotations or learned score are used. The rig rotates after pad mounting and the commanded retreat follows the approach axis. A single common landing goal is used for all sites. Compare against other sites in this sweep, since its target positions differ from the original 81-case grid.
+
+The browser ranks sites by placement count, then verified lifts, then fewer reviews, always with nine conditions. The example at a site favors placement, lift, sustained hold and lower final error. No held-out estimate or continuous prediction is implied. The visualization shades neighborhoods only for readability. Span is the Euclidean distance between the two interpolated material points in each replay frame. No model of tearing, isolated seam pinching, damage, or floor scooping is included. Inverted elements, overspeed or timestep disagreement warrant review and never count as successful observations.

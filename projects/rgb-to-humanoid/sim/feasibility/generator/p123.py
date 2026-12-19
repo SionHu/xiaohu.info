@@ -28,7 +28,7 @@ if chips:
  for index,(i,j,k) in enumerate(np.ndindex(shape)):
   u=(i-2)/2
   pts[index]=[u*[.092,.077,.079,.079,.077,.092][k],(j-1)*[.011,.031,.035,.035,.031,.009][k]*(1-.4*u*u),.004+.06744*k]
-def make(n,young=4500 if chips else 30000):
+def make(n,young=4500 if chips else 30000,side=0):
  v=cfg['hands'][n]
  root,w,b=hand(n)
  root.find("option").set("integrator","discrete")
@@ -38,18 +38,23 @@ def make(n,young=4500 if chips else 30000):
  if variant:
   if chips:mount(root,b,n,v,rot)
   else:mirror(root,w,b)
+ if side:
+  assert chips and variant and abs(side)==1
+  rot=R.from_euler('y',90*side,degrees=True)*rot
+  b.set('quat',vec(np.roll(rot.as_quat(),1)))
+  for j,row in zip(b.findall('joint'),rot.as_matrix()):j.set('axis',vec(row))
  E.SubElement(w,'geom',name='deck',type='box',size='.5 .28 .015',pos='.10 0 -.015',contype='4',conaffinity='7',friction='.5 .0005 .0001',solref='.004 1')
  flex=E.SubElement(w,'flexcomp',name='bag',type='direct',dim='3',point=vec(pts.flatten()),element=vec(np.array(cells).flatten()),mass=str(mass),radius='.004')
  E.SubElement(flex,'contact',contype='1',conaffinity='6',condim='4',friction='.35 .0005 .0001',selfcollide='none',solref='.004 1')
  E.SubElement(flex,'elasticity',young=str(young),poisson='.3',damping='.004')
  m=mj.MjModel.from_xml_string(E.tostring(root,encoding='unicode'))
  return m,rot
-def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None):
+def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None,x0=0,side=0):
  m,rot=mr;v=cfg['hands'][n];op=v['open'];cl=v['close']
  m.opt.timestep=.001/sub
  m.geom_friction[m.geom_contype==2,0]=mu
  d=mj.MjData(m)
- start=np.array([0,0,z0 or dict(dex1=.295,dex3=.279,brainco=.29)[n]])-rot.apply(v['center'])
+ start=np.array([x0,0,z0 or dict(dex1=.295,dex3=.279,brainco=.29)[n]])-rot.apply(v['center'])
  dual=variant and not chips
  if variant:
   gain=({'dex1':.61,'dex3':.76,'brainco':.86} if chips else {'dex1':1.32,'dex3':1.8,'brainco':1.0})[n]
@@ -62,6 +67,8 @@ def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None):
  if variant:
   keys[5,2]+=relief
   keys[6,2]+=relief
+ if side:
+  keys[[0,7,8],:3]+=np.array([.11*side,0,-.11])
  width=keys.shape[1]
  if dual:
   left=keys.copy();left[:,0]-=2*start[0]
