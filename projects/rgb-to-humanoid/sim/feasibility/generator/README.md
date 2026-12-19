@@ -159,3 +159,32 @@ For P062 and P010, identify the exact pack size before matching the two full-pac
 - P046 pOpshelf SKU 27091701, UPC 024094070343. Six Kroger views at https://www.kroger.com/product/images/xlarge/front/0002409407034 with front replaced by each face name.
 
 P046 and P010 are catalog references only. Neither has an inertial model or contact trials.
+
+## Retail release checklist
+
+Use inventory.json as the public inventory. Its approved SKU and ASIN pairs must match the local SKU lab product list. New entries need product identity, dimensions source, linked package views and checksums. Disclose missing views. Record partial products as catalog only, with an empty trials field. Run from generator with the project's Python environment.
+
+    python catalog_gate.py --local --write
+
+The catalog, bag and can selectors consume the same generated inventory.js. Validate a new version in the browser by opening every SKU, rotating each model, then switching to a different SKU. Verify that both trial menus expose every entry and that catalog-only items lead to product information. A valid checksum establishes file identity only. Before accepting artwork, visually verify flavor, pack size, front, back and any unobserved panels.
+
+### P062 physical model changes
+
+    python surfaces.py
+    python pillow_sweep.py
+    python release_checks.py --local --record
+
+Use --record for an audited new physics release only. Run the following before publishing subsequent website changes. Omit --local for a standalone checkout without the private database.
+
+    python release_checks.py --local
+
+This command fails on missing SKU or image provenance, mismatched input hashes, unexpected hand or solver changes, stale surfaces, missing paired conditions or incorrectly classified trials. It is a local preflight, not a GitHub push restriction. Keep visual asset changes separate from collision and material revisions. Changing images alone cannot establish a physical improvement. Preserve original data and rerun after changes to geometry, mass, stiffness or controls.
+
+The rounded candidate uses 5 x 3 x 7 vertices, 288 tetrahedra, reflected face diagonals, a shorter axial span near each seal and curved corners. Same total mass split uniformly across nodes and 4 mm contact radius. The terminal element stiffness tensors are multiplied by 3 to represent reinforced ends. This is an uncalibrated sensitivity test. The interior retains 4.5 kPa. No trapped air model, individual chips, rupture, shelf rail, real wrist compliance or physical crush limit. Never use this benchmark as a hardware acceptance test. Measure a sealed bag and fit static compression, slip and recovery curves before deployment.
+
+Use paired.csv for like-for-like review rates. rounded_review_50ms uses the saved primary frames like the original. Dashboard decisions additionally reject any signed tetrahedral inversion sampled every 5 ms during either rounded solve. Report review volume separately from misses. Use the same hand, site, friction, offset and frame for comparisons. If an inversion or timestep mismatch occurs, mark it for review rather than labeling the hand incapable. Original and rounded meshes are displayed from their boundary triangles. Textures do not determine collision geometry.
+
+With Playwright and Chrome installed, run the browser check against the website root, first on the local server and again on the deployed site. It checks actual catalog and trial dropdowns, rear-view navigation, published model comparisons, error events and mobile overflow.
+
+    node verify_site.mjs http://127.0.0.1:8954
+    node verify_site.mjs https://xiaohu.info

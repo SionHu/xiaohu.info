@@ -28,6 +28,10 @@ if chips:
  for index,(i,j,k) in enumerate(np.ndindex(shape)):
   u=(i-2)/2
   pts[index]=[u*[.092,.077,.079,.079,.077,.092][k],(j-1)*[.011,.031,.035,.035,.031,.009][k]*(1-.4*u*u),.004+.06744*k]
+pillow=chips and variant and os.getenv('P062_PILLOW')=='1'
+if pillow:
+ import pillow as shell
+ pts,cells=shell.mesh()
 def make(n,young=4500 if chips else 30000,side=0):
  v=cfg['hands'][n]
  root,w,b=hand(n)
@@ -48,8 +52,9 @@ def make(n,young=4500 if chips else 30000,side=0):
  E.SubElement(flex,'contact',contype='1',conaffinity='6',condim='4',friction='.35 .0005 .0001',selfcollide='none',solref='.004 1')
  E.SubElement(flex,'elasticity',young=str(young),poisson='.3',damping='.004')
  m=mj.MjModel.from_xml_string(E.tostring(root,encoding='unicode'))
+ if pillow:shell.reinforce(m)
  return m,rot
-def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None,x0=0,side=0):
+def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None,x0=0,side=0,samples=None):
  m,rot=mr;v=cfg['hands'][n];op=v['open'];cl=v['close']
  m.opt.timestep=.001/sub
  m.geom_friction[m.geom_contype==2,0]=mu
@@ -103,6 +108,7 @@ def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None,x0=0,side=0):
   rate=max(rate,np.max(abs(d.qvel[adr[fingers]])/speed))
   if k%5:continue
   vertices=d.flexvert_xpos
+  if samples is not None:samples.append(vertices.copy())
   center=W@vertices
   if k==350:base=center.copy()
   z=vertices[:,2].min()-.004

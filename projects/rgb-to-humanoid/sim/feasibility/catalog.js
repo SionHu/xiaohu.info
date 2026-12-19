@@ -1,6 +1,7 @@
+import {inventory} from './inventory.js?v=32'
 import {references,packageMesh} from './packages.js'
 import {bagMesh,bags} from './bags.js?v=31'
-import {comparison} from "./compare.js?v=31"
+import {comparison} from "./compare.js?v=32"
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
@@ -173,8 +174,8 @@ async function choose(x){
   rows(ui.meta,[['Mass',x.mass+' g'],['Effective stiffness',x.young+' kPa'],['Friction μ','0.15, 0.35, 0.65']])
   ui.notes.textContent=x.note+' Elastic approximation with a front photo and plain reverse. Material parameters are unmeasured.'
   if(id==='p062'){
-   ui.notes.textContent=x.note+' Front and rear photos wrap an estimated curved surface. The replay skin follows a coarser elastic solid. Film and trapped air are unresolved.'
-   link('Front',id+'/label.jpg');link('Rear',id+'/back.jpg');link('Heatmap','../../?scene=retail&mode=affordance&sku=p062')
+   ui.notes.textContent=x.note+' Front and rear photos wrap an estimated curved surface. Trials uses 90 nodes. Heatmap also tests 105 nodes with reinforced ends. Both are uncalibrated. Film and trapped air are unresolved.'
+   link('Source record','inventory.json');link('Front',id+'/label.jpg');link('Rear',id+'/back.jpg');link('Heatmap','../../?scene=retail&mode=affordance&sku=p062')
   }
   link('Product',x.product);link('Video '+x.time,x.video);link('Paired CSV',id+'/revised/comparison.csv',true)
   ui.msg.textContent='';toggle();reset();return
@@ -233,6 +234,13 @@ async function choose(x){
 }
 async function boot(){
  items=collection==='kitchen'?[]:[...Object.entries(bags).map(([id,x])=>({...x,id,group:'Flexible packages'})),{...await json('beef-profile/map.json'),group:'Rigid packages',name:'P118 · Fancy Feast Beef'},...references]
+ if(collection!=='kitchen'){
+  items=inventory.map(row=>{
+   const model=items.find(item=>item.id===row.id)
+   if(!model||row.tested===(model.group==='Catalog only'))throw Error('Missing or mismatched model for '+row.name)
+   return {...model,limitation:row.limitation}
+  })
+ }
  if(collection==='kitchen')document.querySelector('h1').textContent='Kitchen objects'
  if(collection!=='retail')for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])

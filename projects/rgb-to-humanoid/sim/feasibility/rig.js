@@ -79,7 +79,7 @@ function geometry(data,hulls,num,cacheMask,links){
    const target=mesh(scene,new T.BoxGeometry(.215,.14,.0005),0x7eaa9b)
    target.position.set(.24,0,.0004);target.receiveShadow=true
   }else scene.remove(bag)
-  bag=bagMesh(data.id);bag.userData.repaint=render;scene.add(bag)
+  bag=data.surface??bagMesh(data.id);bag.userData.repaint=render;scene.add(bag)
   return
  }
  const r=(data.width_mm||data.diameter_mm)/2000,h=data.height_mm/1000
@@ -98,7 +98,7 @@ function geometry(data,hulls,num,cacheMask,links){
   }else if(g===models.at(-1)){region=cyl((data.wall_mm||data.diameter_mm)/2000+.0003,h*data.mask.heightFraction,0x00dba1);region.visible=ui.mask.checked}
  }
 }
-const wire=()=>models.slice(0,-2).forEach(g=>g.children.forEach(o=>{if(o.isLineSegments)o.visible=ui.wire.checked}))
+const wire=()=>{if(bag&&ui.flexWire)bag.children.forEach(o=>o.material.wireframe=ui.wire.checked);models.slice(0,-2).forEach(g=>g.children.forEach(o=>{if(o.isLineSegments)o.visible=ui.wire.checked}))}
 const mask=()=>{if(region)region.visible=ui.mask.checked}
 
  function pose([poses,points,contacts,,shoes=[]]){

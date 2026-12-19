@@ -1,5 +1,6 @@
-import {createRig,read,visuals,loadSKU} from './rig.js?v=31'
-import {comparison} from './compare.js?v=31'
+import {inventory} from './inventory.js?v=32'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=32'
+import {comparison} from './compare.js?v=32'
 let report,otherMaps,drives,checks
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const video=$('video'),rig=createRig(ui,$('canvas'))
@@ -148,15 +149,12 @@ ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0)
 rig.renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}if(!document.querySelector("dialog[open]"))rig.render()})
 async function boot(){
  ;[report,drives,checks]=await Promise.all([read("feedback.json"),read('drives.json'),read('checks.json')])
- ui.sku.add(new Option('P118 · Fancy Feast Beef','beef-profile'))
- ui.sku.add(new Option('P123 · Supreme Source Chicken','p123'))
- ui.sku.add(new Option('P062 · Lay’s Classic','p062'))
- ui.sku.add(new Option('P010 · Quaker Rice Cakes · Catalog only','p010'))
- ui.sku.add(new Option('P046 · De Cecco Fusilli · Catalog only','p046'))
+ for(const item of inventory)ui.sku.add(new Option(item.name+(item.tested?'':' · Catalog only'),item.id))
+ ui.sku.value='beef-profile'
  const requested=new URLSearchParams(location.search).get('sku')
  if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
  ui.sku.onchange=async()=>{const sku=ui.sku.value
- if(['p010','p046'].includes(sku)){window.top.location.href=new URL('../../?scene=catalog&sku='+sku,location.href);return}
+ if(!inventory.find(x=>x.id===sku).tested){window.top.location.href=new URL('../../?scene=catalog&sku='+sku,location.href);return}
  if(['p123','p062'].includes(sku)){window.top.location.href=new URL('../../?scene=feasibility&sku='+sku,location.href);return}
  ++rev;ui.compareHands.disabled=ui.play.disabled=ui.time.disabled=ui.reflex.disabled=true
  ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(sku)

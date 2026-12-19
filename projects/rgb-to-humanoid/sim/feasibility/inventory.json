@@ -1,0 +1,131 @@
+{
+  "approved": {
+    "P046": "B0014CRZKG",
+    "P118": "B0D35MD9Z2",
+    "P123": "B0F7BVYC7N",
+    "P010": "B0BRQSN1FZ",
+    "P062": "B0005Z6FYA"
+  },
+  "items": [
+    {
+      "id": "p123",
+      "sku": "P123",
+      "label": "Supreme Source Chicken",
+      "asin": "B0F7BVYC7N",
+      "dimensionsSource": "https://www.amazon.com/dp/B0F7BVYC7N",
+      "views": {
+        "front": {
+          "file": "front.jpg",
+          "url": "https://m.media-amazon.com/images/I/71qJKaKwbxL.jpg",
+          "sha256": "96e043f2031351dabc6a5f5a26bb5dc987bd8053815a94c7175e69987383dc51"
+        }
+      },
+      "trials": "revised/results.json",
+      "limitation": "Front only. Dimensions estimated from proportions."
+    },
+    {
+      "id": "p062",
+      "sku": "P062",
+      "label": "Lay’s Classic",
+      "asin": "B0005Z6FYA",
+      "dimensionsSource": "https://www.target.com/p/-/A-47085532",
+      "views": {
+        "front": {
+          "file": "label.jpg",
+          "url": "https://target.scene7.com/is/image/Target/GUEST_6cc1225c-3cb5-4183-822f-e8d1723a20c0",
+          "sha256": "475bf66f89330e1886d412fd3c400f5407b824a6891da837d66038deafe726fb"
+        },
+        "back": {
+          "file": "back.jpg",
+          "url": "https://target.scene7.com/is/image/Target/GUEST_c4d7efb4-b9ac-4969-ad0c-f7add695a122",
+          "sha256": "794e57fe909216159f0bbb15f4ea7a673030bf44a93c5daaad047cc866cb5dc5"
+        }
+      },
+      "trials": "revised/results.json",
+      "limitation": ""
+    },
+    {
+      "id": "beef-profile",
+      "sku": "P118",
+      "label": "Fancy Feast Beef",
+      "asin": "B0D35MD9Z2",
+      "dimensionsSource": "https://www.petco.com/product/purina-fancy-feast-gravy-lovers-beef-feast-pate-in-wet-cat-food-gravy",
+      "views": {
+        "front": {
+          "file": "front.jpg",
+          "url": "https://i5.walmartimages.com/asr/b5eb7d86-d360-41a7-a6a0-461034d1ccca.236b3a67b26167987a398eb62e17fe20.jpeg",
+          "sha256": "309fbf6fb9921e704b64da408723177ac54e3d02dc93b2dd55d8337c1c621d23"
+        },
+        "panel": {
+          "file": "panel.jpg",
+          "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-beef-feast-pate-wet-cat-food-3oz-can-case-of-24/img-437889._SL1200_QL100_V1_.jpg",
+          "sha256": "0e7bbcc140b14cc057ecefabf208cb01b703210be503ee7983e140dc62a2ce5c"
+        }
+      },
+      "trials": "rgb/map.json",
+      "limitation": "Estimated rear layout from panel artwork."
+    },
+    {
+      "id": "p010",
+      "sku": "P010",
+      "label": "Quaker Rice Cakes",
+      "asin": "B0BRQSN1FZ",
+      "dimensionsSource": "https://www.target.com/p/-/A-13327690",
+      "views": {
+        "front": {
+          "file": "label.jpg",
+          "url": "https://target.scene7.com/is/image/Target/GUEST_72270b28-d278-4fee-93f6-78ed1514e45b",
+          "sha256": "93f70a36e6080943d9c379f8d29698b095c08d60f9a5da28d214bb01dd7a3380"
+        },
+        "back": {
+          "file": "back.jpg",
+          "url": "https://target.scene7.com/is/image/Target/GUEST_0ffaf1ca-c5b4-4c89-8350-006862c439e9",
+          "sha256": "409a49089f37cf3db226a674113f3ab602a4d170a7491d6f76876f856594c477"
+        }
+      },
+      "trials": "",
+      "limitation": ""
+    },
+    {
+      "id": "p046",
+      "sku": "P046",
+      "label": "De Cecco Fusilli",
+      "asin": "B0014CRZKG",
+      "dimensionsSource": "https://www.popshelf.com/p/de-cecco-pasta-fusilli-no-34-16-oz",
+      "views": {
+        "front": {
+          "file": "front.jpg",
+          "url": "https://www.kroger.com/product/images/xlarge/front/0002409407034",
+          "sha256": "e961fd6f1d2574aba51a23ad5d90e5e249631350547dadeb78ea5cd7aeb55411"
+        },
+        "back": {
+          "file": "back.jpg",
+          "url": "https://www.kroger.com/product/images/xlarge/back/0002409407034",
+          "sha256": "0234cfe1cdd5ff5e3d3300246985dfa595ae70f8ad978f2dd1a668b3c4fb9279"
+        },
+        "top": {
+          "file": "top.jpg",
+          "url": "https://www.kroger.com/product/images/xlarge/top/0002409407034",
+          "sha256": "d764edbdee51f53ad85ed46f283d76ecd08b6e4f0ff6af44bf897d36999729d6"
+        },
+        "bottom": {
+          "file": "bottom.jpg",
+          "url": "https://www.kroger.com/product/images/xlarge/bottom/0002409407034",
+          "sha256": "30a6418dd7560cbafcaf2970dc68e1c7b45fedddbc46d3dfe16ea97b1841e09d"
+        },
+        "left": {
+          "file": "left.jpg",
+          "url": "https://www.kroger.com/product/images/xlarge/left/0002409407034",
+          "sha256": "97b68e5ea34b47a83c316affbea8c71a28164ed4022c73e3c30d9a17a9292236"
+        },
+        "right": {
+          "file": "right.jpg",
+          "url": "https://www.kroger.com/product/images/xlarge/right/0002409407034",
+          "sha256": "a4975266a06f5a6ef91c3f5fec608304ed75341f3a4b68407a126da312a6e142"
+        }
+      },
+      "trials": "",
+      "limitation": ""
+    }
+  ]
+}

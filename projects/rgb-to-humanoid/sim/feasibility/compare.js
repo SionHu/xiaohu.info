@@ -1,5 +1,6 @@
+import {inventory} from './inventory.js?v=32'
 import {bags} from './bags.js?v=31'
-import {createRig,read,visuals,loadSKU} from './rig.js?v=31'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=32'
 
 const hands={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const labels={stack:'Stack',slip:'Slip',miss:'Miss',collision:'Collision',unsettled:'Off target'}
@@ -26,9 +27,10 @@ export function comparison(current,bagID){
  const get=s=>modal.querySelector(s),panes=get('.panes'),scrub=get('.scrub'),start=get('.start'),plan=get('.plan')
  const cards=[],wire=get('.wire'),feedback=get('.feedback')
  if(bag){
-  get('.benchTop').innerHTML=`<select aria-label="SKU" class="package"><option value="p123">P123 · Supreme Source Chicken</option><option value="p062">P062 · Lay’s Classic</option><option value="beef-profile">P118 · Fancy Feast Beef</option><option value="p010">P010 · Quaker Rice Cakes · Catalog only</option><option value="p046">P046 · De Cecco Fusilli · Catalog only</option></select><span class="item"></span><a target="_blank" rel="noopener" href="${bag.video}">Video ${bag.time} ↗</a><a href="${bag.product}" target="_blank" rel="noopener">Product ↗</a><a href="${bagID}/revised/comparison.csv" download>Paired CSV ↓</a><button class="order">Reset layout</button><button hidden class="exit"></button>`
+  get('.benchTop').innerHTML=`<select aria-label="SKU" class="package"></select><span class="item"></span><a target="_blank" rel="noopener" href="${bag.video}">Video ${bag.time} ↗</a><a href="${bag.product}" target="_blank" rel="noopener">Product ↗</a><a href="${bagID}/revised/comparison.csv" download>Paired CSV ↓</a><button class="order">Reset layout</button><button hidden class="exit"></button>`
+  for(const item of inventory)get('.package').add(new Option(item.name+(item.tested?'':' · Catalog only'),item.id))
   get('.package').value=bagID
-  get('.package').onchange=e=>{window.top.location.href=new URL('../../?scene='+(['p010','p046'].includes(e.target.value)?'catalog':'feasibility')+'&sku='+e.target.value,location.href)}
+  get('.package').onchange=e=>{window.top.location.href=new URL('../../?scene='+(!inventory.find(x=>x.id===e.target.value).tested?'catalog':'feasibility')+'&sku='+e.target.value,location.href)}
   plan.replaceChildren(new Option('Original','fixed'),new Option(bagID==='p123'?'Dual support':'Wide pads','revised'))
   plan.setAttribute('aria-label','Grasp strategy')
   get('.mass').parentElement.firstChild.textContent='Grasp height'

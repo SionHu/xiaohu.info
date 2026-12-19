@@ -1,15 +1,17 @@
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
-import {bagMesh} from './bags.js?v=31'
-import {createRig,read,visuals} from './rig.js?v=31'
+import {flexSurface} from './flexSurface.js'
+import {createRig,read,visuals} from './rig.js?v=32'
 const $=id=>document.getElementById(id)
-const dir='p062/discovery/',names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
+const params=new URLSearchParams(location.search)
+const model=params.get('physics')==='discovery'?'discovery':'pillow'
+const dir='p062/'+model+'/',names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const colors={placed:'#008267',lift:'#dc930a',fail:'#c85849',review:'#8064bc'}
 const labels={placed:'Placed',lift:'Lift only',fail:'No lift',review:'Review'}
 const placed=c=>c.decision==='placed'
 const grade=rows=>rows.some(placed)?'placed':rows.some(c=>c.lifted)?'lift':rows.some(c=>c.flag)?'review':'fail'
 const report=e=>{$('problem').textContent='Could not load simulation data. '+e.message;console.error(e)}
-function surface(points,sites,select){
+function surface(mesh,sites,select){
  const box=$('surface'),canvas=box.querySelector('canvas')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.01,4)
  const renderer=new T.WebGLRenderer({canvas,antialias:true})
@@ -27,8 +29,7 @@ function surface(points,sites,select){
   renderer.setSize(box.clientWidth,box.clientHeight,false)
   cam.updateProjectionMatrix();draw()
  }).observe(box)
- const bag=bagMesh('p062',true)
- bag.userData.update(points)
+ const bag=flexSurface(mesh,true)
  scene.add(bag,new T.HemisphereLight(0xffffff,0xd6d9dd,1.8))
  const light=new T.DirectionalLight(0xffffff,2)
  light.position.set(-.5,-.45,1);scene.add(light)
@@ -81,8 +82,30 @@ function surface(points,sites,select){
  }
 }
 async function init(){
- const [{cases,sites,points,engine},tools]=await Promise.all([read(dir+'map.json'),read('p062/revised/rig.json')])
- if(sites.length!==10||cases.length!==270)throw Error('Incomplete sweep')
+ const [original,rounded,tools,surfaces]=await Promise.all([read('p062/discovery/map.json'),read('p062/pillow/map.json'),read('p062/revised/rig.json'),read('p062/surfaces.json')])
+ const {cases,sites,engine}=model==='pillow'?rounded:original
+ const mesh=surfaces[model]
+ sites.forEach((s,i)=>s.pair=mesh.targets[i].map(v=>v.p))
+ $('model').value=model
+ $('model').onchange=()=>{
+  const url=new URL(location.href)
+  url.searchParams.set('physics',$('model').value)
+  url.searchParams.set('frame',$('time').value)
+  location.replace(url)
+ }
+ $('time').value=params.get('frame')??17
+ if(sites.length!==10||cases.length!==270||original.cases.length!==rounded.cases.length)throw Error('Incomplete sweep')
+ const key=['id','hand','site','mu','offset','side','height','x']
+ if(original.cases.some((c,i)=>key.some(k=>c[k]!==rounded.cases[i][k])))throw Error('Unpaired test conditions')
+ const common=c=>c.minSignedVolumeRatio<=0||Math.max(c.rate,c.repeatRate)>1||c.status!==c.repeat
+ for(const [key,name] of Object.entries(names)){
+  const row=$('paired').insertRow()
+  row.insertCell().textContent=name
+  for(const predicate of [c=>c.lifted,placed,c=>c.flag,common]){
+   row.insertCell().textContent=[original,rounded].map(d=>d.cases.filter(c=>c.hand===key&&predicate(c)).length).join(' → ')
+  }
+ }
+ $('sideStats').textContent='Side approaches requiring review · '+[original,rounded].map(d=>d.cases.filter(c=>c.side&&c.flag).length).join(' → ')+' of 108. Review cases do not establish hardware failure.'
  const query=new URLSearchParams(location.search)
  let hand=Object.hasOwn(names,query.get('hand'))?query.get('hand'):'brainco'
  function best(key){
@@ -105,18 +128,11 @@ async function init(){
   const c=best(hand)
   site=c.site;mu=c.mu;offset=c.offset;update()
  }
- const paint=surface(points,sites,i=>{site=i;update()})
- // Locate reference points along mesh edges, then track those material coordinates.
- const edges=sites.map(s=>s.pair.map(p=>{
-  const goal=new T.Vector3(...p)
-  for(let i=0;i<points.length-1;i++){
-   if(i%6===5)continue
-   const line=new T.Line3(new T.Vector3(...points[i]),new T.Vector3(...points[i+1]))
-   const t=line.closestPointToPointParameter(goal,true)
-   if(line.at(t,new T.Vector3()).distanceTo(goal)<.000002)
-    return v=>new T.Vector3(...v[i]).lerp(new T.Vector3(...v[i+1]),t)
-  }
-  throw Error('Unmapped target')
+ const paint=surface(mesh,sites,i=>{site=i;update()})
+ const edges=mesh.targets.map(pair=>pair.map(({face,w})=>vertices=>{
+  const p=new T.Vector3()
+  face.forEach((j,i)=>p.addScaledVector(new T.Vector3(...vertices[j]),w[i]))
+  return p
  }))
  const overview=$('overview')
  overview.innerHTML='<tr><th>Target</th><th>Dex1</th><th>Dex3</th><th>BrainCo</th></tr>'
@@ -136,8 +152,8 @@ async function init(){
  async function build(h){
   const [links,hulls]=await Promise.all([visuals(h),read('beef-profile/'+h+'.json')])
   const canvas=document.createElement('canvas');canvas.hidden=true;canvas.style.display='none';stage.append(canvas)
-  const rig=createRig({stage,wire,bag:true,mask:{checked:false}},canvas)
-  rig.geometry({id:'p062',tool:tools[h]},hulls,tools[h].links+2,null,links)
+  const rig=createRig({stage,wire,flexWire:true,bag:true,mask:{checked:false}},canvas)
+  rig.geometry({id:'p062',surface:flexSurface(mesh),tool:tools[h]},hulls,tools[h].links+2,null,links)
   rig.orbit.addEventListener('change',rig.render)
   return {rig,canvas}
  }
@@ -169,11 +185,15 @@ async function init(){
   if(current)current.canvas.style.display='none'
   $('force').textContent='Loading…'
   const url=new URL(location.href)
-  for(const [key,v] of Object.entries({hand,site,mu,offset,sku:'p062'}))url.searchParams.set(key,v)
+  for(const [key,v] of Object.entries({hand,site,mu,offset,sku:'p062',physics:model}))url.searchParams.set(key,v)
   history.replaceState(null,'',url)
   if(window!==parent)parent.postMessage({type:'map-selection',url:url.href},location.origin)
   const all=cases.filter(c=>c.hand===hand),rows=all.filter(c=>c.site===site)
   const trial=rows.find(c=>c.mu===mu&&c.offset===offset)
+  const comparison=[original,rounded].map(data=>data.cases.filter(c=>c.hand===hand))
+  const metric=fn=>comparison.map(rows=>rows.filter(fn).length).join(' → ')
+  const outcomes=comparison.map(rows=>rows.find(c=>c.id===trial.id)).map(c=>c.flag||c.decision)
+  $('change').textContent=names[hand]+' · Original → rounded · Lifted '+metric(c=>c.lifted)+' · Placed '+metric(placed)+' · Review '+metric(c=>c.flag)+' / 90 · Selected trial · '+outcomes.join(' → ')
   paint(sites.map((_,i)=>grade(all.filter(c=>c.site===i))),site)
   $('site').value=site
   $('best').textContent='Top tested target · '+sites[best(hand).site].name
