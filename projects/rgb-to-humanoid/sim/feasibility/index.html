@@ -7,7 +7,7 @@
 </style>
 <header><strong>Hand feasibility</strong><select id="sku" aria-label="SKU"></select><small><span id="ident">Likely match</span></small><a id="catalogLink" target="_top" href="../../?scene=catalog">SKU catalog</a><button id="example">Replay a slip</button><a href="method.html" target="_blank">Method ↗</a></header>
 <main><aside><h3 id="summary">Successful stacks by hand</h3><div id="hands"></div>
-<div id="comparison" hidden><div class="row between"><b>Replay</b><select id="strategy" aria-label="Grasp strategy"><option value="fixed">Fixed</option><option value="adaptive">Adaptive · exact XY</option><option value="vision">RGB + feedback</option></select></div><table id="pair"></table><a href="geometry.csv" download>Compare both shapes · 243 trials ↓</a></div>
+<div id="comparison" hidden><div class="row between"><b>Replay</b><select id="strategy" aria-label="Grasp strategy"><option value="fixed">Fixed</option><option value="adaptive">Adaptive · exact XY</option><option value="vision">RGB + feedback</option></select></div><table id="pair"></table><a id="geometryLink" href="geometry.csv" download>Compare both shapes · 243 trials ↓</a></div>
 <div class="row between"><b>Starting offset</b><select id="offset" aria-label="Lateral offset"></select></div>
 <div class="map" id="matrix"></div><small>Rows show simulated mass. Columns show sliding friction μ at the hand. Select a cell to replay.</small>
 <div id="metrics"></div><p id="result"></p><div id="diagnosis"></div>
@@ -17,4 +17,4 @@
 <figure><img id="sensor" alt="Overhead RGB input before grasp" hidden><video src="../retail/stocking.mp4" preload="metadata" muted playsinline></video><figcaption>Retail clip · retimed</figcaption></figure>
 <div class="row bottom"><button id="play" disabled>Play</button><input type="range" min="0" max="87" value="0" id="time" aria-label="Trial frame"><span id="clock"></span><button id="reset">View ↺</button></div></div></main>
 <footer class="between"><span>MuJoCo replay · Contact only · Wrist on a test rig · Green dots show loaded contacts</span><a id="csv" href="beef-pate/paired.csv" download hidden>All strategies CSV ↓</a><a id="download" download>Download results ↓</a></footer>
-<script type="importmap">{"imports":{"three":"../three.module.js"}}</script><script type="module" src="map.js?v=7"></script></html>
+<script type="importmap">{"imports":{"three":"../three.module.js"}}</script><script type="module" src="map.js?v=8"></script></html>

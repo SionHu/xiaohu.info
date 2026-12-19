@@ -3,7 +3,8 @@ from pathlib import Path
 import numpy as np,trimesh as tm
 from PIL import Image
 from trimesh.visual.material import PBRMaterial
-root=Path(__file__).resolve().parent.parent/'beef-profile'
+import sys
+root=Path(__file__).resolve().parent.parent/(sys.argv[1] if len(sys.argv)>1 else 'beef-profile')
 scene=tm.Scene()
 def metal(name,v,f,color=(202,158,79,255)):
  m=tm.Trimesh(v,f,process=True)

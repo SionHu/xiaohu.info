@@ -1,0 +1,162 @@
+{
+  "gallery_hits_live": 0,
+  "query": "Fancy Feast Gravy Lovers Ocean Whitefish & Tuna Feast Pate 3 oz",
+  "upc_candidate": "050000161560",
+  "gallery": "https://www.chewy.com/fancy-feast-gravy-lovers-ocean/dp/1187678",
+  "selected": {
+    "front": {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750715._SL1200_QL100_V1_.jpg",
+      "status": "front",
+      "sha256": "a0e7d837adc5ebe40c2f82081e2fa9a43edf19d68a9f5d5ddf5898927e0be4d7",
+      "matched": [
+        "whitefish",
+        "tuna",
+        "pate"
+      ],
+      "gold_fraction": 0.3358,
+      "pixels": 1200
+    },
+    "panel": {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750719._SL1200_QL100_V1_.jpg",
+      "status": "panel",
+      "sha256": "cfec25ac80ae9414de9ae88a616c9a92338b9571b1f4d738d981d7fa4fd195b9",
+      "matched": [
+        "whitefish",
+        "tuna"
+      ],
+      "gold_fraction": 0.0661,
+      "pixels": 1200
+    }
+  },
+  "candidates": [
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/front/0005000016156",
+      "status": "front",
+      "sha256": "2ab4c9b3d75cc1855bd863bbbb58c6be3a78fbce31c7983f513546f4770f84f7",
+      "matched": [
+        "whitefish",
+        "tuna",
+        "pate"
+      ],
+      "gold_fraction": 0.2055,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/back/0005000016156",
+      "status": "reject",
+      "sha256": "36e14e7e4f40ceabf0cfc4e0716738f7c46c53f8c6db44d2f28cc9345534ac8f",
+      "matched": [
+        "pate"
+      ],
+      "gold_fraction": 0.1377,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/left/0005000016156",
+      "status": "reject",
+      "sha256": "e460781a50fefafe90b1e54c1a63fda9f3538a50cbb1012348853df4846932c1",
+      "matched": [],
+      "gold_fraction": 0.1262,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/right/0005000016156",
+      "status": "reject",
+      "sha256": "2405797e8e654074473b9ceb77828ea40c7d977c3708c15f16b817f036aec1d2",
+      "matched": [],
+      "gold_fraction": 0.0173,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/top/0005000016156",
+      "status": "reject",
+      "sha256": "35013340cf0377ae5cd751ee1971b44abef44fe75b957e3faec63bd4ba0653c7",
+      "matched": [
+        "whitefish",
+        "tuna"
+      ],
+      "gold_fraction": 0.0475,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/bottom/0005000016156",
+      "status": "reject",
+      "sha256": "c2e43f6510e0eba3796bb606a2370b2b0f1d67dd120ea4bbdef0a54e0259dde0",
+      "matched": [],
+      "gold_fraction": 0.0501,
+      "pixels": 1000
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750715._SL1200_QL100_V1_.jpg",
+      "status": "front",
+      "sha256": "a0e7d837adc5ebe40c2f82081e2fa9a43edf19d68a9f5d5ddf5898927e0be4d7",
+      "matched": [
+        "whitefish",
+        "tuna",
+        "pate"
+      ],
+      "gold_fraction": 0.3358,
+      "pixels": 1200
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750716._SL1200_QL100_V1_.jpg",
+      "status": "reject",
+      "sha256": "51fa2a8f6d4d3c535c6d04e1638e3fdc9811e5ff1cfbc717ea97a9851a482dd6",
+      "matched": [
+        "pate"
+      ],
+      "gold_fraction": 0.1379,
+      "pixels": 1200
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750717._SL1200_QL100_V1_.jpg",
+      "status": "reject",
+      "sha256": "c04dd717366fb3911d5c293a9e993b1c2f7c9c9a0d478aca47c458c53d3823d5",
+      "matched": [],
+      "gold_fraction": 0.0173,
+      "pixels": 1200
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750718._SL1200_QL100_V1_.jpg",
+      "status": "reject",
+      "sha256": "b8bcc4999f762a46ad813b7f1eba4c8cea0f9b2c3e69029d78851eec1a059ecd",
+      "matched": [
+        "whitefish",
+        "tuna"
+      ],
+      "gold_fraction": 0.0476,
+      "pixels": 1200
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750719._SL1200_QL100_V1_.jpg",
+      "status": "panel",
+      "sha256": "cfec25ac80ae9414de9ae88a616c9a92338b9571b1f4d738d981d7fa4fd195b9",
+      "matched": [
+        "whitefish",
+        "tuna"
+      ],
+      "gold_fraction": 0.0661,
+      "pixels": 1200
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750720._SL1200_QL100_V1_.jpg",
+      "status": "reject",
+      "sha256": "1bd1345629674b1cc59bd583bbc95745b3b7045df0ec15f0a146344a17e733df",
+      "matched": [],
+      "gold_fraction": 0.0492,
+      "pixels": 1200
+    },
+    {
+      "url": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750721._SL1200_QL100_V1_.jpg",
+      "status": "reject",
+      "sha256": "42f6d0ba374bab3475a9fca73aa9b4fee2ccd1319cf483c8b91d90a6f69f0f8e",
+      "matched": [
+        "whitefish",
+        "tuna",
+        "pate"
+      ],
+      "gold_fraction": 0.0091,
+      "pixels": 1200
+    }
+  ]
+}

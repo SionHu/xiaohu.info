@@ -1,0 +1,67 @@
+{
+  "variant": "Fancy Feast Gravy Lovers Ocean Whitefish & Tuna Feast Pate 3 oz",
+  "formula": "A512423",
+  "formula_source": "https://www.purina.com/sites/default/files/product-label-deck-file/2024-05/5124-a512423-fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-in-gravy-gourmet-cat-food-lj5.pdf",
+  "images": {
+    "front.jpg": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750715._SL1200_QL100_V1_.jpg",
+    "panel.jpg": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-ocean-whitefish-tuna-feast-pate-wet-cat-food-3oz-can-case-of-24/img-750719._SL1200_QL100_V1_.jpg"
+  },
+  "rear_layout": "Reconstructed from retailer artwork. No verified rear photograph.",
+  "sectors": [
+    {
+      "name": "Front",
+      "degrees": [
+        -78,
+        78
+      ],
+      "image": "front.jpg",
+      "projection": "photo"
+    },
+    {
+      "name": "Analysis",
+      "degrees": [
+        78,
+        126
+      ],
+      "image": "panel.jpg",
+      "rect": [
+        33,
+        214,
+        223,
+        448
+      ]
+    },
+    {
+      "name": "Ingredients",
+      "degrees": [
+        126,
+        234
+      ],
+      "image": "panel.jpg",
+      "rect": [
+        31,
+        31,
+        450,
+        212
+      ]
+    },
+    {
+      "name": "Food illustration",
+      "degrees": [
+        234,
+        282
+      ],
+      "image": "panel.jpg",
+      "rect": [
+        226,
+        215,
+        450,
+        451
+      ]
+    }
+  ],
+  "sha256": {
+    "front.jpg": "a0e7d837adc5ebe40c2f82081e2fa9a43edf19d68a9f5d5ddf5898927e0be4d7",
+    "panel.jpg": "cfec25ac80ae9414de9ae88a616c9a92338b9571b1f4d738d981d7fa4fd195b9"
+  }
+}

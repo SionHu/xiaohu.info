@@ -53,3 +53,31 @@ Recalibrate it for a different package. Run python visual.py and inspect
 the front, rear and seams in the catalog. Confirm that text reads left
 to right and the model bounds are unchanged. Only change collision data
 when geometric measurements justify it.
+
+### Find and select product images from a shelf SKU
+
+1. Have a web-enabled agent inspect the frame, form a query from brand, line, flavor, preparation and size, and search retailer and manufacturer listings. Resolve unit UPC separately from multipack codes. Retain candidate status if the shelf barcode is unreadable. Check dimensions and document any transferred task or physical assumptions.
+2. Copy ocean-gallery.json and ocean-pate.json for the new ID. Use the manufacturer's formula code. Search for the full query on Chewy, open the matching page and collect its gallery images. For the browser search tool, collect all carousel image references on the matching product, resolve links, deduplicate, and use original resolution. Save the page as gallery and cache the image URLs in extra_images. Do not supply preferred image indices. The local selector also queries six Kroger views directly by UPC.
+3. On macOS with Swift and Apple Vision run the following from generator. The image search does not require a paid model key. The broad web lookup above requires the agent. For a fresh gallery the script reads accessible Chewy image links and falls back to the saved gallery hits if unavailable. Keep a copy of the last verified asset before updating an existing item.
+
+```sh
+set -e
+python find_images.py ocean-gallery.json
+python visual.py ocean-pate
+python generate.py ocean-pate.json
+python compare.py ocean-pate.json
+python rgb_sweep.py ocean-pate.json
+python stability.py ocean-pate
+for folder in ../ocean-pate ../ocean-pate/adaptive ../ocean-pate/rgb
+do
+    python verify.py "$folder"
+done
+```
+
+Read selection.json for candidates, matching words, exclusions and checksums.
+The front must match every configured OCR term and pass a gold-pixel threshold.
+The panel must match ingredients, analysis and the formula code.
+Rank by pixel dimensions then gold coverage. Missing roles stop the build.
+Review the selected views, projection and dimensions before publication.
+This selection rule and UV template target the same gold 3 oz product family.
+A new shape or gallery layout needs separate calibration.

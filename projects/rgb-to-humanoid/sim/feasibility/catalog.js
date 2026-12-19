@@ -135,18 +135,26 @@ async function choose(x){
   rows(ui.meta,[['Mass · estimated',x.masses_g[0]+' g'],['Mass sweep',x.masses_g.join(' / ')+' g'],['Hand friction μ',x.friction.join(' / ')],['Grasp samples',region.samples.length],['Solver','MuJoCo '+x.engine]])
   ui.notes.textContent=(x.mass_notes||x.source).replace(/\.$/, '')+'. Label artwork is illustrative. Rim and lid details are omitted.'
   if(profile){
+   if(x.transfer){
+    ui.notes.textContent='Likely shelf match at 5 s. OCR selected Chewy artwork. Rear arrangement and can profile are estimated. '+x.mass_notes
+    link('Selected front',id+'/front.jpg')
+    link('Ingredients',id+'/panel.jpg')
+    link('Image selection',id+'/selection.json')
+    link('Label sources',id+'/label.json')
+   }else{
    ui.notes.textContent='Front label projected from a Walmart product photo. Rear layout reconstructed from Chewy artwork. No verified rear photo. Wall, foot, lid and rim are estimated. Pull tab and grooves are visual only. '+x.mass_notes
    link('Front · Walmart',x.photo)
    link('Panel · Chewy','https://www.chewy.com/fancy-feast-gravy-lovers-beef-feast/dp/1187662')
    link('Label sources',id+'/label.json')
+   }
   }
-  link(profile?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Amazon',x.product_url)
+  link(profile?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Retailer',x.product_url)
  }
  ui.msg.textContent='';toggle();reset()
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
- items=await Promise.all((await json('catalog.json?v=3')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-pate'?'Fancy Feast · Cylinder':x.name}}))
+ items=await Promise.all((await json('catalog.json?v=4')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':x.name}}))
  for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
 }

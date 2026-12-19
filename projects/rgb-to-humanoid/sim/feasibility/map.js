@@ -1,5 +1,6 @@
 import {GLTFLoader} from '../objects/GLTFLoader.js'
-let canSource,otherMaps
+const sources=new Map()
+let otherMaps
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
@@ -34,7 +35,7 @@ function geometry(hulls,num){
  for(const g of models.slice(-2)){
   function cyl(rad,height,color,z=0){const v=mesh(g,new T.CylinderGeometry(rad,rad,height,72),color);v.rotation.x=Math.PI/2;v.position.z=z;return v}
   if(data.geometry==='profile'){
-   const obj=canSource.clone();obj.rotation.x=Math.PI/2
+   const obj=sources.get(data.id).clone();obj.rotation.x=Math.PI/2
    obj.traverse(o=>{o.userData.profile=true;o.castShadow=o.receiveShadow=true})
    g.add(obj)
   }else {cyl(r,h,0xc59141);cyl(r+.00004,h*.86,0xb53032);cyl(r+.00008,h*.45,0xffefd2)}
@@ -55,16 +56,17 @@ function controls(){
  ui.pair.replaceChildren()
  if(adaptive){
   const header=ui.pair.insertRow()
-  for(const name of ['Trial','Cylinder','Profile'])header.insertCell().textContent=name
+  ui.geometryLink.hidden=!otherMaps
+  for(const name of otherMaps?['Trial','Cylinder','Profile']:['Strategy','Result · offset'])header.insertCell().textContent=name
   for(const [i,[label,d]] of [['Fixed',fixed],['Exact',adaptive],['RGB',vision]].entries()){
    const c=d.cases[chosen.id],row=ui.pair.insertRow()
-   const alt=otherMaps[i].cases[chosen.id],cols=data.geometry==='profile'?[alt,c]:[c,alt]
+   const alt=otherMaps?.[i].cases[chosen.id],cols=!alt?[c]:data.geometry==='profile'?[alt,c]:[c,alt]
    for(const text of [label,...cols.map(v=>names[v.status]+' · '+v.error+' mm')])row.insertCell().textContent=text
    if(d===data)row.className='current'
   }
  }
  ui.sensor.hidden=!rgb;video.hidden=rgb
- $('figcaption').textContent=rgb?'Planner input · simulated RGB':'Retail clip · retimed'
+ $('figcaption').textContent=rgb?'Planner input · simulated RGB':data.transfer?'Task reference · beef can':'Retail clip · retimed'
  if(rgb)ui.sensor.src=data.id+'/rgb/view-'+chosen.seed+'.png'
  ui.slip.textContent=''
  ui.diagnosis.textContent=rgb?'RGB error · pickup '+chosen.pickError+' mm, target '+chosen.targetError+' mm. '+(hand==='brainco'?(chosen.trigger===null?'No reflex triggered.':'Reflex at '+chosen.trigger+' ms. Without feedback: '+names[chosen.withoutFeedback]+'.'):'Position correction only.'):data===adaptive?'Reads exact simulated can positions before pickup.':'Repeats the original wrist path at every offset.'
@@ -109,7 +111,7 @@ async function select(mass,mu,frame=0){
  const c=chosen=find(mass,mu);controls()
  try{
  const path=data.id+'/',[h,f]=await Promise.all([read(path+hand+'.json'),read(path+(data===vision?'rgb/':data===adaptive?'adaptive/':'')+c.id+'.json')]);if(ticket!==rev)return
- if(data.geometry==='profile'&&!canSource)canSource=(await new GLTFLoader().loadAsync(path+'can.glb?v=2')).scene
+ if(data.geometry==='profile'&&!sources.has(data.id))sources.set(data.id,(await new GLTFLoader().loadAsync(path+'can.glb?v=2')).scene)
  if(ticket!==rev)return
  geometry(h,f[0][0].length);frames=f;ui.time.max=f.length-1
  ui.title.textContent=(data===vision?'RGB · ':data===adaptive?'Adaptive · ':'Fixed · ')+data.hands[hand].label+' · '+mass+' g · μ '+mu+' · '+c.offset+' mm'
@@ -135,15 +137,15 @@ ui.time.oninput=()=>{stop();draw(+ui.time.value)}
 ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0);begin=performance.now()-shown*40;playing=true;ui.play.textContent='Pause'}
 renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}renderer.render(scene,camera)})
 async function boot(){
- for(const id of await read('catalog.json?v=3')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':id==='beef-pate'?'Fancy Feast · Cylinder':d.name,id))}
+ for(const id of await read('catalog.json?v=4')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':d.name,id))}
  const requested=new URLSearchParams(location.search).get('sku')
  if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
  ui.sku.onchange=async()=>{const sku=ui.sku.value
  ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(sku)
- const beef=sku!=='cat-can',keep=beef&&adaptive&&chosen
+ const multi=sku!=='cat-can',keep=multi&&adaptive&&chosen
  stop()
  const maps=id=>Promise.all(['','adaptive/','rgb/'].map(path=>read(id+'/'+path+'map.json')))
- const [pair,other]=beef?await Promise.all([maps(sku),maps(sku==='beef-profile'?'beef-pate':'beef-profile')]):[[await read(sku+'/map.json')],null]
+ const [pair,other]=multi?await Promise.all([maps(sku),sku==='ocean-pate'?null:maps(sku==='beef-profile'?'beef-pate':'beef-profile')]):[[await read(sku+'/map.json')],null]
  if(ui.sku.value!==sku)return
  otherMaps=other
  ;[fixed,adaptive,vision]=pair
@@ -152,8 +154,9 @@ async function boot(){
  hand=adaptive?'brainco':Object.keys(data.hands)[0];ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value=adaptive?'10':'0';ui.download.href=data.id+'/map.json'
  }else data=ui.strategy.value==='vision'?vision:ui.strategy.value==='adaptive'?adaptive:fixed
  ui.spec.textContent='Ø '+data.diameter_mm+' × '+data.height_mm+' mm · Assumed dimensions, mass and friction. Scores apply to this grasp and test rig only.'
- ui.ident.textContent=beef?'Likely match · estimated mass':'Generic baseline'
- if(beef)ui.spec.textContent='Ø 66.04 × 36.83 mm · 95.25 g estimated sealed. 85.05 g excludes packaging. 100 g tests sensitivity. Friction is assumed. Final offsets are horizontal. Only BrainCo uses slip feedback.'
+ ui.ident.textContent=data.transfer?'Shelf SKU · transferred task':multi?'Likely match · estimated mass':'Generic baseline'
+ if(multi)ui.spec.textContent='Ø 66.04 × 36.83 mm · 95.25 g estimated sealed. 85.05 g excludes packaging. 100 g tests sensitivity. Friction is assumed. Final offsets are horizontal. Only BrainCo uses slip feedback.'
+ if(data.transfer)ui.spec.textContent='Beef stacking task transferred to the blue shelf can. Same geometry, estimated mass and friction sweep.'
  if(keep)return select(keep.mass,keep.mu,Math.max(0,shown))
  await select(data.masses_g[0],data.friction.at(-1))}
  await ui.sku.onchange()
