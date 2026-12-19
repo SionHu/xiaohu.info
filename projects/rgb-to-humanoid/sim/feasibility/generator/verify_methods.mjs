@@ -85,3 +85,4 @@ try{
  assert.ok(await f('body').evaluate(b=>b.scrollWidth<=b.clientWidth))
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
+await import('./verify_directions.mjs')

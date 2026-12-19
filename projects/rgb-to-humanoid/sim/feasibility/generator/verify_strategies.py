@@ -132,3 +132,4 @@ require(files[-1].read_text()==buf.getvalue(),'Stale CSV')
 hashes={str(p.relative_to(root.parent)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 if '--record' in sys.argv:(dest/'manifest.json').write_text(json.dumps(hashes,indent=1)+'\n')
 require(hashes==read(dest/'manifest.json'),'Regenerate and revalidate the strategy grid')
+subprocess.run([sys.executable,'verify_canonical.py'],check=True)

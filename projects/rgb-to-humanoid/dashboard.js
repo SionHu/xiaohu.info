@@ -2,10 +2,10 @@
  const $=id=>document.getElementById(id)
  const scene=$('scene'),mode=$('mode'),open=$('openPlayer'),grasp=$('grasp')
  const modes={
-  retail:{editor:'Grasp editor',affordance:'SKU grasp heatmap',execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
+  retail:{canonical:'Directional feasibility',editor:'Grasp editor',affordance:'SKU grasp heatmap',execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
   kitchen:{simulation:'G1 simulator',catalog:'Object catalog'}
  }
- const pages={editor:'feasibility/editor.html',affordance:'feasibility/affordance.html',catalog:'feasibility/catalog.html',feasibility:'feasibility/index.html',simulation:'player.html',upload:'retail/import.html',replay:'retail/player.html',jaws:'retail/grasp.html'}
+ const pages={canonical:'feasibility/directions.html',editor:'feasibility/editor.html',affordance:'feasibility/affordance.html',catalog:'feasibility/catalog.html',feasibility:'feasibility/index.html',simulation:'player.html',upload:'retail/import.html',replay:'retail/player.html',jaws:'retail/grasp.html'}
  const memory={retail:{},kitchen:{}}
  let hand,active,frame=$('simulator')
  function store(q){
@@ -21,8 +21,8 @@
   const q=m==='simulation'?new URLSearchParams(state.kitchen):new URLSearchParams()
   q.set('scene',s);q.set('mode',m)
   if(m==='affordance')q.set('sku',['p010','p046'].includes(state.sku)?state.sku:'p062')
-  if(['editor','simulation','catalog','feasibility','affordance'].includes(m)&&hand)q.set('hand',hand)
-  if(['editor','catalog','feasibility'].includes(m)&&state.sku)q.set('sku',state.sku)
+  if(['canonical','editor','simulation','catalog','feasibility','affordance'].includes(m)&&hand)q.set('hand',hand)
+  if(['canonical','editor','catalog','feasibility'].includes(m)&&state.sku)q.set('sku',state.sku)
   if(m==='feasibility'&&state.strategy)q.set('strategy',state.strategy)
   if(m==='generalize')q.set('seed',state.seed||42)
   for(const [k,v] of Object.entries(options))q.set(k,v)
@@ -52,11 +52,11 @@
   if(m==='feasibility'&&!q.has('sku'))q.set('sku',q.has('hand')||q.has('strategy')?'beef-profile':'p123')
   const bag=m==='feasibility'&&['p123','p062'].includes(q.get('sku'))
   scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
-  const core=s==='retail'?['feasibility','affordance','editor','catalog','execution']:['simulation','catalog']
+  const core=s==='retail'?['feasibility','canonical','affordance','editor','catalog','execution']:['simulation','catalog']
   const extra=!core.includes(m)
   tabs.replaceChildren(...core.map(k=>{
    const b=document.createElement('button')
-   b.textContent=k==='editor'?'Grasps':k==='affordance'?'Heatmap':k==='catalog'?modes[s][k]:k==='feasibility'?'Trials':'Simulator'
+   b.textContent=k==='canonical'?'Directions':k==='editor'?'Grasps':k==='affordance'?'Heatmap':k==='catalog'?modes[s][k]:k==='feasibility'?'Trials':'Simulator'
    b.setAttribute('aria-pressed',k===m||extra&&k==='execution')
    b.onclick=()=>change(s,k)
    return b
@@ -69,7 +69,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','41')
+  q.set('v','42')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
@@ -86,7 +86,7 @@
   frame.replaceWith(next);frame=next
   grasp.disabled=true;$('notes').open=false
   requestAnimationFrame(slide)
-  document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==(bag||m==='affordance'?'bags':{editor:'editor',simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
+  document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==(bag||m==='affordance'?'bags':{canonical:'canonical',editor:'editor',simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
  }
  scene.onchange=()=>change(scene.value,scene.value==='kitchen'?'simulation':'feasibility')
  mode.onchange=()=>change(scene.value,mode.value)
@@ -97,7 +97,7 @@
  addEventListener('popstate',show)
  addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==frame.contentWindow)return
-  if(e.data?.type!==({editor:'grasp-selection',affordance:'map-selection',catalog:'catalog-selection',feasibility:'map-selection',simulation:'hot3d-player'})[active]||!e.data?.url)return
+  if(e.data?.type!==({canonical:'canonical-selection',editor:'grasp-selection',affordance:'map-selection',catalog:'catalog-selection',feasibility:'map-selection',simulation:'hot3d-player'})[active]||!e.data?.url)return
   const url=new URL(e.data.url,location.href)
   if(url.origin!==location.origin||url.pathname!==new URL(frame.src).pathname)return
   open.href=url.href
