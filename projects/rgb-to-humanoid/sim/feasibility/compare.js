@@ -1,9 +1,11 @@
-import {createRig,read,visuals,loadSKU} from './rig.js'
+import {bags} from './bags.js'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=28'
 
 const hands={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const labels={stack:'Stack',slip:'Slip',miss:'Miss',collision:'Collision',unsettled:'Off target'}
 const orderKey='hand-order-v1'
-export function comparison(current){
+export function comparison(current,bagID){
+ const bag=bags[bagID],dt=bag?50:40,last=bag?74:87
  const launch=document.querySelector('#compareHands')
  const modal=document.createElement('dialog')
  modal.className='bench'
@@ -23,6 +25,16 @@ export function comparison(current){
  document.body.append(modal)
  const get=s=>modal.querySelector(s),panes=get('.panes'),scrub=get('.scrub'),start=get('.start'),plan=get('.plan')
  const cards=[],wire=get('.wire'),feedback=get('.feedback')
+ if(bag){
+  get('.benchTop').innerHTML=`<select aria-label="SKU" class="package"><option value="p123">P123 · Supreme Source Chicken</option><option value="p062">P062 · Lay’s Classic</option><option value="beef-profile">P118 · Fancy Feast Beef</option></select><span class="item"></span><a target="_blank" rel="noopener" href="${bag.video}">Video ${bag.time} ↗</a><a href="${bag.product}" target="_blank" rel="noopener">Product ↗</a><a href="${bagID}/results.csv" download>Trials ↓</a><button class="order">Reset layout</button><button hidden class="exit"></button>`
+  get('.package').value=bagID
+  get('.package').onchange=e=>{window.top.location.href=new URL('../../?scene=feasibility&sku='+e.target.value,location.href)}
+  plan.parentElement.hidden=true
+  get('.mass').parentElement.firstChild.textContent='Grasp height'
+  scrub.max=last
+  get('.legend').innerHTML=`MuJoCo 4.1 · Single-hand transfer · Green marks the goal. Rows show grasp height in mm, columns show hand friction μ. Review flags joint speed, timestep disagreement or mesh inversion.
+  <details><summary>Model assumptions and pass criteria</summary>${bag.note} The 90-node elastic volume approximates the filled package. It does not simulate individual contents, trapped air, tears or crushing. Front image only. Other faces are illustrative. Assumed effective stiffness ${bag.young} kPa, Poisson ratio 0.30. No material measurements. A driven wrist attempts a 105 mm lift and 240 mm transfer. A pass requires at least two loaded links with over 20 mm clearance for 145 of 160 transfer samples, less than 2 mm penetration, under 25 mm final horizontal error and a settled bag over 240 mm tall. Placement must agree at 1 and 0.5 ms with no driven finger overspeed. Lifted means ≥ 20 mm clearance at both timesteps with no flag. Signed tetrahedral volumes checked at recorded frames. Force is summed normal contact, not upward support. <a href="${bagID}/support.csv" download>Vertical force CSV</a> for 255 mm, μ 0.65, zero offset. No attachment, pose correction or lift assistance. Results describe this grasp only.</details>`
+ }
  let order=Object.keys(hands),state,version=0,raf=0,focus,drag,linking=false
  try{
   const saved=JSON.parse(localStorage.getItem(orderKey))
@@ -61,7 +73,7 @@ export function comparison(current){
   <div class="measure"></div><div class="cells"></div>`
   panes.append(el)
   const q=s=>el.querySelector(s),grip=q('.grip'),zoom=q('.zoom')
-  const rig=createRig({stage:q('.viewport'),wire,mask:{checked:false},compact:true},q('canvas'))
+  const rig=createRig({stage:q('.viewport'),wire,mask:{checked:false},compact:true,bag:!!bag},q('canvas'))
   const card={el,hand,grip,zoom,rig,q,load:q('.load')}
   cards.push(card)
   rig.orbit.addEventListener('change',()=>{
@@ -112,23 +124,28 @@ export function comparison(current){
  function stop(){cancelAnimationFrame(raf);raf=0;start.textContent='Play'}
  function draw(i){
   scrub.value=i
-  get('output').textContent=(i*.04).toFixed(2)+' s'
-  get('.step').textContent=['Approach','Close','Lift','Transfer','Lower','Release','Withdraw','Settle'][[.45,.8,1.2,1.9,2.25,2.55,2.9,4].findIndex(t=>i*.04<t)]
+  get('output').textContent=(i*dt/1000).toFixed(2)+' s'
+  get('.step').textContent=bag?['Approach','Close','Lift','Transfer','Lower','Release','Withdraw','Settle'][[9,17,26,42,51,59,67,75].findIndex(k=>i<k)]:['Approach','Close','Lift','Transfer','Lower','Release','Withdraw','Settle'][[.45,.8,1.2,1.9,2.25,2.55,2.9,4].findIndex(t=>i*.04<t)]
   for(const c of cards){
    const frame=c.frames[i]
    c.rig.pose(frame)
-   c.load.textContent=frame[2].toFixed(1)+' N'
+   c.load.textContent=frame[bag?3:2].toFixed(1)+' N normal'
    if(!c.el.hidden)c.rig.render()
   }
  }
  function describe(card,all,flags,trial){
   const q=card.q
-  const result=c=>flags[c.id].conflict||c.status==='stack'&&flags[c.id].speed?'Review':labels[c.status]
-  q('.score').textContent=all.filter(c=>result(c)==='Stack').length+' / '+all.length+' stacks'
+  const result=c=>bag?({placed:'Placed',review:'Review',miss:'No lift',slip:'Lost hold',overlap:'Overlap',unsettled:'Unsettled'})[c.decision]:flags[c.id].conflict||c.status==='stack'&&flags[c.id].speed?'Review':labels[c.status]
+  q('.score').textContent=all.filter(c=>result(c)===(bag?'Placed':'Stack')).length+' / '+all.length+(bag?' placed':' stacks')
   q('.measure').textContent=result(trial)+' · Lift '+trial.lift+' mm · Error '+trial.error+' mm'
+  if(bag){
+   q('.score').textContent=all.filter(c=>c.lifted).length+' lifted · '+all.filter(c=>c.decision==='placed').length+' placed / 27'
+   const reason=trial.flag||(trial.rate>1||trial.repeatRate>1?'Joint speed above limit':trial.decision==='review'?'Placement varies with timestep':trial.status==='miss'?(trial.force?'Insufficient clearance':'No loaded contact'):trial.status==='slip'?'Insufficient sustained hold':trial.status==='unsettled'?'Placement or stability failed':trial.status==='overlap'?'Excessive penetration':'Stable at both timesteps')
+   q('.measure').append(document.createElement('br'),document.createTextNode(reason+' · '+trial.force+' N peak squeeze'))
+  }
   const grid=q('.cells');grid.replaceChildren()
   const axis=text=>grid.append(Object.assign(document.createElement('span'),{textContent:text}))
-  axis('g / μ')
+  axis(bag?'mm / μ':'g / μ')
   const row=all.filter(c=>c.offset===state.offset)
   for(const mu of new Set(row.map(c=>c.mu)))axis(mu)
   for(const [i,c] of row.entries()){
@@ -136,7 +153,7 @@ export function comparison(current){
    const b=document.createElement('button')
    b.className=result(c)==='Review'?'review':c.status
    b.textContent=result(c)
-   b.title=c.mass+' g · μ '+c.mu
+   b.title=c.mass+(bag?' mm · μ ':' g · μ ')+c.mu
    b.setAttribute('aria-label',b.title+' · '+result(c))
    b.setAttribute('aria-pressed',c.id===trial.id)
    b.onclick=()=>{state.mass=c.mass;state.mu=c.mu;refresh()}
@@ -151,9 +168,9 @@ export function comparison(current){
   try{
    const mode=plan.value,rgb=mode==='vision',prefix=state.sku+'/',path=prefix+(rgb?'rgb/':mode==='adaptive'?'adaptive/':'')
    feedback.parentElement.hidden=!rgb
-   const [data,checks,report]=await Promise.all([read(path+'map.json'),read('checks.json'),read('feedback.json')])
+   const [data,checks,report]=bag?[{id:bagID,cases:(await read(prefix+'results.json')).map(c=>({...c,mass:c.height})),masses_g:bagID==='p062'?[255,268,280]:[245,255,268],friction:[.15,.35,.65],offsets_mm:[-10,0,10]}]:await Promise.all([read(path+'map.json'),read('checks.json'),read('feedback.json')])
    if(ticket!==version)return
-   for(const [k,values,unit] of [['mass',data.masses_g,' g'],['mu',data.friction,''],['offset',data.offsets_mm,' mm']]){
+   for(const [k,values,unit] of [['mass',data.masses_g,bag?' mm':' g'],['mu',data.friction,''],['offset',data.offsets_mm,' mm']]){
     const input=get('.'+k)
     if(!values.includes(state[k]))state[k]=k==='mu'?values.at(-1):values[0]
     input.replaceChildren(...values.map(v=>new Option(v+unit,v,false,v===state[k])))
@@ -161,16 +178,16 @@ export function comparison(current){
    const results=await Promise.all(cards.map(async card=>{
     const hand=card.hand,off=rgb&&hand==='brainco'&&!feedback.checked
     const all=data.cases.filter(c=>c.hand===hand).map(c=>off?{...c,...c.control}:c).sort((a,b)=>a.mass-b.mass||a.mu-b.mu)
-    const flags=off?report[data.id].flags:checks[data.id][rgb?'rgb':mode==='fixed'?'fixed':'exact']
+    const flags=bag?null:off?report[data.id].flags:checks[data.id][rgb?'rgb':mode==='fixed'?'fixed':'exact']
     const trial=all.find(c=>c.mass===state.mass&&c.offset===state.offset&&c.mu===state.mu)
-    const [frames,hulls,links]=await Promise.all([read(path+(off?'off-':'')+trial.id+'.json'),read(prefix+hand+'.json'),visuals(hand)])
+    const [frames,hulls,links]=await Promise.all([read(path+(off?'off-':'')+trial.id+'.json'),read((bag?'beef-profile/':prefix)+hand+'.json'),visuals(hand)])
     return {card,all,flags,trial,frames,hulls,links}
    }))
    const [mask]=await Promise.all([data.geometry==='tray'?read(prefix+'mask.json'):null,loadSKU(data)])
    if(ticket!==version)return
    for(const {card,all,flags,trial,frames,hulls,links} of results){
     if(card.sku!==data.id){
-     card.rig.geometry(data,hulls,frames[0][0].length,mask,links)
+     card.rig.geometry(data,hulls,frames[0][0].length+(bag?2:0),mask,links)
      card.sku=data.id
     }
     card.frames=frames
@@ -187,7 +204,7 @@ export function comparison(current){
   modal.showModal()
   if(!cards.length)Object.keys(hands).forEach(make)
   arrange()
-  get('.item').textContent=state.name
+  get('.item').textContent=bag?bag.mass+' g · '+bag.dimensions:state.name
   plan.value=state.sku==='cat-can'?'fixed':state.strategy
   plan.disabled=state.sku==='cat-can'
   feedback.checked=!state.off
@@ -202,15 +219,15 @@ export function comparison(current){
  get('.order').onclick=()=>{if(focus)expand(focus);order=Object.keys(hands);arrange()}
  get('.exit').onclick=()=>modal.close()
  modal.onclose=()=>{stop();version++;if(focus)expand(focus)}
- modal.oncancel=e=>{if(focus){e.preventDefault();expand(focus)}}
+ modal.oncancel=e=>{if(bag)e.preventDefault();if(focus){e.preventDefault();expand(focus)}}
  scrub.oninput=()=>{stop();draw(+scrub.value)}
  start.onclick=()=>{
   if(raf)return stop()
-  const begin=performance.now()-(+scrub.value===87?0:+scrub.value*40)
+  const begin=performance.now()-(+scrub.value===last?0:+scrub.value*dt)
   function tick(t){
-   const i=Math.max(0,Math.min(87,Math.floor((t-begin)/40)))
+   const i=Math.max(0,Math.min(last,Math.floor((t-begin)/dt)))
    if(i!==+scrub.value)draw(i)
-   if(i===87)stop();else raf=requestAnimationFrame(tick)
+   if(i===last)stop();else raf=requestAnimationFrame(tick)
   }
   raf=requestAnimationFrame(tick);start.textContent='Pause'
  }

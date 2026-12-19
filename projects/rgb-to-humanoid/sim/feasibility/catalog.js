@@ -1,4 +1,5 @@
-import {comparison} from "./compare.js"
+import {bagMesh,bags} from './bags.js'
+import {comparison} from "./compare.js?v=28"
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
@@ -113,6 +114,13 @@ async function updateHand(){
  if(parent!==window)parent.postMessage({type:'catalog-selection',url:url.href},location.origin)
  ui.action.textContent=x.scan?'Open kitchen with '+label:'View '+label+' feasibility'
  ui.action.href=(x.scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id))+'&hand='+hand
+ if(bags[id]){
+  ui.action.textContent='Compare all hands'
+  ui.score.textContent='Loading results…'
+  const trials=(await json(id+'/results.json')).filter(c=>c.hand===hand)
+  if(id===x.id&&ui.hand.value===hand)ui.score.textContent=label+' · '+trials.filter(c=>c.decision==='placed').length+'/27 placed · '+trials.filter(c=>c.decision==='review').length+' review'
+  return
+ }
  if(x.scan){ui.score.textContent='No hand trials for this scan.';return}
  ui.score.textContent='Loading hand results…'
  try{
@@ -131,6 +139,25 @@ async function choose(x){
  updateHand()
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
+ if(bags[id]){
+  ui.rear.hidden=ui.grasp.hidden=true
+  ui.badge.textContent='MuJoCo · Deformable volume'
+  ui.code.textContent=id.toUpperCase()+' · Single-hand transfer'
+  ui.props.textContent='Simulation inputs'
+  const first=await json(id+'/0.json')
+  if(ticket!==nonce)return
+  object=bagMesh(id);object.userData.repaint=render;object.userData.update(first[0][1])
+  object.rotation.x=-Math.PI/2
+  const bb=new T.Box3().setFromObject(object,true),size=bb.getSize(new T.Vector3()),center=bb.getCenter(new T.Vector3())
+  object.position.sub(center);group=new T.Group();group.add(object)
+  bounds=new T.Box3Helper(bb.clone().translate(center.negate()),0x176bc7);group.add(bounds)
+  group.scale.setScalar(1/size.y);scene.add(group)
+  rows(ui.geo,[['Envelope',x.dimensions],['Nodes',90],['Tetrahedra',240]])
+  rows(ui.meta,[['Mass',x.mass+' g'],['Effective stiffness',x.young+' kPa'],['Friction μ','0.15, 0.35, 0.65']])
+  ui.notes.textContent=x.note+' Elastic approximation with a front photo and plain reverse. Material parameters are unmeasured.'
+  link('Product',x.product);link('Video '+x.time,x.video);link('Results CSV',id+'/results.csv',true)
+  ui.msg.textContent='';toggle();reset();return
+ }
  const tray=x.geometry==='tray',profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(tray?'/tray.glb':profile?'/can.glb?v=2':'/can.obj')
  ui.rear.hidden=!(tray||profile);ui.rear.textContent=tray?'Underside':'Rear view'
  ui.badge.textContent=scan?'HOT3D · Reference scan':x.product_url?'Likely match · Estimated mass':'Simulation baseline'
@@ -184,10 +211,10 @@ async function choose(x){
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
- items=collection==="kitchen"?[]:await Promise.all((await json('catalog.json?v=5')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':x.name}}))
+ items=collection==='kitchen'?[]:[...Object.entries(bags).map(([id,x])=>({...x,id,group:'Flexible packages'})),{...await json('beef-profile/map.json'),group:'Rigid packages',name:'P118 · Fancy Feast Beef'}]
  if(collection==='kitchen')document.querySelector('h1').textContent='Kitchen objects'
  if(collection!=='retail')for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
 }
 boot().catch(e=>ui.msg.textContent=e.message)
-comparison(()=>({sku:id,name:items.find(x=>x.id===id).name,strategy:'vision',offset:0,frame:29}))
+comparison(()=>{if(bags[id]){window.top.location.href=ui.action.href;return null}return {sku:id,name:items.find(x=>x.id===id).name,strategy:'vision',offset:0,frame:29}})

@@ -48,6 +48,8 @@
   const fallback=s==='kitchen'?'simulation':q.has('t')||q.has('view')?'replay':old==='retail'?'execution':'feasibility'
   const requested=['feasibility','catalog','upload','bottle'].includes(old)?old:q.get('mode')
   const m=Object.hasOwn(modes[s],requested)?requested:fallback
+  if(m==='feasibility'&&!q.has('sku'))q.set('sku',q.has('hand')||q.has('strategy')?'beef-profile':'p123')
+  const bag=m==='feasibility'&&['p123','p062'].includes(q.get('sku'))
   scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
   const core=s==='retail'?['feasibility','catalog','execution']:['simulation','catalog']
   const extra=!core.includes(m)
@@ -62,11 +64,11 @@
   mode.hidden=s==='kitchen'
   active=m
   store(q)
-  const player=new URL('./sim/'+(pages[m]||'retail/dex.html'),location.href)
+  const player=new URL('./sim/'+(bag?'feasibility/bags.html':pages[m]||'retail/dex.html'),location.href)
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','27')
+  q.set('v','28')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
@@ -76,14 +78,14 @@
    if(!doc)return
    doc.addEventListener('keydown',escape)
    const css=doc.createElement('link')
-   css.rel='stylesheet';css.href=new URL('player.css?v=27',location.href).href
+   css.rel='stylesheet';css.href=new URL('player.css?v=28',location.href).href
    doc.documentElement.dataset.workspace=m
    doc.head.append(css)
   })
   frame.replaceWith(next);frame=next
   grasp.disabled=true;$('notes').open=false
   requestAnimationFrame(slide)
-  document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==({simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
+  document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==(bag?'bags':{simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
  }
  scene.onchange=()=>change(scene.value,scene.value==='kitchen'?'simulation':'feasibility')
  mode.onchange=()=>change(scene.value,mode.value)

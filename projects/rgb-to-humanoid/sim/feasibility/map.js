@@ -1,5 +1,5 @@
-import {createRig,read,visuals,loadSKU} from './rig.js'
-import {comparison} from './compare.js'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=28'
+import {comparison} from './compare.js?v=28'
 let report,otherMaps,drives,checks
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const video=$('video'),rig=createRig(ui,$('canvas'))
@@ -148,10 +148,14 @@ ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0)
 rig.renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}if(!document.querySelector("dialog[open]"))rig.render()})
 async function boot(){
  ;[report,drives,checks]=await Promise.all([read("feedback.json"),read('drives.json'),read('checks.json')])
- for(const id of await read('catalog.json?v=5')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':d.name,id))}
+ ui.sku.add(new Option('P118 · Fancy Feast Beef','beef-profile'))
+ ui.sku.add(new Option('P123 · Supreme Source Chicken','p123'))
+ ui.sku.add(new Option('P062 · Lay’s Classic','p062'))
  const requested=new URLSearchParams(location.search).get('sku')
  if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
- ui.sku.onchange=async()=>{const sku=ui.sku.value; ++rev;ui.compareHands.disabled=ui.play.disabled=ui.time.disabled=ui.reflex.disabled=true
+ ui.sku.onchange=async()=>{const sku=ui.sku.value
+ if(['p123','p062'].includes(sku)){window.top.location.href=new URL('../../?scene=feasibility&sku='+sku,location.href);return}
+ ++rev;ui.compareHands.disabled=ui.play.disabled=ui.time.disabled=ui.reflex.disabled=true
  ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(sku)
  const multi=sku!=='cat-can',keep=multi&&adaptive&&chosen
  stop()

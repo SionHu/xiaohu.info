@@ -1,3 +1,4 @@
+import {bagMesh} from './bags.js'
 import {STLLoader} from '../STLLoader.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 const sources=new Map()
@@ -22,14 +23,14 @@ export async function loadSKU(data){
  sources.set(data.id,(await new GLTFLoader().loadAsync(data.id+'/'+file)).scene)
 }
 export function createRig(ui,canvas){
- let models=[],region
+ let models=[],region,bag
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.002,4),renderer=new T.WebGLRenderer({canvas:canvas,antialias:true})
 renderer.setPixelRatio(Math.min(2,devicePixelRatio))
 scene.background=new T.Color(0xf0f1f2)
 camera.up.set(0,0,1)
 const orbit=new OrbitControls(camera,renderer.domElement)
 orbit.minDistance=.16;orbit.maxDistance=1.3
-const reset=()=>{orbit.target.set(.107,0,.089);camera.position.set(.18,-.56,.36);orbit.update()}
+const reset=()=>{orbit.target.set(...(ui.bag?[.115,0,.255]:[.107,0,.089]));camera.position.set(...(ui.bag?[.37,-.99,.49]:[.18,-.56,.36]));orbit.update()}
 reset()
 new ResizeObserver(()=>{const {clientWidth:w,clientHeight:h}=ui.stage;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=ui.compact?Math.max(36,Math.min(70,44*h/w)):38;camera.updateProjectionMatrix();render()}).observe(ui.stage)
 scene.add(new T.HemisphereLight(0xffffff,0xb9c4db,1.9))
@@ -56,6 +57,14 @@ function geometry(data,hulls,num,cacheMask,links){
   const part=new T.LineSegments(new T.EdgesGeometry(flat,6),new T.LineBasicMaterial({color:0xe5610c,depthTest:false,transparent:true,opacity:.68}))
   flat.dispose();part.renderOrder=5;part.visible=ui.wire.checked;models[i].add(part)
  }
+ if(ui.bag){
+  if(!bag){
+   const target=mesh(scene,new T.BoxGeometry(.215,.14,.0005),0x7eaa9b)
+   target.position.set(.24,0,.0004);target.receiveShadow=true
+  }else scene.remove(bag)
+  bag=bagMesh(data.id);bag.userData.repaint=render;scene.add(bag)
+  return
+ }
  const r=(data.width_mm||data.diameter_mm)/2000,h=data.height_mm/1000
  for(const g of models.slice(-2)){
   function cyl(rad,height,color,z=0){const v=mesh(g,new T.CylinderGeometry(rad,rad,height,72),color);v.rotation.x=Math.PI/2;v.position.z=z;return v}
@@ -75,7 +84,8 @@ function geometry(data,hulls,num,cacheMask,links){
 const wire=()=>models.slice(0,-2).forEach(g=>g.children.forEach(o=>{if(o.isLineSegments)o.visible=ui.wire.checked}))
 const mask=()=>{if(region)region.visible=ui.mask.checked}
 
- function pose([poses,points]){
+ function pose([poses,points,contacts]){
+ if(bag){bag.userData.update(points);points=contacts}
  poses.forEach(([x,y,z,w,a,b,c],k)=>{models[k].position.set(x,y,z);models[k].quaternion.set(a,b,c,w).normalize()})
  dots.forEach((m,j)=>{m.visible=!!points[j];if(m.visible)m.position.set(...points[j])})
 

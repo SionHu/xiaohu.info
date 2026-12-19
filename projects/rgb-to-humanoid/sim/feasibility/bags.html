@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flexible packaging · MuJoCo</title>
+<link rel="stylesheet" href="bench.css?v=28">
+<style>
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit}a{color:#255766}.bench .benchTop{gap:12px}.bench .step{width:76px}
+.bench .measure{font-size:12px}.bench .reason{font-size:12px;padding:0 10px 6px;color:#565d65}
+.bench .cells .placed{background:#e0f2e9;color:#205943}.bench .legend{max-width:1100px}.bench .load{font-variant-numeric:tabular-nums}.bench .pane{grid-template-rows:auto minmax(175px,1fr) auto auto}
+.bench .benchTop .item{color:#343b47}.bench .settings{padding:7px 0}.bench .cells{padding-bottom:7px}
+.bench details{padding:4px 0;max-width:85ch}.bench summary{cursor:pointer;font-weight:600}.bench .score{font-size:12px}
+@media(min-width:901px){.bench .solo .pane{grid-template-rows:auto 1fr auto 1fr}.bench .solo .viewport{grid-row:2/5}}
+</style>
+<body><button hidden id="compareHands"></button>
+<script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
+<script type="module">
+import {comparison} from './compare.js?v=28'
+import {bags} from './bags.js'
+const id=new URLSearchParams(location.search).get('sku')==='p062'?'p062':'p123'
+comparison(()=>({sku:id,name:bags[id].name,strategy:'fixed',offset:0,mu:.65,mass:255,frame:17}),id)
+document.querySelector('#compareHands').click()
+</script></body></html>
