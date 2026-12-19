@@ -125,7 +125,10 @@ ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0)
 renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}renderer.render(scene,camera)})
 async function boot(){
  for(const id of await read('catalog.json?v=2')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':d.name,id))}
+ const requested=new URLSearchParams(location.search).get('sku')
+ if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
  ui.sku.onchange=async()=>{const sku=ui.sku.value
+ ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(sku)
  const pair=await Promise.all([read(sku+'/map.json'),sku==='beef-pate'?read(sku+'/adaptive/map.json'):null,sku==='beef-pate'?read(sku+'/rgb/map.json'):null])
  if(ui.sku.value!==sku)return
  ;[fixed,adaptive,vision]=pair

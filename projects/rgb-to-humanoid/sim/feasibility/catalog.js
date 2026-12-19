@@ -1,0 +1,141 @@
+import * as T from 'three'
+import {OrbitControls} from '../OrbitControls.js'
+import {GLTFLoader} from '../objects/GLTFLoader.js'
+const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(x=>[x.id,x]))
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.01,20)
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true,preserveDrawingBuffer:true})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+const orbit=new OrbitControls(cam,renderer.domElement)
+orbit.enablePan=false;orbit.minDistance=1.3;orbit.maxDistance=9;orbit.autoRotateSpeed=2
+const render=()=>renderer.render(scene,cam)
+orbit.addEventListener('change',render)
+new ResizeObserver(([{contentRect:{width:w,height:h}}])=>{
+ renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();reset()
+}).observe(renderer.domElement)
+scene.add(new T.HemisphereLight(0xffffff,0xcad4e1,1.85))
+for(const [x,y,z,p] of [[3,6,3,1.9],[-4,2,-4,1.3]]){
+ const l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);scene.add(l)
+}
+let group,object,bounds,points,id,nonce=0,wire=false,box=false,mask=false,items=[]
+function reset(){cam.position.set(.25,.44,1).normalize().multiplyScalar(2.9/Math.min(1,cam.aspect));orbit.update();render()}
+ui.reset.onclick=reset
+function toggle(){
+ ui.spin.setAttribute('aria-pressed',orbit.autoRotate)
+ ui.grasp.setAttribute('aria-pressed',mask)
+ ui.box.setAttribute('aria-pressed',box)
+ ui.surface.setAttribute('aria-pressed',!wire);ui.wire.setAttribute('aria-pressed',wire)
+ if(!object)return
+ object.traverse(m=>{if(m.isMesh)m.material.wireframe=wire})
+ bounds.visible=box;if(points)points.visible=mask;render()
+}
+ui.spin.onclick=()=>{orbit.autoRotate=!orbit.autoRotate;renderer.setAnimationLoop(orbit.autoRotate?()=>orbit.update():null);toggle()}
+ui.box.onclick=()=>{box=!box;toggle()}
+ui.grasp.onclick=()=>{mask=!mask;toggle()}
+ui.wire.onclick=()=>{wire=true;toggle()}
+ui.surface.onclick=()=>{wire=false;toggle()}
+async function read(path){const r=await fetch(path);if(!r.ok)throw Error('Could not load '+path);return r}
+async function json(path){return (await read(path)).json()}
+function canMesh(text,baseline){
+ const vertices=[],indices=[]
+ for(const line of text.split('\n')){
+  const [type,...args]=line.trim().split(/\s+/)
+  if(type==='v')vertices.push(args.map(Number))
+  if(type==='f')indices.push(...args.map(v=>Number(v.split('/')[0])-1))
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices.flat(),3));g.setIndex(indices);g.rotateX(-Math.PI/2)
+ const geo=g.toNonIndexed();g.dispose();geo.computeVertexNormals();geo.computeBoundingBox()
+ const pos=geo.attributes.position,norm=geo.attributes.normal,uv=[],h=geo.boundingBox.max.y*2
+ for(let i=0;i<pos.count;i++){
+  let u=Math.atan2(pos.getX(i),pos.getZ(i))/(2*Math.PI)+.5
+  if(i%3&&Math.abs(u-uv[2*(i-i%3)])>.5)u+=u<.5?1:-1
+  uv.push(u,Math.abs(norm.getY(i))>.9?.99:pos.getY(i)/h+.5)
+ }
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ const c=document.createElement('canvas');c.width=2048;c.height=400
+ const a=c.getContext('2d')
+ for(const [col,y,hh] of [['#d6a656',0,400],[baseline?'#27587c':'#9f2634',27,346],['#fff2d9',73,175],['#f3cc7d',16,5],['#f3cc7d',377,5]]){
+  a.fillStyle=col;a.fillRect(0,y,2048,hh)
+ }
+ a.textAlign='center'
+ for(const x of [0,1024,2048]){
+  a.fillStyle='#263448';a.font='italic bold 90px Georgia';a.fillText(baseline?'Retail baseline':'Fancy Feast',x,167)
+  a.font='600 33px system-ui';a.fillText(baseline?'C Y L I N D E R':'G R A V Y   L O V E R S',x,222)
+  a.fillStyle='white';a.font='600 45px system-ui';a.fillText(baseline?'TEST CAN':'BEEF PÂTÉ   /   3 OZ',x,325)
+ }
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping
+ return new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.48,metalness:.13}))
+}
+function rows(el,pairs){
+ el.replaceChildren()
+ for(const [k,v] of pairs)for(const [tag,text] of [['dt',k],['dd',v]])el.append(Object.assign(document.createElement(tag),{textContent:text}))
+}
+function link(label,path,download=false){
+ if(!path)return
+ const a=document.createElement('a');a.textContent=label;a.href=path;if(download)a.download='';else{a.target='_blank';a.rel='noopener'}ui.files.append(a)
+}
+function list(){
+ const q=ui.search.value.trim().toLowerCase()
+ const matches=items.filter(x=>[x.name,x.id,x.upc_candidate,x.group,x.source].join(' ').toLowerCase().includes(q))
+ ui.count.textContent=matches.length+' models';ui.list.replaceChildren();ui.picker.replaceChildren()
+ let prev
+ for(const x of matches){
+  if(prev!==x.group)ui.list.append(Object.assign(document.createElement('h3'),{textContent:x.group}))
+  prev=x.group
+  const b=document.createElement('button'),img=new Image()
+  img.alt='';img.onerror=()=>img.hidden=true;img.src='thumbs/'+x.id+'.webp'
+  b.setAttribute('aria-pressed',id===x.id);b.append(img,document.createTextNode(x.name))
+  b.onclick=()=>choose(x);ui.list.append(b);ui.picker.add(new Option(x.name,x.id,false,x.id===id))
+ }
+ if(!matches.length)ui.list.textContent='No matches. Clear your search to see all models.'
+ return matches
+}
+ui.search.oninput=()=>{const m=list();if(m.length&&!m.some(x=>x.id===id))choose(m[0])}
+ui.picker.onchange=()=>choose(items.find(x=>x.id===ui.picker.value))
+function dispose(node){node?.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})}
+async function choose(x){
+ const ticket=++nonce;id=x.id;list()
+ const url=new URL(location.href);url.searchParams.set('sku',id);history.replaceState(null,'',url)
+ if(parent!==window)parent.postMessage({type:'catalog-selection',id},location.origin)
+ if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
+ ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
+ const scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+'/can.obj'
+ ui.badge.textContent=scan?'HOT3D · Reference scan':x.product_url?'Likely match · Estimated mass':'Simulation baseline'
+ ui.code.textContent=scan?'Object '+x.scan:x.upc_candidate?'Candidate UPC '+x.upc_candidate:id
+ ui.action.textContent=scan?'Open kitchen scene ↗':'View hand feasibility ↗'
+ ui.action.href=scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id)
+ ui.grasp.hidden=scan;ui.props.textContent=scan?'Model details':'Simulation inputs'
+ try{
+ const [obj,region]=await Promise.all([scan?new GLTFLoader().loadAsync(path).then(r=>r.scene):read(path).then(r=>r.text()).then(s=>canMesh(s,!x.product_url)),scan?null:json(id+'/mask.json')])
+ if(ticket!==nonce){dispose(obj);return}
+ object=obj;group=new T.Group();group.add(obj)
+ const bb=new T.Box3().setFromObject(obj,true),dims=bb.getSize(new T.Vector3()),size=Math.max(...dims.toArray())
+ const center=bb.getCenter(new T.Vector3());obj.position.sub(center)
+ let tris=0
+ obj.traverse(m=>{if(m.isMesh){tris+=(m.geometry.index||m.geometry.attributes.position).count/3;m.material.side=T.DoubleSide}})
+ bounds=new T.Box3Helper(bb.clone().translate(center.clone().negate()),0x176bc7);group.add(bounds)
+ if(region){
+  const p=region.samples.map(([x,y,z])=>new T.Vector3(x,z,-y).multiplyScalar(1.007))
+  points=new T.Points(new T.BufferGeometry().setFromPoints(p),new T.PointsMaterial({color:0x008f80,size:4,sizeAttenuation:false}));group.add(points)
+ }
+ group.scale.setScalar(1/size);scene.add(group)
+ const mm=n=>+(n*1000).toFixed(2)+' mm'
+ rows(ui.geo,[...(scan?[['Width',mm(dims.x)],['Depth',mm(dims.z)]]:[['Diameter',mm(dims.x)]]),['Height',mm(dims.y)],['Triangles',tris.toLocaleString('en-US')],['File',scan?'GLB · textured':'OBJ · cylinder']])
+ if(scan){
+  rows(ui.meta,[['Scale','Source mesh'],['Mass','Unknown'],['Hand trials','Not tested']])
+  ui.notes.textContent='Dimensions are the scan’s axis-aligned bounds. The kitchen scene scales this visual model to a separate collision proxy. Credit: Meta Platforms Technologies.'
+  link('Download GLB',path,true);link('License','../objects/HOT3D-LICENSE.txt');link('Credits','../objects/CREDITS.txt')
+ }else{
+  rows(ui.meta,[['Mass · estimated',x.masses_g[0]+' g'],['Mass sweep',x.masses_g.join(' / ')+' g'],['Hand friction μ',x.friction.join(' / ')],['Grasp samples',region.samples.length],['Solver','MuJoCo '+x.engine]])
+  ui.notes.textContent=(x.mass_notes||x.source).replace(/\.$/, '')+'. Label artwork is illustrative. Rim and lid details are omitted.'
+  link('Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Amazon',x.product_url)
+ }
+ ui.msg.textContent='';toggle();reset()
+ }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
+}
+async function boot(){
+ items=await Promise.all((await json('catalog.json?v=2')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':x.name}}))
+ for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
+ choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
+}
+boot().catch(e=>ui.msg.textContent=e.message)

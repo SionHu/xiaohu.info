@@ -10,20 +10,25 @@
  }
  function show(){
   const q=new URLSearchParams(location.search)
-  scene.value=['kitchen','feasibility','upload','bottle'].includes(q.get('scene'))?q.get('scene'):'retail'
+  scene.value=['catalog','kitchen','feasibility','upload','bottle'].includes(q.get('scene'))?q.get('scene'):'retail'
   grasp.disabled=true;grasp.value=modeFor(q)
   if(scene.value==='bottle')q.set('mode','bottle')
   const mode=q.get('mode')
-  let path=scene.value==='feasibility'?'feasibility/index.html':scene.value==='kitchen'?'player.html':scene.value==='upload'?'retail/import.html':
+  let path=scene.value==='catalog'?'feasibility/catalog.html':scene.value==='feasibility'?'feasibility/index.html':scene.value==='kitchen'?'player.html':scene.value==='upload'?'retail/import.html':
    mode==='replay'||q.has('t')||q.has('view')?'retail/player.html':mode==='jaws'?'retail/grasp.html':'retail/dex.html'
   const player=new URL('./sim/'+path,location.href)
-  q.delete('scene');q.set('v',scene.value==='kitchen'?'13':scene.value==='feasibility'?'10':'7');player.search=q
+  q.delete('scene');q.set('v',scene.value==='kitchen'?'13':scene.value==='feasibility'?'11':'7');player.search=q
   open.href=frame.src=player.href
   document.querySelector('#notes').open=false
   document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==scene.value)
  }
  scene.onchange=()=>{history.pushState(null,'','?scene='+scene.value);show()}
  addEventListener('popstate',show)
+ addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==frame.contentWindow||scene.value!=='catalog'||e.data?.type!=='catalog-selection')return
+  const u=new URL(frame.src);u.searchParams.set('sku',e.data.id);open.href=u.href
+  history.replaceState(null,'','?scene=catalog&sku='+encodeURIComponent(e.data.id))
+ })
  addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==frame.contentWindow||scene.value!=='kitchen'||e.data?.type!=='hot3d-player')return
   const u=new URL(e.data.url,location.href)
