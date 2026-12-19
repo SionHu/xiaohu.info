@@ -38,7 +38,7 @@ ui.box.onclick=()=>{box=!box;toggle()}
 ui.grasp.onclick=()=>{mask=!mask;toggle()}
 ui.wire.onclick=()=>{wire=true;toggle()}
 ui.surface.onclick=()=>{wire=false;toggle()}
-async function read(path){const r=await fetch(path);if(!r.ok)throw Error('Could not load '+path);return r}
+async function read(path){const r=await fetch(path+(path.endsWith('map.json')?'?rig=2':''));if(!r.ok)throw Error('Could not load '+path);return r}
 async function json(path){return (await read(path)).json()}
 function canMesh(text,baseline){
  const vertices=[],indices=[]
@@ -102,6 +102,7 @@ const query=new URLSearchParams(location.search)
 const collection=query.get('collection')
 ui.hand.value=['dex1','dex3','brainco'].includes(query.get('hand'))?query.get('hand'):'dex3'
 const scores=new Map()
+const checks=json('checks.json?rig=2')
 async function updateHand(){
  const x=items.find(item=>item.id===id),hand=ui.hand.value
  if(!x)return
@@ -115,10 +116,12 @@ async function updateHand(){
  ui.score.textContent='Loading hand results…'
  try{
   if(!scores.has(id))scores.set(id,id==='cat-can'?Promise.resolve(x):json(id+'/rgb/map.json'))
-  const result=await scores.get(id)
+  const [result,reviews]=await Promise.all([scores.get(id),checks])
   if(id!==x.id||ui.hand.value!==hand)return
   const trials=result.cases.filter(c=>c.hand===hand)
-  ui.score.textContent=label+' · '+trials.filter(c=>c.status==='stack').length+'/'+trials.length+' stacks · '+(id==='cat-can'?'Fixed':'RGB')
+  const flags=reviews[id][id==='cat-can'?'fixed':'rgb']
+  const passed=trials.filter(c=>c.status==='stack'&&!flags[c.id].speed&&!flags[c.id].conflict).length
+  ui.score.textContent=label+' · '+passed+'/'+trials.length+' unflagged stacks · '+(id==='cat-can'?'Fixed':'RGB')
  }catch{if(id===x.id)ui.score.textContent='Hand results unavailable'}
 }
 ui.hand.onchange=updateHand

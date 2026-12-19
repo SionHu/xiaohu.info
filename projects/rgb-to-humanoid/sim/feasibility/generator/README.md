@@ -1,7 +1,24 @@
 # Reproduce the hand sweep
 
 Run inside the website checkout, from this directory, with Python 3.12.
-Use a clean virtual environment and install requirements.txt. The generator reads the sibling simulator XML, mesh files, visual manifests and reviewed retail/task.json. tips.xml contains the five fixed BrainCo tip transforms from the original URDF.
+Use a clean virtual environment and install requirements.txt. The generator reads the sibling simulator XML, mesh files, visual manifests and reviewed retail/task.json. The current rig reads ../hands.json, including the fingertip poses. tips.xml is a legacy reference.
+
+### Corrected rig
+
+The source revision is 37e8cf528f1e2bded0cd615b63b7b66b6881b3cc of unitreerobotics/unitree_ros.
+The manifest is checked in. To extract again, supply the matching recursive Git tree JSON and URDFs in this order to import_hands.py: g1_29dof_mode_15_with_dex1_1, g1_29dof_with_hand, g1_29dof_mode_15_brainco_hand. It checks Git blob hashes. The BrainCo wrist mesh is byte-identical to Dex1’s 5010 wrist. The palm and tips share their parent body transforms. run.py uses the thumb box from g1_29dof_with_hand.xml and the URDF range. Joint setpoints are rate-limited every 5 ms. Actual velocities are logged separately. Servo gains, damping, rotor armature and contact compliance are assumptions.
+
+From generator, with python on PATH, run
+
+```sh
+python verify_hand.py
+mkdir -p /tmp/grasp-logs
+bash rerun.sh cans /tmp/grasp-logs
+bash rerun.sh petites
+python audit_trials.py
+```
+
+The audit writes current-audit.csv and checks.json for the UI. Pass an archived feasibility directory to audit_trials.py to also compare against its original results in hand-audit.csv. The public baseline was revision 41b8014. The paired raw statuses are separate from the dashboard eligibility filter. A speed warning compares driven joint rates to URDF limits. A timestep disagreement compares the RGB pass flag at 1 ms and 0.5 ms. Avoid mixing runs when refreshing this dataset. Recompute all dependent maps and checks before publication.
 
     python generate.py can.json
     python verify.py ../cat-can

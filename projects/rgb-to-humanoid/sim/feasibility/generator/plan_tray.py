@@ -1,7 +1,7 @@
 from run import *
 from tray import W,L,H
 import itertools
-cfg=json.loads(Path('ocean-pate.json').read_text())
+cfg=json.loads(Path('ocean-pate.json').read_text());cfg['hands']=json.loads(Path('can-seed.json').read_text())['hands']
 for k in ['diameter_mm','wall_mm','foot_mm','seat_depth_mm','bead_mm','gross_proxy_source']:cfg.pop(k)
 cfg.update(id='petites',name='Fancy Feast · Petites',geometry='tray',width_mm=round(W*1000,3),length_mm=round(L*1000,3),height_mm=round(H*1000,3),upc_candidate='050000002528',masses_g=[87,79.4,95],product_url='https://www.kroger.com/p/purina-fancy-feast-petites-wet-cat-food-in-gravy-ocean-whitefish-with-tomato/0005000000252',dimensions_source='https://www.petco.com/product/purina-fancy-feast-petites-ocean-whitefish-entree-with-tomato-gourmet-gravy-wet-cat-food',mass_notes='79.4 g net. 87 g nominal and 95 g stress case are assumptions. Friction unmeasured.',source='Petites Ocean Whitefish with Tomato in Gravy, likely blue twin tray at 5 s. Barcode unconfirmed. Flat stacking transfer.')
 report={}

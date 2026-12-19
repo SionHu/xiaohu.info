@@ -6,17 +6,17 @@ if(parent!==window && window.frameElement)parent.attachLabNavigation?.(document)
 @media(max-width:810px){main{display:flex;flex-direction:column;height:auto}#stage{height:390px;order:-1}aside{overflow:visible}header{padding:8px}figure{width:33%}.bottom{bottom:6px}footer{padding:10px}#stage .hud{font-size:12px}}
 #pair{color:#1d4c83;font-weight:600}#strategy{font-weight:600}#hands b{font-size:14px}#comparison p{margin:4px 0 9px}.map button{padding:7px 0}#summary{font-size:14px}#hands{margin-bottom:10px}
 #pair{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;margin:6px 0}#pair td{padding:3px 4px;font-size:12px}#pair td:last-child{text-align:right}#pair .current{background:#e5f0ff;color:#143e74}#pair tr:not(.current){color:#516477;font-weight:400}#diagnosis,#slip{font-size:12px;max-width:330px}#diagnosis{margin-bottom:8px;color:#284768}#sensor{width:100%;vertical-align:middle}#strategy{max-width:73%}#slip{font-variant-numeric:tabular-nums;color:#075c50}video[hidden],[hidden]{display:none!important}#hands b{font-size:13px}#metrics{margin:6px 0;padding:6px 0}#spec{font-size:11px}.hud{max-width:94%}
-</style>
+.map button.review{color:#814b00;background:#ffedab}</style>
 <header><strong>Hand feasibility</strong><label>Hand <select id="hand" aria-label="Hand"><option value="dex1">Dex1</option><option value="dex3">Dex3</option><option value="brainco">BrainCo</option></select></label><select id="sku" aria-label="SKU"></select><small><span id="ident">Likely match</span></small><a id="catalogLink" target="_top" href="../../?scene=catalog">SKU catalog</a><button id="example">Replay a slip</button><a href="method.html" target="_blank">Method ↗</a></header>
 <main><aside><h3 id="summary">Successful stacks by hand</h3><div id="hands"></div>
 <div id="comparison" hidden><div class="row between"><b>Replay</b><select id="strategy" aria-label="Grasp strategy"><option value="fixed">Fixed</option><option value="adaptive">Adaptive · exact XY</option><option value="vision">RGB + feedback</option></select></div><table id="pair"></table><a id="geometryLink" href="geometry.csv" download>Compare both shapes · 243 trials ↓</a></div>
 <div class="row between"><b>Starting offset</b><select id="offset" aria-label="Lateral offset"></select></div>
-<div class="map" id="matrix"></div><small>Rows show simulated mass. Columns show sliding friction μ at the hand. Select a cell to replay.</small>
-<div id="metrics"></div><p id="result"></p><div id="diagnosis"></div>
-<div class="row"><label><input type="checkbox" id="mask"> Grasp region</label><label><input type="checkbox" id="wire"> Wireframe</label><label><input type="checkbox" id="rgb" checked> Camera</label></div>
+<div class="map" id="matrix"></div><small>Rows show simulated mass. Columns show sliding friction μ at the hand. Review marks a timestep disagreement or an overspeed stack.</small>
+<div id="metrics"></div><p id="result"></p><div id="diagnosis"></div><small id="audit" style="display:block;margin-bottom:9px"></small>
+<div class="row"><label><input type="checkbox" id="mask"> Grasp region</label><label><input type="checkbox" id="wire"> Collision hulls</label><label><input type="checkbox" id="rgb" checked> Camera</label></div>
 <p><small id="spec"></small></p><p id="error" role="alert"></p></aside>
 <div id="stage"><canvas></canvas><div class="hud"><small id="title">Loading trials…</small><b id="phase"></b><span id="force"></span><div id="slip"></div></div>
 <figure><img id="sensor" alt="Overhead RGB input before grasp" hidden><video src="../retail/stocking.mp4" preload="metadata" muted playsinline></video><figcaption>Retail clip · retimed</figcaption></figure>
 <div class="row bottom"><button id="play" disabled>Play</button><input type="range" min="0" max="87" value="0" id="time" aria-label="Trial frame"><span id="clock"></span><button id="reset">View ↺</button></div></div></main>
-<footer class="between"><span>MuJoCo replay · Contact only · Wrist on a test rig · Green dots show loaded contacts</span><a id="csv" href="beef-pate/paired.csv" download hidden>All strategies CSV ↓</a><a id="download" download>Download results ↓</a></footer>
-<script type="importmap">{"imports":{"three":"../three.module.js"}}</script><script type="module" src="map.js?v=23"></script></html>
+<footer class="between"><span>MuJoCo · Wrist rig · Green contacts · Orange collision hulls</span><a href="hand-audit.csv" download>Hand audit ↓</a><a id="csv" href="beef-pate/paired.csv" download hidden>All strategies CSV ↓</a><a id="download" download>Download results ↓</a></footer>
+<script type="importmap">{"imports":{"three":"../three.module.js"}}</script><script type="module" src="map.js?v=25"></script></html>
