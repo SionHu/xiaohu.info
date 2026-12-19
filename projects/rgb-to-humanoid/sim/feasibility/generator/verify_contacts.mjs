@@ -6,15 +6,15 @@ try{
  const page=await browser.newPage()
  await page.goto(base+'method.html')
  const samples=await page.evaluate(async()=>{
-  const {directions,lengthFor}=await import('./paths.mjs?v=40')
-  const {fit,applyFit}=await import('./contact-ik.mjs?v=40')
+  const {directions,lengthFor}=await import('./paths.mjs?v=41')
+  const {fit,applyFit}=await import('./contact-ik.mjs?v=41')
   const {default:load}=await import('../mujoco.js')
   const mj=await load(),json=async f=>(await fetch(f)).json(),sites=await json('primitives/sites.json'),results=[]
   for(const [sku,targets] of Object.entries(sites)){
    for(const hand of ['dex1','dex3','brainco']){
     const t=targets[1],p=await json('primitives/web/'+sku+'-'+hand+'-0.json')
     const plans=[]
-    for(const method of ['contact','huro','directional']){
+    for(const method of ['contact','huro','directional','orientation']){
      const r=await fit(mj,p,sku,hand,{...t,z:t.z-.3},method)
      const copy=structuredClone(p)
      applyFit(copy,sku,t,r,hand)
@@ -30,6 +30,22 @@ try{
      const [x,y,z]=ref.shift
      const expected=sku==='beef-profile'&&hand!=='dex1'?[y,-x,z]:site.side?[site.side*z,y,-site.side*x]:[x,y,z]
      const first=checked.plans[0].keys[0]
+     if(method==='orientation'){
+      for(let j=0;j<3;j++)expected[j]+=ref.entry[j]+ref.wrist.shift[j]
+      const compiled=mj.MjModel.from_xml_string(checked.xml)
+      try{
+       for(const [prefix,t] of Object.entries(ref.wrist.transforms)){
+        const j=prefix?first.length/2:0
+        const id=compiled.jnt_bodyid[model.adr[j]]
+        const quat=compiled.body_quat.slice(4*id,4*id+4)
+        if(Math.abs(Math.abs(quat.reduce((s,v,k)=>s+v*t.quat[k],0))-1)>1e-8)throw Error('Wrong compiled wrist rotation')
+        for(let k=0;k<3;k++){
+         const axis=compiled.jnt_axis.slice(3*model.adr[j+k],3*model.adr[j+k]+3)
+         if(axis.some((v,i)=>Math.abs(v-t.axes[k][i])>1e-8))throw Error('Wrong slide axis')
+        }
+       }
+      }finally{compiled.delete()}
+     }
      if(method==='directional'){
       const paths=directions(sku,site)
       for(const [i,probe] of ref.probes.entries()){

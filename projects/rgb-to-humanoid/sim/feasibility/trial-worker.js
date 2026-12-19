@@ -1,16 +1,26 @@
-import {fit,applyFit} from './contact-ik.mjs?v=40'
-import {directions} from './paths.mjs?v=40'
+import {choosePose} from './orientation.mjs?v=41'
+import {fit,applyFit} from './contact-ik.mjs?v=41'
+import {directions} from './paths.mjs?v=41'
 import load from '../mujoco.js'
 import {compile} from './trial-engine.mjs?v=36'
 self.onmessage=async({data:{sku,hand,site,engine,method='fixed'}})=>{
  let solver
  try{
-  const [mj,response]=await Promise.all([load(),fetch('primitives/web/'+sku+'-'+hand+'-'+site.side+'.json?v=40')])
+  const [mj,response]=await Promise.all([load(),fetch('primitives/web/'+sku+'-'+hand+'-'+site.side+'.json?v=41')])
   if(!response.ok)throw Error('Could not load the '+hand+' model')
   const p=await response.json()
   if(p.engine!==engine)throw Error('Refresh to load the latest model')
   let plan=method==='fixed'?null:await fit(mj,p,sku,hand,site,method)
   if(method==='directional'&&!plan.entry)plan=search(mj,p,sku,hand,site,plan)
+  if(method==='orientation'&&!plan.entry){
+   const seed=search(mj,p,sku,hand,site,plan)
+   plan=choosePose(seed,plan.frames,candidate=>{
+    const model=structuredClone(p)
+    applyFit(model,sku,site,candidate,hand)
+    const probe=compile(mj,model,sku,hand)
+    try{return probe.run(site,.48,0)}finally{probe.dispose()}
+   })
+  }
   if(plan)applyFit(p,sku,site,plan,hand)
   solver=compile(mj,p,sku,hand)
   for(const i of [4,0,1,2,3,5,6,7,8]){

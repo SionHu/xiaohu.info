@@ -4,7 +4,7 @@ from primitives import out,hands,root,approved
 from catalog_gate import require,read
 import mujoco as mj
 folder=out/'web'
-files=[out/'manifest.json',root/'generator/export_web.py',root/'trial-engine.mjs',root/'trial-worker.js',root/'paths.mjs',
+files=[out/'manifest.json',root/'generator/export_web.py',root/'trial-engine.mjs',root/'trial-worker.js',root/'paths.mjs',root/'orientation.mjs',
        root.parent/'mujoco.js',root.parent/'mujoco.wasm']
 for sku in read(out/'sites.json'):
  approved(sku)

@@ -1,3 +1,4 @@
+import {applyOrientation} from './orientation.mjs?v=41'
 // Fit a hand to an edited target before stepping dynamics. No simulator observations enter the solve.
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 const sumsq=a=>a.reduce((s,x)=>s+x*x,0)
@@ -53,13 +54,21 @@ function solve(fn,initial,bounds){
  return v
 }
 async function read(path){
- const r=await fetch(path+'?v=40')
+ const r=await fetch(path+'?v=41')
  if(!r.ok)throw Error('Could not load '+path)
  return r.json()
 }
 export async function fit(mj,p,sku,hand,site,method){
  const refs=await read('primitives/sites.json')
  const index=refs[sku].findIndex(s=>['x','z','side'].every(k=>s[k]===site[k]))
+ if(method==='orientation'){
+  const frames=(await read('strategies/wrists.json'))[sku+'-'+hand+'-'+site.side]
+  if(index<0)return {...await fit(mj,p,sku,hand,site,'contact'),frames}
+  const plan=(await read('strategies/'+sku+'-poses.json'))[hand][index]
+  const wrist=frames.find(f=>f.angle.join()===plan.angle.join())
+  if(!wrist)throw Error('Missing wrist calibration')
+  return {...plan,wrist}
+ }
  if(index>=0&&method==='directional')return (await read('strategies/'+sku+'-paths.json'))[hand][index]
  if(index>=0)return (await read('strategies/'+sku+'-plans.json'))[method][hand][index]
  const [contacts,top,prior]=await Promise.all([read('strategies/contacts.json'),read('primitives/web/p046-'+hand+'-0.json'),method==='huro'?read('strategies/priors.json'):null])
@@ -99,6 +108,7 @@ export async function fit(mj,p,sku,hand,site,method){
  }finally{d.delete();m.delete()}
 }
 export function applyFit(p,sku,site,plan,hand){
+ if(plan.wrist)applyOrientation(p,plan.wrist)
  const [x,y,z]=plan.shift,s=site.side
  const delta=sku==='beef-profile'&&hand!=='dex1'?[y,-x,z]:s?[s*z,y,-s*x]:[x,y,z]
  const length=p.adr.length/(sku==='p123'?2:1)

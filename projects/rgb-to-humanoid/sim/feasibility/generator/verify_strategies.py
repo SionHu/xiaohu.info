@@ -3,13 +3,18 @@ from primitives import *
 from catalog_gate import read,require
 from mesh_gate import approved
 from directional import entries
+from orientation import choices,rank
 import mujoco as mj,numpy as np,csv,io
 dest=out.parent/'strategies'
-scripts=['hand_fit.py','human_hand.py','extract_landmarks.py','contact_plans.py','browser_contacts.py','strategy_sweep.py','support_planner.py','directional.py']
-files=[out/'manifest.json',out/'web/manifest.json',root/'contact-ik.mjs',dest/'priors.json',dest/'excerpts.json',dest/'contacts.json',root.parent/'retail/vision/hand.task']+[root/'generator'/k for k in scripts]
+scripts=['hand_fit.py','human_hand.py','extract_landmarks.py','contact_plans.py','browser_contacts.py','strategy_sweep.py','support_planner.py','directional.py','orientation.py','wrist_frames.py']
+files=[dest/'wrists.json',root/'orientation.mjs',out/'manifest.json',out/'web/manifest.json',root/'contact-ik.mjs',dest/'priors.json',dest/'excerpts.json',dest/'contacts.json',root.parent/'retail/vision/hand.task']+[root/'generator'/k for k in scripts]
+subprocess.run([sys.executable,'wrist_frames.py'],check=True)
 prior=read(dest/'priors.json')
 catalog=read(out/'sites.json')
 require(set(prior)==set(catalog),'Missing HuRo input')
+pose_buf=io.StringIO()
+poses_csv=csv.writer(pose_buf,lineterminator='\n')
+poses_csv.writerow(['sku','hand','target','direction','fit','roll_deg','pitch_deg','yaw_deg','selected','mu','offset_mm','decision','reason','worst_hold','min_lift_mm','max_error_mm','score'])
 probe_buf=io.StringIO()
 probes_csv=csv.writer(probe_buf,lineterminator='\n')
 probes_csv.writerow(['sku','hand','target','direction','fit','selected','mu','offset_mm','decision','score','support_ratio','contact_fraction','path_cost'])
@@ -19,6 +24,8 @@ csvout.writerow(['sku','strategy','hand','target','approach','friction','offset_
 for sku,sites in catalog.items():
  pathFile=dest/(sku+'-paths.json')
  paths=read(pathFile);files.append(pathFile)
+ poseFile=dest/(sku+'-poses.json')
+ poses=read(poseFile);files.append(poseFile)
  fixed=read(out/(sku+'.json'))
  plans=read(dest/(sku+'-plans.json'));files.append(dest/(sku+'-plans.json'))
  require(prior[sku]['seconds']==read(dest/'excerpts.json')[sku]['seconds'],'Wrong source')
@@ -49,6 +56,20 @@ for sku,sites in catalog.items():
    raw=read(out/'web'/f"{sku}-{n}-{site['side']}.json")
    require(len(plan['initial'])==max(raw['adr'])+2 and np.isfinite(plan['initial']).all(),'Bad initial pose')
    require(all(v==raw['plans'][0]['q'][j] for j,v in enumerate(plan['initial']) if j>=min(raw['off'])-1),'Changed object state')
+  for baseline,plan in zip(paths[n],poses[n],strict=True):
+   require(all(baseline[key]==plan[key] for key in baseline if key!='probes'),'Path or fit changed during wrist search')
+   trials=plan['orientations']
+   require([tuple(r['angle']) for r in trials]==choices(sku),'Incomplete orientation grid')
+   best=max(trials,key=lambda r:r['score'])
+   require(best['angle']==plan['angle'],'Wrong wrist pose selected')
+   for r in trials:
+    a,b=r['runs']
+    require(r['mu']==.48 and r['offset']==0,'Unexpected wrist planning condition')
+    require(r['held']==min(a['held'],b['held']) and r['lift']==min(a['lift'],b['lift']) and r['error']==max(a['error'],b['error']),'Bad planning metrics')
+    require(rank(r['decision'],r['held'],r['lift'],r['error'])==r['score'],'Bad planning rank')
+    flag=('Flex inversion' if min(a.get('volume',1),b.get('volume',1))<=0 else 'Joint speed' if max(a['rate'],b['rate'])>1 else 'Timestep disagreement' if a['status']!=b['status'] else 'Bilateral contact' if sku=='p123' and a['status']=='placed' and min(a['bilateral'],b['bilateral'])<145 else '')
+    require(r['reason']==flag and r['decision']==('review' if flag else a['status']),'Invalid wrist probe decision')
+    poses_csv.writerow(['P118' if sku=='beef-profile' else sku.upper(),n,plan['site']['name'],plan['direction'],plan['fit'],*r['angle'],int(r is best),r['mu'],r['offset'],r['decision'],flag,r['held'],r['lift'],r['error'],r['score']])
   for method in ['contact','huro']:
    for i,plan in enumerate(plans[method][n]):
     s=sites[i]
@@ -66,11 +87,12 @@ for sku,sites in catalog.items():
     require(np.all(np.abs(plan['shift'])<=[.002 if sku=='p123' else .009,.012,.012]),'Excessive wrist adjustment')
     require(np.all(plan['close']>=bounds[:,0]) and np.all(plan['close']<=bounds[:,1]),'Joint commands outside bounds')
     require(plan['target']==plans['contact'][n][i]['target'],'Changed contact objective')
- for method in ('fixed','contact','huro','directional'):
+ for method in ('fixed','contact','huro','directional','orientation'):
   if method=='fixed':report=fixed
   else:
    path=dest/(sku+'-'+method+'.json');report=read(path);files.append(path)
    require(report['method']==method,'Wrong method')
+   if method=='orientation':require(report['planHash']==digest(poses),'Wrist plans changed after scoring')
    if method=='directional':require(report['planHash']==digest(paths),'Directional plans changed after scoring')
    if method=='huro':
     require(report['planHash']==hashlib.sha256((dest/(sku+'-plans.json')).read_bytes()).hexdigest(),'Plans changed after scoring')
@@ -95,9 +117,12 @@ for sku,sites in catalog.items():
          'Bilateral contact' if sku=='p123' and a['status']=='placed' and min(a['bilateral'],b['bilateral'])<145 else '')
    require(row['reason']==flag and row['decision']==('review' if flag else a['status']),'Invalid score')
    site=next(s for s in sites if s['name']==row['site'])
-   approach=paths[c['hand']][sites.index(site)]['direction'] if method=='directional' else ['left','top','right'][site['side']+1]
+   approach=paths[c['hand']][sites.index(site)]['direction'] if method in ('directional','orientation') else ['left','top','right'][site['side']+1]
    csvout.writerow(['P118' if sku=='beef-profile' else sku.upper(),method,c['hand'],c['site'],approach,c['mu'],c['offset'],row['decision'],flag]+[v for r in [a,b] for v in (r['status'],r['lift'],r['held'],r['rate'],r.get('overlap',r.get('penetration')),r['error'])])
   print(sku,method,[(n,sum(x['decision'] in ('placed','stack') and x['hand']==n for x in report['cases'])) for n in hands])
+files.append(dest/'orientations.csv')
+if '--record' in sys.argv:files[-1].write_text(pose_buf.getvalue())
+require(files[-1].read_text()==pose_buf.getvalue(),'Stale wrist probes')
 files.append(dest/'probes.csv')
 if '--record' in sys.argv:files[-1].write_text(probe_buf.getvalue())
 require(files[-1].read_text()==probe_buf.getvalue(),'Stale planning CSV')

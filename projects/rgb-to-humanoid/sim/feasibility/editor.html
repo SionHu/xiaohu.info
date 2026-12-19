@@ -47,14 +47,19 @@ dialog{color:inherit;width:min(660px,97vw);max-height:92dvh;border:1px solid var
 #probes td,#probes th{padding:4px;text-align:left;border-bottom:1px solid var(--line)}
 #probes tr.selected{background:#def2ec;color:#06594f;font-weight:650}
 dialog{width:min(770px,97vw)}#totals{font-variant-numeric:tabular-nums}
+#methods button:last-child{grid-column:1/-1}#poses{margin-bottom:10px}#poses summary{color:var(--ink);font-weight:650}
+#poses table{width:100%;font-size:11px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#poses td,#poses th{text-align:left;padding:5px 2px;border-bottom:1px solid var(--line)}
+#poses .selected{background:#daf2ed;color:#005449;font-weight:650}
+#poseDelta{font-weight:650;color:#146454}#summary{overflow:auto}#summary a{display:inline-block;margin:2px 0}
 </style>
 <header><h1>Grasp editor</h1><select id="sku" aria-label="Product"></select><button id="overview">All results</button><input type="file" id="file" hidden accept=".json"><button id="import">Load results</button><button id="download">Export JSON</button></header>
 <dialog id="summary"><div class="row"><h1>Reference grasps</h1><button id="close">Close</button></div>
-<p>MuJoCo · Wrist frame corrected for Dex3 and BrainCo on P118. Dex3 starts within its thumb limit on P010 and P046. Path search gives each hand six candidates per target. HuRo + IK uses four. These scores measure each hand with its controller.</p>
+<p>MuJoCo · Wrist frame corrected for Dex3 and BrainCo on P118. Dex3 starts within its thumb limit on P010 and P046. Path search compares six candidates per hand. Wrist search keeps its winner and tests seven orientations. HuRo + IK uses four candidates. These scores measure each hand with its controller.</p>
 <select id="overviewMode" aria-label="Metric"><option value="pass">Passes</option><option value="hold">Sustained holds</option><option value="review">Under review</option></select>
-<p><b>Fixed &nbsp; / &nbsp; Contact IK &nbsp; / &nbsp; HuRo + IK &nbsp; / &nbsp; Path search</b> · 27 conditions per SKU, 9 per target. Holds exclude collisions, overlaps and review cases.</p>
-<div id="aggregate"></div>
-<p><a href="strategies/comparison.csv?v=40" download>1,620 tests ↓</a> <a href="strategies/probes.csv?v=40" download>270 probes ↓</a> <a href="https://github.com/SionHu/xiaohu.info/blob/master/projects/rgb-to-humanoid/sim/feasibility/generator/STRATEGIES.md" target="_blank" rel="noopener">Methods ↗</a></p>
+<p><b>Fixed &nbsp; / &nbsp; Contact IK &nbsp; / &nbsp; HuRo + IK &nbsp; / &nbsp; Path search &nbsp; / &nbsp; Wrist search</b> · 27 conditions per SKU, 9 per target. Holds exclude collisions, overlaps and review cases.</p>
+<div id="aggregate"></div><p id="changes"></p>
+<p><a href="strategies/comparison.csv?v=41" download>2,025 tests ↓</a> <a href="strategies/probes.csv?v=41" download>270 paths ↓</a> <a href="strategies/orientations.csv?v=41" download>315 poses ↓</a> <a href="https://github.com/SionHu/xiaohu.info/blob/master/projects/rgb-to-humanoid/sim/feasibility/generator/STRATEGIES.md" target="_blank" rel="noopener">Methods ↗</a></p>
 <table><thead><tr><th>Target</th><th>Dex1</th><th>Dex3</th><th>BrainCo</th></tr></thead><tbody id="totals"></tbody></table></dialog>
 <main>
 <section><canvas aria-label="Rotate product or place a grasp target"></canvas>
@@ -63,6 +68,11 @@ dialog{width:min(770px,97vw)}#totals{font-variant-numeric:tabular-nums}
 <aside>
 <h2>Grasp strategy</h2>
 <div id="methods"></div><small id="methodNote"></small>
+<details id="poses" hidden><summary>Compare seven wrist poses</summary>
+<p id="poseDelta"></p>
+<table><thead><tr><th>Wrist</th><th>Planning</th><th>Hold</th><th>Score</th></tr></thead><tbody id="angleRows"></tbody></table>
+<p>Hold counts loaded transfer samples at 5 ms intervals, using the lower count across both timesteps. Highlight marks the highest score at μ 0.48 and zero offset. Scores are rounded. Only a stack or placement passes.</p>
+<p>Angles are world-axis changes from the Path search pose. P123 mirrors the second wrist. The pose stays fixed through the transfer. Choose Hand at closure and switch strategies to compare the simulated contacts.</p></details>
 <details id="probes" hidden><summary>Compare six candidates</summary>
 <p>Planning at μ 0.48 and zero offset. Highlighted rows show the selected commands. The nine test conditions use that same plan, even when all candidates failed. The score ranks candidates within one search.</p>
 <table><thead><tr><th>Entry</th><th>Fit</th><th>Outcome</th><th>Score</th></tr></thead><tbody id="probeRows"></tbody></table>
@@ -100,4 +110,4 @@ dialog{width:min(770px,97vw)}#totals{font-variant-numeric:tabular-nums}
 </details>
 </aside></main>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
-<script type="module" src="editor.js?v=40"></script></html>
+<script type="module" src="editor.js?v=41"></script></html>

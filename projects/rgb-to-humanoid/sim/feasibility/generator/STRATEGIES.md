@@ -1,4 +1,4 @@
-# Four grasp strategies
+# Five grasp strategies
 
 Use [Grasps](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=editor&method=huro) to choose a product, strategy, target and hand. The comparison grid reports passes and reviewed trials out of nine. All results compares the native sweeps. Run all three hands reruns one selected strategy in the browser. Repeat on the same edited target for the other strategies. A dash means untested. View the closure frame at nominal friction and zero offset to inspect the posture, then inspect individual outcomes in the nine-condition grid.
 
@@ -11,6 +11,25 @@ Use [Grasps](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=edi
 The five excerpts use local CPU MediaPipe world landmarks. They are wrist-relative estimates. HuRo stages 1–7 and the robot overlay are not run. Two frames cannot capture the full manipulation. P123 mirrors one observed hand across the pouch and uses Pure Harmony footage as a proxy. P062 uses Chips Oman shelf fronting as a proxy for a Lay’s bag transfer. P118 flavor and P046 pasta cut are unverified. See [clip hashes and excerpt-relative times](../strategies/excerpts.json).
 
 4. **Path search** tests six candidates per hand and target. It uses the contact IK seed and nominal geometry without a human pose prior. [Inspect the comparison](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=editor&method=directional&summary=1) or [download the planning probes](../strategies/probes.csv).
+
+5. **Wrist search** keeps the Path search winner and tests seven wrist orientations per hand and target. [Compare matched trials](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=editor&method=orientation&summary=1) or [download every wrist probe](../strategies/orientations.csv).
+
+## Wrist orientation experiment
+
+The starting point is the path winner, including its finger opening, closure, wrist shift and approach vector. For each of 45 hand–SKU–target combinations the planner evaluates the original wrist and one positive and negative rotation per world axis. Roll is about X, pitch about Y and yaw about Z. Each candidate has a constant orientation during approach, lift, transfer and release.
+
+| SKU | Roll | Pitch | Yaw |
+|---|---|---|---|
+| P118, P010, P046, P062 | ±12° | ±15° | ±20° |
+| P123 | ±12° | −5° and +15° | ±10° |
+
+The larger inward pitch and yaw settings caused initial hand collisions in the paired rig. We narrowed the shared P123 grid for every hand and retained the original collision checks. Each pose rotates the collision and visual models together about the planned grasp center. With wrist rotation R and local grasp center c, the translation change is (R_original − R_new)c. World-aligned slide axes preserve the approach direction. P123 reflects the second wrist about the YZ plane. The pose check compares compiled mass, inertia, collision parameters, meshes, joint limits, actuator gains and limits, elastic elements and stiffness. It verifies initial clearance at all offsets.
+
+Planning uses μ 0.48 and zero offset, with both 1 ms and 0.5 ms runs. The score awards 12 points for an accepted placement, the lower hold count divided by 80 and up to one point for the lower lift divided by 105 mm. It subtracts up to one point for worst final error divided by 240 mm, four points for review, and three for blocked, overlap or collision outcomes. Ties favor the first candidate, starting with the original wrist. Planning scores have no effect on the acceptance gates. The chosen plan is hashed before the nine scored conditions. The dashboard counts gained and lost passes against Path search by matching SKU, target, hand, friction and offset.
+
+Each hand receives the same 105 paired wrist probes and 135 paired tests, following the existing 90 paired path probes. A custom browser target runs both stages on demand. Published targets reuse the frozen native plan. A rotating wrist trajectory, full arm, real shelf clutter and all possible combinations of angles are outside this test. Results measure feasible examples for these controllers. A failed grid does not establish physical impossibility.
+
+To rerun this stage from the generator directory, use `python wrist_frames.py --record`, `python orientation.py` and `python verify_strategies.py --record`. Regenerate the orientation results after changing a path winner.
 
 ## Directional search
 
@@ -77,6 +96,8 @@ python verify_web_models.py --record
 python support_planner.py
 python strategy_sweep.py
 python directional.py
+python wrist_frames.py --record
+python orientation.py
 python verify_strategies.py --record
 ```
 

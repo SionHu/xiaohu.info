@@ -1,9 +1,10 @@
-import {directions,lengthFor} from './paths.mjs?v=40'
+import {poseName} from './orientation.mjs?v=41'
+import {directions,lengthFor} from './paths.mjs?v=41'
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 import {inventory} from './inventory.js?v=34'
-import {visuals,read} from './rig.js?v=40'
+import {visuals,read} from './rig.js?v=41'
 import {bagMesh} from './bags.js?v=34'
 import {packageMesh} from './packages.js?v=34'
 import {replayMesh} from './packageRig.js?v=34'
@@ -12,9 +13,10 @@ import {flexSurface} from './flexSurface.js?v=34'
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const q=new URLSearchParams(location.search)
-const methods={fixed:'Fixed',contact:'Contact IK',huro:'HuRo + IK',directional:'Path search'}
+const methods={fixed:'Fixed',contact:'Contact IK',huro:'HuRo + IK',directional:'Path search',orientation:'Wrist search'}
 let method=Object.hasOwn(methods,q.get('method'))?q.get('method'):'fixed'
 const notes={
+ orientation:'Run to select a path, then test seven wrist orientations with that same grip.',
  directional:'Three paths × two finger fits. Run to search this target in MuJoCo.',
  fixed:'Preset closure at the selected target.',
  contact:'Fits wrist position and finger closure to opposing contact points before the approach.',
@@ -92,8 +94,8 @@ function mark(){
    dot(markers,v,u*.017,0x006c60)
   }
   const entries=directions(id,s)
-  for(const path of method==='directional'?entries:entries.slice(0,1)){
-   const chosen=method!=='directional'||activePath?.direction===path.direction
+  for(const path of ['directional','orientation'].includes(method)?entries:entries.slice(0,1)){
+   const chosen=!['directional','orientation'].includes(method)||activePath?.direction===path.direction
    const dir=new T.Vector3(s.side,0,s.side?0:1).multiplyScalar(lengthFor(id,s))
    const [dx,dy,dz]=path.entry
    dir.add(new T.Vector3(id==='p123'&&x<0?-dx:dx,dy,dz)).normalize()
@@ -139,7 +141,7 @@ async function closure(token){
   transform(pad,p);pose.add(pad)
  })
  for(const c of contacts)dot(pose,new T.Vector3(...c),.0025,0xf77720).material.depthTest=false
- ui.hint.textContent=(showLive?'Browser · ':'Published · ')+names[hand]+' · μ 0.35 · 0 mm · '+contacts.length+' contacts · '+force+' N'
+ ui.hint.textContent=(showLive?'Browser · ':'Published · ')+names[hand]+' · μ 0.35 · 0 mm · '+contacts.length+' contacts · '+force+' N'+(method==='orientation'&&activePath?' · '+poseName(activePath.angle):'')
  reset()
 }
 function setMode(next){
@@ -255,10 +257,26 @@ function compare(s,tested){
   const pct=x=>Math.round(x*100)+'%'
   ui.methodNote.textContent+=' Planning only · μ 0.48 · '+pct(screen.support)+' signed weight support · '+pct(screen.contact)+' of transfer with ≥2 loaded links.'
  }
- activePath=method==='directional'?(showLive?currentLive.plans[hand]:tested?paths[hand][index]:null):null
+ activePath=['directional','orientation'].includes(method)?(showLive?currentLive.plans[hand]:tested?(method==='orientation'?poses:paths)[hand][index]:null):null
+ ui.poses.hidden=method!=='orientation'||!activePath
+ ui.angleRows.replaceChildren()
+ if(!ui.poses.hidden){
+  const a=activePath
+  const best=a.orientations.find(r=>r.angle.join()===a.angle.join())
+  const viable=a.orientations.filter(r=>['placed','stack'].includes(r.decision)).length
+  ui.methodNote.textContent=names[hand]+' · '+poseName(a.angle)+' · '+a.direction+' · '+a.fit+'. '+(viable?viable+'/7 passed planning.':'No pose passed planning. Best score only.')
+  for(const r of a.orientations){
+   const row=ui.angleRows.insertRow()
+   if(r===best)row.className='selected'
+   for(const v of [poseName(r.angle),r.reason||r.decision,r.held,r.score.toFixed(4)])row.insertCell().textContent=v
+  }
+  const base=showLive?getRun(s,'directional'):published.directional
+  const count=r=>r.cases.filter(c=>c.site===s.name&&c.hand===hand&&success(c)).length
+  ui.poseDelta.textContent=base?'Accepted · Path '+count(base)+'/9 → Wrist '+count(showLive?currentLive:report)+'/9':'Run Path search on this edited target to compare scores.'
+ }
  ui.probes.hidden=method!=='directional'
  ui.probeRows.replaceChildren()
- if(activePath){
+ if(activePath&&method==='directional'){
   const a=activePath
   ui.methodNote.textContent=names[hand]+' · '+a.direction+' · '+a.fit+' · '+a.probes.length+' candidates. '+(a.screen.decision==='stack'||a.screen.decision==='placed'?'Passed planning trial.':'Planning outcome · '+a.screen.decision+'.')
   for(const probe of a.probes){
@@ -312,6 +330,7 @@ function update(next='rotate'){
    'Published passes · '+Object.keys(names).map(n=>names[n]+' '+baseRows.filter(c=>c.hand===n&&success(c)).length+'/9').join(' · '):'Custom target · No published baseline'
  }
  ui.status.textContent=(showLive?'Browser result':tested?'Tested':custom?'Local results · unverified':'Local draft')+(id==='p123'?' · Paired at ±'+(hand==='dex1'?57:52)+' mm':id==='beef-profile'?' · Top approach only':' · Opposed across depth')
+ if(method==='orientation')ui.status.textContent=activePath?activePath.direction+' · '+poseName(activePath.angle)+' · fixed wrist angle':'Six paths and fits, then seven wrist poses'
  if(method==='directional')ui.status.textContent=(tested?'Tested':showLive?'Browser result':'Draft')+' · '+(activePath?.direction||'Three paths')+' · fixed wrist orientation'
  ui.status.className=tested?'':'draft'
  ui.preview.disabled=showLive?!currentLive.cases.find(c=>c.hand===hand&&c.mu===.35&&c.offset===0).runs[0].frame:!tested
@@ -332,13 +351,13 @@ function update(next='rotate'){
  history.replaceState(null,'',url)
  if(parent!==window)parent.postMessage({type:'grasp-selection',url:url.href},location.origin)
 }
-let screened,paths,activePath
+let screened,paths,activePath,poses
 async function load(){
  ui.sku.value=id
  const path='primitives/'+id
  ;[report,shots,object]=await Promise.all([read(path+'.json'),read(path+'-closure.json'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
  published.fixed=report
- ;[published.contact,published.huro,screened,published.directional,paths]=await Promise.all([read(reportPath(id,'contact')),read(reportPath(id,'huro')),read('strategies/'+id+'-plans.json'),read(reportPath(id,'directional')),read('strategies/'+id+'-paths.json')])
+ ;[published.contact,published.huro,screened,published.directional,paths,published.orientation,poses]=await Promise.all([read(reportPath(id,'contact')),read(reportPath(id,'huro')),read('strategies/'+id+'-plans.json'),read(reportPath(id,'directional')),read('strategies/'+id+'-paths.json'),read(reportPath(id,'orientation')),read('strategies/'+id+'-poses.json')])
  for(const [m,r] of Object.entries(published)){
   if(r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==81||JSON.stringify(r.sites)!==JSON.stringify(definitions[id])||(r.method||'fixed')!==m)throw Error('Stale results')
  }
@@ -365,7 +384,7 @@ for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
 ui.sku.onchange=()=>{const url=new URL(location.href);url.searchParams.set('sku',ui.sku.value);url.searchParams.delete('site');location.replace(url)}
 let job=null,currentLive=null,showLive=false,preferPublished=false,liveUrl=null
 const runs=new Map()
-const keyFor=(s,m=method)=>(m==='fixed'?'grasp-run-v36-':'grasp-run-v40-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
+const keyFor=(s,m=method)=>(m==='orientation'?'grasp-run-v41-wrist-':m==='fixed'?'grasp-run-v36-':'grasp-run-v40-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
 function getRun(s,m=method){
  const key=keyFor(s,m)
  try{
@@ -400,12 +419,12 @@ ui.run.onclick=()=>{
  ui.progress.hidden=false;ui.progress.value=0
  const start=performance.now(),counts=[0,0,0]
  const testedPath=definitions[id].some(t=>t.x===site.x&&t.z===site.z&&t.side===site.side)
- const tick=()=>{ui.activity.textContent=(method==='directional'&&!testedPath&&!counts.some(Boolean)?'Searching six candidates · ':'')+'Dex1 '+counts[0]+'/9 · Dex3 '+counts[1]+'/9 · BrainCo '+counts[2]+'/9 · '+Math.round((performance.now()-start)/1000)+' s'}
+ const tick=()=>{ui.activity.textContent=(!testedPath&&!counts.some(Boolean)?(method==='orientation'?'Searching path and wrist · ':method==='directional'?'Searching six candidates · ':''):'')+'Dex1 '+counts[0]+'/9 · Dex3 '+counts[1]+'/9 · BrainCo '+counts[2]+'/9 · '+Math.round((performance.now()-start)/1000)+' s'}
  tick();task.timer=setInterval(tick,1000)
  const failed=why=>{if(job===task)finishRun('Run stopped. '+why)}
  try{
   Object.keys(names).forEach((n,h)=>{
-   const worker=new Worker(new URL('./trial-worker.js?v=40',import.meta.url),{type:'module'})
+   const worker=new Worker(new URL('./trial-worker.js?v=41',import.meta.url),{type:'module'})
    workers.push(worker)
    worker.onerror=e=>failed(e.message||'Could not start MuJoCo. Try reloading the page.')
    worker.onmessage=({data:{error,row,i,plan}})=>{
@@ -421,7 +440,7 @@ ui.run.onclick=()=>{
     let saved=true
     try{localStorage.setItem(key,JSON.stringify(result))}catch{saved=false}
     preferPublished=false;cell=4
-    finishRun('27 conditions complete · 54 rollouts · '+(method==='directional'&&!testedPath?'36 planning rollouts · ':'')+(saved?'Saved on this device':'Session only. Download to keep.'))
+    finishRun('27 conditions complete · 54 rollouts · '+(!testedPath?(method==='orientation'?'78 planning rollouts · ':method==='directional'?'36 planning rollouts · ':''):'')+(saved?'Saved on this device':'Session only. Download to keep.'))
    }
    worker.postMessage({sku:id,hand:n,site,method,engine:report.engine})
   })
@@ -460,6 +479,21 @@ async function overview(){
   }
  }
  ui.aggregate.replaceChildren(table)
+ ui.changes.hidden=metric!=='pass'
+ const methodKeys=Object.keys(methods)
+ const pathIndex=methodKeys.indexOf('directional'),wristIndex=methodKeys.indexOf('orientation')
+ ui.changes.textContent='Wrist vs Path · paired passes gained / lost · '+Object.entries(names).map(([n,name])=>{
+  let gained=0,lost=0
+  for(const series of all){
+   const before=series[pathIndex].cases
+   series[wristIndex].cases.forEach((row,j)=>{
+    if(row.hand!==n)return
+    if(success(row)&&!success(before[j]))gained++
+    if(!success(row)&&success(before[j]))lost++
+   })
+  }
+  return name+' +'+gained+' / −'+lost
+ }).join(' · ')
  for(const series of all){
   const r=series[0]
   for(const t of [null,...r.sites]){
