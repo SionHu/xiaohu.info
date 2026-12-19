@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
-import {bagMesh} from './bags.js'
-import {createRig,read,visuals} from './rig.js?v=29'
+import {bagMesh} from './bags.js?v=31'
+import {createRig,read,visuals} from './rig.js?v=31'
 const $=id=>document.getElementById(id)
 const dir='p062/discovery/',names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const colors={placed:'#008267',lift:'#dc930a',fail:'#c85849',review:'#8064bc'}
@@ -27,7 +27,7 @@ function surface(points,sites,select){
   renderer.setSize(box.clientWidth,box.clientHeight,false)
   cam.updateProjectionMatrix();draw()
  }).observe(box)
- const bag=bagMesh('p062')
+ const bag=bagMesh('p062',true)
  bag.userData.update(points)
  scene.add(bag,new T.HemisphereLight(0xffffff,0xd6d9dd,1.8))
  const light=new T.DirectionalLight(0xffffff,2)

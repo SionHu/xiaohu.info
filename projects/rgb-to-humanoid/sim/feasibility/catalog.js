@@ -1,5 +1,6 @@
-import {bagMesh,bags} from './bags.js'
-import {comparison} from "./compare.js?v=29"
+import {references,packageMesh} from './packages.js'
+import {bagMesh,bags} from './bags.js?v=31'
+import {comparison} from "./compare.js?v=31"
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
@@ -32,7 +33,7 @@ function toggle(){
  ui.box.setAttribute('aria-pressed',box)
  ui.surface.setAttribute('aria-pressed',!wire);ui.wire.setAttribute('aria-pressed',wire)
  if(!object)return
- object.traverse(m=>{if(m.isMesh)m.material.wireframe=wire})
+ object.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(mat=>mat.wireframe=wire)})
  bounds.visible=box;if(points)points.visible=mask;render()
 }
 ui.spin.onclick=()=>{orbit.autoRotate=!orbit.autoRotate;renderer.setAnimationLoop(orbit.autoRotate?()=>orbit.update():null);toggle()}
@@ -90,7 +91,7 @@ function list(){
   if(prev!==x.group)ui.list.append(Object.assign(document.createElement('h3'),{textContent:x.group}))
   prev=x.group
   const b=document.createElement('button'),img=new Image()
-  img.alt='';img.onerror=()=>img.hidden=true;img.src='thumbs/'+x.id+'.webp'
+  img.alt='';img.onerror=()=>img.hidden=true;img.src=x.group==='Catalog only'?x.id+(x.id==='p010'?'/label.jpg':'/front.jpg'):'thumbs/'+x.id+'.webp'
   b.setAttribute('aria-pressed',id===x.id);b.append(img,document.createTextNode(x.name))
   b.onclick=()=>choose(x);ui.list.append(b);ui.picker.add(new Option(x.name,x.id,false,x.id===id))
  }
@@ -99,7 +100,7 @@ function list(){
 }
 ui.search.oninput=()=>{const m=list();if(m.length&&!m.some(x=>x.id===id))choose(m[0])}
 ui.picker.onchange=()=>choose(items.find(x=>x.id===ui.picker.value))
-function dispose(node){node?.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})}
+function dispose(node){node?.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[])){m.map?.dispose();m.dispose()}})}
 const query=new URLSearchParams(location.search)
 const collection=query.get('collection')
 ui.hand.value=['dex1','dex3','brainco'].includes(query.get('hand'))?query.get('hand'):'dex3'
@@ -112,6 +113,10 @@ async function updateHand(){
  const url=new URL(location.href);url.searchParams.set('sku',id);url.searchParams.set('hand',hand)
  history.replaceState(null,'',url)
  if(parent!==window)parent.postMessage({type:'catalog-selection',url:url.href},location.origin)
+ if(x.group==='Catalog only'){
+  ui.action.textContent='View product ↗';ui.action.href=x.product
+  ui.score.textContent=label+' · No feasibility trials yet';return
+ }
  ui.action.textContent=x.scan?'Open kitchen with '+label:'View '+label+' feasibility'
  ui.action.href=(x.scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id))+'&hand='+hand
  if(bags[id]){
@@ -136,26 +141,41 @@ async function updateHand(){
 }
 ui.hand.onchange=updateHand
 async function choose(x){
- const ticket=++nonce;id=x.id;list();ui.compareHands.hidden=!!x.scan;ui.compareHands.disabled=false
+ const ticket=++nonce;id=x.id;list();ui.compareHands.hidden=!!x.scan||x.group==='Catalog only';ui.compareHands.disabled=false
  updateHand()
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
- if(bags[id]){
-  ui.rear.hidden=ui.grasp.hidden=true
+ if(bags[id]||x.group==='Catalog only'){
+  const preview=x.group==='Catalog only'
+  ui.rear.hidden=id==='p123';ui.rear.textContent='Rear view';ui.grasp.hidden=true
   ui.badge.textContent='MuJoCo · Deformable volume'
   ui.code.textContent=id.toUpperCase()+' · Single-hand transfer'
   ui.props.textContent='Simulation inputs'
-  const first=await json(id+'/0.json')
+  const first=preview?null:await json(id+'/0.json')
   if(ticket!==nonce)return
-  object=bagMesh(id);object.userData.repaint=render;object.userData.update(first[0][1])
-  object.rotation.x=-Math.PI/2
+  object=preview?packageMesh(id):bagMesh(id);object.userData.repaint=render;if(first)object.userData.update(first[0][1])
+  if(id!=='p046')object.rotation.x=-Math.PI/2
   const bb=new T.Box3().setFromObject(object,true),size=bb.getSize(new T.Vector3()),center=bb.getCenter(new T.Vector3())
   object.position.sub(center);group=new T.Group();group.add(object)
   bounds=new T.Box3Helper(bb.clone().translate(center.negate()),0x176bc7);group.add(bounds)
   group.scale.setScalar(1/size.y);scene.add(group)
+  if(preview){
+   ui.badge.textContent='Catalog only · Untested';ui.code.textContent=id.toUpperCase()
+   ui.props.textContent='Product details'
+   rows(ui.geo,[['Listed envelope',x.dimensions],['Photos',id==='p046'?6:2]])
+   rows(ui.meta,[['Contents',x.mass],['Physics','Not calibrated']])
+   ui.notes.textContent=x.note
+   link('Dimensions',x.source);link('Video',x.video)
+   if(id==='p046')link('Kroger photos','https://www.kroger.com/product/images/xlarge/front/0002409407034')
+   ui.msg.textContent='';toggle();reset();return
+  }
   rows(ui.geo,[['Envelope',x.dimensions],['Nodes',90],['Tetrahedra',240]])
   rows(ui.meta,[['Mass',x.mass+' g'],['Effective stiffness',x.young+' kPa'],['Friction μ','0.15, 0.35, 0.65']])
   ui.notes.textContent=x.note+' Elastic approximation with a front photo and plain reverse. Material parameters are unmeasured.'
+  if(id==='p062'){
+   ui.notes.textContent=x.note+' Front and rear photos wrap an estimated curved surface. The replay skin follows a coarser elastic solid. Film and trapped air are unresolved.'
+   link('Front',id+'/label.jpg');link('Rear',id+'/back.jpg');link('Heatmap','../../?scene=retail&mode=affordance&sku=p062')
+  }
   link('Product',x.product);link('Video '+x.time,x.video);link('Paired CSV',id+'/revised/comparison.csv',true)
   ui.msg.textContent='';toggle();reset();return
  }
@@ -212,7 +232,7 @@ async function choose(x){
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
- items=collection==='kitchen'?[]:[...Object.entries(bags).map(([id,x])=>({...x,id,group:'Flexible packages'})),{...await json('beef-profile/map.json'),group:'Rigid packages',name:'P118 · Fancy Feast Beef'}]
+ items=collection==='kitchen'?[]:[...Object.entries(bags).map(([id,x])=>({...x,id,group:'Flexible packages'})),{...await json('beef-profile/map.json'),group:'Rigid packages',name:'P118 · Fancy Feast Beef'},...references]
  if(collection==='kitchen')document.querySelector('h1').textContent='Kitchen objects'
  if(collection!=='retail')for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])

@@ -1,4 +1,4 @@
-import {bagMesh} from './bags.js'
+import {bagMesh} from './bags.js?v=31'
 import {STLLoader} from '../STLLoader.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 const sources=new Map()

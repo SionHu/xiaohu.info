@@ -149,3 +149,13 @@ This rebuilds p062/discovery including map.json, results.csv and 270 primary rep
 The sampler pairs opposite surface points along matching vertical mesh edges. Four normalized bands and three interior columns are a search prior for this package. The center column is omitted for lateral approach because it requires reaching through the body. No video-derived grasp coordinates, manual per-hand annotations or learned score are used. The rig rotates after pad mounting and the commanded retreat follows the approach axis. A single common landing goal is used for all sites. Compare against other sites in this sweep, since its target positions differ from the original 81-case grid.
 
 The browser ranks sites by placement count, then verified lifts, then fewer reviews, always with nine conditions. The example at a site favors placement, lift, sustained hold and lower final error. No held-out estimate or continuous prediction is implied. The visualization shades neighborhoods only for readability. Span is the Euclidean distance between the two interpolated material points in each replay frame. No model of tearing, isolated seam pinching, damage, or floor scooping is included. Inverted elements, overspeed or timestep disagreement warrant review and never count as successful observations.
+
+## Five-item catalog
+
+For P062 and P010, identify the exact pack size before matching the two full-package views. Check the front against the label weight and the back against the design, nutrition panel and barcode. Reject lifestyle scenes, old/new comparisons and isolated panels. Target image IDs below use https://target.scene7.com/is/image/Target/ followed by the ID. Catalog dimensions come from the package_dimensions field and are approximate. Preserve the existing trial mesh in the heatmap. packages.js uses separate hand-fitted profiles and deforms the P062 visual surface by interpolating recorded node displacements.
+
+- P062 Target 47085532, GUEST_6cc1225c-3cb5-4183-822f-e8d1723a20c0 and GUEST_c4d7efb4-b9ac-4969-ad0c-f7add695a122.
+- P010 Target 13327690, GUEST_72270b28-d278-4fee-93f6-78ed1514e45b and GUEST_0ffaf1ca-c5b4-4c89-8350-006862c439e9. One bag.
+- P046 pOpshelf SKU 27091701, UPC 024094070343. Six Kroger views at https://www.kroger.com/product/images/xlarge/front/0002409407034 with front replaced by each face name.
+
+P046 and P010 are catalog references only. Neither has an inertial model or contact trials.

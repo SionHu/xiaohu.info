@@ -1,9 +1,11 @@
+import {packageMesh} from './packages.js'
 import * as T from 'three'
 export const bags={
  p123:{name:'P123 · Supreme Source Chicken',mass:2268,dimensions:'204 × 116 × 318 mm',young:30,color:0x275341,product:'https://www.amazon.com/dp/B0F7BVYC7N',video:'https://www.youtube.com/watch?v=_ryycjlQ6cU&t=2197s',time:'36:37',note:'The worker supports a red Supreme Source bag with two hands. The chicken listing supplies the green front and 5 lb net weight. Envelope estimated from proportions. Package weight excluded.'},
  p062:{name:'P062 · Lay’s Classic',mass:231.33,dimensions:'192 × 78 × 345 mm',young:4.5,color:0xf8be20,product:'https://www.target.com/p/-/A-47085532',video:'https://www.youtube.com/shorts/GQEb1YL2xhk?t=11',time:'0:11',note:'The worker fronts Chips Oman behind a rail. The Lay’s 8 oz listing supplies dimensions and a 0.51 lb package weight. The test has no rail.'}
 }
-export function bagMesh(id){
+export function bagMesh(id,raw=false){
+ if(id==='p062'&&!raw)return packageMesh(id)
  const group=new T.Group(),texture=new T.TextureLoader().load(id+'/front.jpg',()=>group.userData.repaint?.())
  texture.colorSpace=T.SRGBColorSpace
  const parts=[]

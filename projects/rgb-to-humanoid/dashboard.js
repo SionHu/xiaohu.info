@@ -48,7 +48,7 @@
   const s=old==='kitchen'||(old==='catalog'&&q.get('sku')?.startsWith('hot3d-'))?'kitchen':'retail'
   const fallback=s==='kitchen'?'simulation':q.has('t')||q.has('view')?'replay':old==='retail'?'execution':'feasibility'
   const requested=['feasibility','catalog','upload','bottle'].includes(old)?old:q.get('mode')
-  const m=Object.hasOwn(modes[s],requested)?requested:fallback
+  const m=requested==='feasibility'&&['p010','p046'].includes(q.get('sku'))?'catalog':Object.hasOwn(modes[s],requested)?requested:fallback
   if(m==='feasibility'&&!q.has('sku'))q.set('sku',q.has('hand')||q.has('strategy')?'beef-profile':'p123')
   const bag=m==='feasibility'&&['p123','p062'].includes(q.get('sku'))
   scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
@@ -69,7 +69,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','30')
+  q.set('v','31')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
