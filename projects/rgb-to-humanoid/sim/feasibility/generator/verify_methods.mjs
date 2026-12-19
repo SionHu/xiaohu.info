@@ -13,8 +13,8 @@ try{
   await page.goto(base+'?scene=retail&mode=editor&method=huro&hand=brainco&site=1&sku='+sku)
   await f('#run:enabled').waitFor()
   assert.equal(await f('#methods button[aria-pressed=true]').innerText(),'HuRo + IK')
-  assert.equal(await f('#matrix button').count(),9)
-  for(const [i,m] of ['fixed','contact','huro'].entries()){
+  assert.equal(await f('#matrix button').count(),12)
+  for(const [i,m] of ['fixed','contact','huro','directional'].entries()){
    await f('#matrix button').nth(3*i+2).click()
    const path=(i?'strategies/'+sku+'-'+m:'primitives/'+sku)+'.json'
    const data=await (await page.request.get(base+'sim/feasibility/'+path)).json()
@@ -22,13 +22,17 @@ try{
    const expected=block.filter(c=>['placed','stack'].includes(c.decision)).length+' · '+block.filter(c=>c.reason).length
    assert.equal(await f('#matrix button[aria-pressed=true]').innerText(),expected)
    assert.ok((await f('#data').getAttribute('href')).includes(path))
+   if(m==='directional'){
+    assert.equal(await f('#probeRows tr').count(),6)
+    assert.equal(await f('#probeRows tr.selected').count(),1)
+   }
    if(!i)await f('#preview').click()
    const count=i?block[4].frame[2].length:null
    await f('#hint').filter({hasText:'Published · BrainCo · μ 0.35'}).waitFor()
    if(i)assert.ok((await f('#hint').innerText()).includes(count+' contacts'))
   }
   if(process.env.CAPTURE)await f('main').screenshot({path:'/tmp/strategy-'+sku+'.jpg'})
-  console.log('Matched three published strategies for',sku)
+  console.log('Matched four published strategies for',sku)
  }
  await f('#overview').click()
  await f('#totals tr').first().waitFor()
@@ -37,8 +41,8 @@ try{
  await f('#close').click()
  await f('#z').fill('146');await f('#z').press('Tab')
  await f('#draft').waitFor()
- for(const method of ['huro','contact']){
-  await f('#methods button').nth(method==='huro'?2:1).click()
+ for(const method of ['huro','contact','directional']){
+  await f('#methods button').nth(method==='directional'?3:method==='huro'?2:1).click()
   await f('#run').click()
   await f('#progress').waitFor({state:'hidden',timeout:120000})
   assert.match(await f('#activity').innerText(),/54 rollouts/)
@@ -46,6 +50,13 @@ try{
   await f('#data').click()
   const report=JSON.parse(await fs.readFile(await (await saved).path(),'utf8'))
   assert.equal(report.method,method)
+  if(method==='directional'){
+   for(const plan of Object.values(report.plans)){
+    assert.equal(plan.probes.length,6)
+    assert.equal(new Set(plan.probes.map(p=>p.direction)).size,3)
+    assert.equal(plan.screen.score,Math.max(...plan.probes.map(p=>p.screen.score)))
+   }
+  }
   assert.equal(report.sites[0].z,146)
   assert.equal(Object.keys(report.plans).length,3)
   assert.equal(report.cases.length,27)
@@ -55,7 +66,7 @@ try{
  }
  await page.reload()
  await f('#live').waitFor()
- assert.equal(await f('#matrix button:enabled').count(),6)
+ assert.equal(await f('#matrix button:enabled').count(),9)
  await f('#matrix button').nth(8).click()
  assert.equal(await f('#methods button[aria-pressed=true]').innerText(),'HuRo + IK')
  await page.setViewportSize({width:390,height:844})

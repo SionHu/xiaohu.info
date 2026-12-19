@@ -1,4 +1,4 @@
-# Three grasp strategies
+# Four grasp strategies
 
 Use [Grasps](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=editor&method=huro) to choose a product, strategy, target and hand. The comparison grid reports passes and reviewed trials out of nine. All results compares the native sweeps. Run all three hands reruns one selected strategy in the browser. Repeat on the same edited target for the other strategies. A dash means untested. View the closure frame at nominal friction and zero offset to inspect the posture, then inspect individual outcomes in the nine-condition grid.
 
@@ -9,6 +9,22 @@ Use [Grasps](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=edi
 3. **HuRo + IK** adds a regularizer on finger closure from the upstream [HuRo Stage 8 trajectory solver](https://github.com/3587jjh/HuRo/blob/082fb40e4e2e4304ccf82d53fdaf36747bc32d75/pipeline/retargeting/retargeter.py). We convert each benchmark hand into a wrist-rooted URDF and check its forward kinematics against MuJoCo. The retargeter fits the wrist and corresponding fingertip landmarks for two selected RGB frames per clip. It uses the thumb and index for Dex1, adds the middle finger for Dex3 and uses all five fingers for BrainCo. The two joint solutions are averaged to give a posture prior. A fixed wrist frame removes camera translation and alignment costs. Time smoothing is isolated within each pair. This benchmark does not estimate a world-frame trajectory or imitate full-body motion.
 
 The five excerpts use local CPU MediaPipe world landmarks. They are wrist-relative estimates. HuRo stages 1–7 and the robot overlay are not run. Two frames cannot capture the full manipulation. P123 mirrors one observed hand across the pouch and uses Pure Harmony footage as a proxy. P062 uses Chips Oman shelf fronting as a proxy for a Lay’s bag transfer. P118 flavor and P046 pasta cut are unverified. See [clip hashes and excerpt-relative times](../strategies/excerpts.json).
+
+4. **Path search** tests six candidates per hand and target. It uses the contact IK seed and nominal geometry without a human pose prior. [Inspect the comparison](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=editor&method=directional&summary=1) or [download the planning probes](../strategies/probes.csv).
+
+## Directional search
+
+Each of the three hands has 15 targets, with three possible arrival directions and two finger fits at each. This gives each hand exactly 90 paired planning trials and 135 paired evaluation trials. Equal budget means the same number of dynamics evaluations, independent of finger count. Solve time can differ.
+
+- A top entry competes with two paths tilted 30° to either side. Side sites use the original lateral approach and two inclined front/back alternatives. P123 mirrors the two wrists and tests paired converging approaches from the front and back.
+- The initial wrist translation changes. Entry distance, closure time, final wrist orientation, transfer and release remain fixed for each fit. The platform is a translating wrist test rig. It does not evaluate bottom scoops, a rotating wrist, whole-arm reach, shelf clutter or independent bimanual control.
+- Every direction tests the direct contact fit and a blend of 90% neutral closure and 10% contact closure with a quarter of the wrist correction. The blend also searches individual opening commands on the full approach. Both fits keep the same actuator bounds.
+- MuJoCo tests every candidate at μ 0.48 and zero offset in both timesteps. Ranking rewards accepted task completion, upward support relative to weight, sustained contacts and hold duration. It penalizes penetration along the path, blocked approaches and review outcomes. Ties favor earlier candidates, starting with the original path. A planning win can still be a miss.
+- Each winner is frozen and hashed before scoring at the nine combinations of μ 0.15, 0.35, 0.65 and offsets −10, 0, +10 mm. Forces come from simulation contact. No object attachment or trajectory correction is used. The three older grids retain their original trials. Their geometry was revalidated and exported browser models were byte-identical after adding the entry command.
+- The browser uses the published winner at exact reference coordinates. Edited coordinates trigger six fresh paired probes per hand in WebAssembly. For interactive speed the browser uses the original opening and ranks task outcome, hold duration, lift, blockage and review flags. It does not reproduce the native support-force and preshape optimization. Edited results stay on the device.
+- The dashboard displays the base approach, the three direction arrows and the six planning outcomes separately from the nine scored conditions. Use the hand selector to see each winner. The selected path is highlighted in teal.
+
+To rerun only this method from the generator directory in the benchmark environment, run `python directional.py` followed by `python verify_strategies.py --record`. A single SKU can be regenerated with `python directional.py p062`. This comparison is a controller benchmark and cannot isolate hardware capability. In particular the HuRo baseline has a four-candidate budget.
 
 ## Reference grasp screening
 
@@ -60,6 +76,7 @@ python verify_primitives.py --record
 python verify_web_models.py --record
 python support_planner.py
 python strategy_sweep.py
+python directional.py
 python verify_strategies.py --record
 ```
 

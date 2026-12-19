@@ -6,13 +6,13 @@ from concurrent.futures import ProcessPoolExecutor
 from unittest.mock import patch
 import numpy as np, mujoco as mj, json, os, sys, subprocess
 
-def plan_site(job):
+def plan_site(job,directional=False):
     n,i=job
     sku=os.environ['TRIAL_SKU']
     t=json.load(open(out/'sites.json'))[sku][i]
-    raw=json.load(open(dest/(sku+'-plans.json')))['huro'][n][i]
+    raw=json.load(open(dest/(sku+'-plans.json')))['contact' if directional else 'huro'][n][i]
     if 'screen' in raw:raise ValueError('Regenerate seeds with contact_plans.py before screening again')
-    human=np.array(json.load(open(dest/'priors.json'))[sku][n])
+    human=None if directional else np.array(json.load(open(dest/'priors.json'))[sku][n])
     p=json.load(open(out/'web'/f"{sku}-{n}-{t['side']}.json"))
     ref=p['plans'][int(sku=='p010' and t['z']==233)]
     model=mj.MjModel.from_xml_string(p['xml'])
@@ -26,7 +26,8 @@ def plan_site(job):
     shift=np.array(raw['shift'])
     unit=hi-lo
     # Reward retention of the demonstrated finger configuration through transfer.
-    goal=human[1]
+    goal=neutral if directional else human[1]
+    entry=np.zeros(3)
     def path(op,v):
         x,y,z=v
         s=t['side']
@@ -34,6 +35,7 @@ def plan_site(job):
         keys=np.array(ref['keys'][:2])
         for j in range(0,model.nu,width):
             keys[:,j:j+3]+=delta*([-1,1,1] if j else [1,1,1])+np.array([t['x'],0,t['z']-ref['z']])*.001
+            keys[0,j:j+3]+=entry*([-1,1,1] if j else [1,1,1])
             keys[:,j+3:j+width]=op
         d.qpos[:]=ref['q']
         loss=0
@@ -48,7 +50,7 @@ def plan_site(job):
         return loss
     def preshape(v):
         # Bound each actuator independently. Mimic joints follow their URDF parent.
-        target=np.clip(base+.11*(human[0]-base),lo,hi)
+        target=base if directional else np.clip(base+.11*(human[0]-base),lo,hi)
         def cost(q):
             return path(q,v)+.1*np.sum(((q-target)/unit)**2)
         q=min([base,target],key=cost).copy()
@@ -62,6 +64,7 @@ def plan_site(job):
         loss=path(op,v)
         if not np.isfinite(loss):return None
         candidate=dict(raw,open=op.tolist(),close=cl.tolist(),shift=v.tolist())
+        if directional:candidate['entry']=entry.tolist()
         candidate.pop('fitted',None)
         metrics=[]
         step=mj.mj_step
@@ -82,22 +85,34 @@ def plan_site(job):
             metrics.append([np.clip(up/(9.81*mass),-1,1),len(links)>=2,np.mean(abs(q-goal)/unit)])
         # Use the unchanged paired runner for all candidates, including safety gates.
         with patch.object(mj,'mj_step',watch):
-            row=one(('huro',n,i,.48,0),candidate)
+            row=one(('directional' if directional else 'huro',n,i,.48,0),candidate)
         support,contact,pose=np.mean(metrics,axis=0)
         a,b=row['runs']
         score=(12*(row['decision'] in ('placed','stack'))+3*support+2*contact
-               +min(a['held'],b['held'])/80-1.5*pose-.002*min(loss,2000)
+               +min(a['held'],b['held'])/80-(0 if directional else 1.5*pose)-.002*min(loss,2000)
                -4*int(row['decision']=='review')-3*int(a.get('blocked',False)))
         return dict(candidate,screen=dict(score=float(score),support=float(support),contact=float(contact),
                 poseError=float(pose),pathCost=float(loss),decision=row['decision'],mu=.48))
     pool=[]
-    for v,cl in [(shift,seed),(shift,np.clip(seed+.35*(neutral-seed)+.08*(goal-seed),lo,hi)),
-                 (.25*shift,.9*neutral+.1*seed),(shift*[1,1,0]+[0,0,.011],np.clip(seed+.15*(seed-base),lo,hi))]:
-        op=base if not pool else preshape(v)
-        result=evaluate(op,cl,v)
-        if result:pool.append(result)
+    if directional:
+        from directional import entries
+        for name,entry in entries(sku,t):
+            for fit,v,cl in [('contact',shift,seed),('neutral blend',.25*shift,.9*neutral+.1*seed)]:
+                op=base if fit=='contact' else preshape(v)
+                result=evaluate(op,cl,v)
+                if not result:raise ValueError((sku,n,i,name,fit,'initial overlap'))
+                pool.append(dict(result,direction=name,fit=fit))
+    else:
+        for v,cl in [(shift,seed),(shift,np.clip(seed+.35*(neutral-seed)+.08*(goal-seed),lo,hi)),
+                     (.25*shift,.9*neutral+.1*seed),(shift*[1,1,0]+[0,0,.011],np.clip(seed+.15*(seed-base),lo,hi))]:
+            op=base if not pool else preshape(v)
+            result=evaluate(op,cl,v)
+            if result:pool.append(result)
     best=max(pool,key=lambda a:a['screen']['score'])
     best['screen']['candidates']=len(pool)
+    if directional:
+        assert len(pool)==6
+        best['probes']=[{k:r[k] for k in ['direction','fit','entry','open','close','shift','screen']} for r in pool]
     best['site']=t
     # Export exact mimic initialization for the browser.
     d.qpos[:]=ref['q']

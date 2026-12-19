@@ -89,12 +89,13 @@ def build(n,r=.034,h=.036,mass=.09,tilt=0,profile=False):
   E.SubElement(c,'geom',name=['lower','upper'][i],type='cylinder',size=vec([r,h/2]),mass=str(mass),friction='.35 .0005 .0001',solref='.004 1',condim='4',contype='1',conaffinity='7')
  return mj.MjModel.from_xml_string(E.tostring(root,encoding='unicode')),rot
 plans={'dex1':([.0245]*2,[-.008]*2,[.172,0,0]),'dex3':([0,-.08,-.08,.55,.64,.55,.64],[0,-.48,-.55,1.02,.85,1.02,.85],[.128,.077,0]),'brainco':([1.5,.04]+[.3]*4,[1.5,.8]+[.88]*4,[.137,.075,0])}
-def trial(n,model,plan=None,mu=.65,off=0,save=False,verbose=False,adaptive=False,observed=None,feedback=None,audit=None,substeps=1):
+def trial(n,model,plan=None,mu=.65,off=0,save=False,verbose=False,adaptive=False,observed=None,feedback=None,audit=None,substeps=1,entry=None):
  m,rot=model;d=mj.MjData(m);op,cl,center=plan or plans[n];h=m.body('item').pos[2]*2
  m.geom_friction[m.geom_contype==2,0]=mu
  z=np.array([0,0,1]);x=np.array([1,0,0]);start=z*h/2-rot.apply(center)
  times=[0,.45,.8,1.2,1.9,2.25,2.55,2.9,3.5]
  keys=np.array([np.r_[start+z*dz+x*dx,q] for dz,dx,q in [(.07,0,op),(0,0,op),(0,0,cl),(.105,0,cl),(.105,.18,cl),(h+.002,.18,cl),(h+.002,.18,op),(.105,.18,op),(.105,.18,op)]])
+ if entry is not None:keys[0,:3]+=entry
  d.qpos[m.jnt_qposadr[m.actuator_trnid[:,0]]]=keys[0]
  for j,row in specs[n]['limits'].items():
   if 'mimic' in row:

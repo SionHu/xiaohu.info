@@ -6,14 +6,15 @@ try{
  const page=await browser.newPage()
  await page.goto(base+'method.html')
  const samples=await page.evaluate(async()=>{
-  const {fit,applyFit}=await import('./contact-ik.mjs?v=38')
+  const {directions,lengthFor}=await import('./paths.mjs?v=40')
+  const {fit,applyFit}=await import('./contact-ik.mjs?v=40')
   const {default:load}=await import('../mujoco.js')
   const mj=await load(),json=async f=>(await fetch(f)).json(),sites=await json('primitives/sites.json'),results=[]
   for(const [sku,targets] of Object.entries(sites)){
    for(const hand of ['dex1','dex3','brainco']){
     const t=targets[1],p=await json('primitives/web/'+sku+'-'+hand+'-0.json')
     const plans=[]
-    for(const method of ['contact','huro']){
+    for(const method of ['contact','huro','directional']){
      const r=await fit(mj,p,sku,hand,{...t,z:t.z-.3},method)
      const copy=structuredClone(p)
      applyFit(copy,sku,t,r,hand)
@@ -29,6 +30,19 @@ try{
      const [x,y,z]=ref.shift
      const expected=sku==='beef-profile'&&hand!=='dex1'?[y,-x,z]:site.side?[site.side*z,y,-site.side*x]:[x,y,z]
      const first=checked.plans[0].keys[0]
+     if(method==='directional'){
+      const paths=directions(sku,site)
+      for(const [i,probe] of ref.probes.entries()){
+       const path=paths[Math.floor(i/2)]
+       if(path.direction!==probe.direction||path.entry.some((x,j)=>Math.abs(x-probe.entry[j])>1e-9))throw Error('Path mismatch')
+      }
+      const width=first.length/(sku==='p123'?2:1)
+      for(let j=0;j<first.length;j+=width){
+       const diff=first.slice(j,j+3).map((x,k)=>x-checked.plans[0].keys[1][j+k])
+       if(Math.abs(Math.hypot(...diff)-lengthFor(sku,site))>1e-9)throw Error('Travel mismatch')
+      }
+      for(let j=0;j<3;j++)expected[j]+=ref.entry[j]
+     }
      if(expected.some((a,j)=>Math.abs(first[j]-model.plans[0].keys[0][j]-a)>1e-10))throw Error('Wrist frame mismatch')
      if(ref.open.some((a,j)=>first[j+3]!==a))throw Error('Preshape mismatch')
      }

@@ -24,7 +24,7 @@ def one(job,override=None):
    original=run.trial
    def wrap(hand,model,old,*args,**kw):
     params=(plan['open'],plan['close'],old[2]-model[1].inv().apply(plan['shift'] if n=='dex1' else R.from_euler('z',-90,degrees=True).apply(plan['shift'])))
-    a,f=original(hand,model,params,*args,save=capture and not shot,**kw)
+    a,f=original(hand,model,params,*args,entry=plan.get('entry'),save=capture and not shot,**kw)
     if f:
      links,contacts,force=f[20]
      shot.append([links[:-2],links[-1:],contacts,force])
@@ -48,7 +48,7 @@ def one(job,override=None):
    # Invert the preset gain so the original controller receives the IK setpoint.
    cl=op+(np.array(plan['close'])-op)/gain
    local=R.from_euler('y',90*t['side'],degrees=True).apply(plan['shift'])
-   ctx.enter_context(patch.dict(v,open=op.tolist(),preshape=op.tolist(),center=np.array(v['center'])-rot.inv().apply(local),close=cl.tolist()))
+   ctx.enter_context(patch.dict(v,entry=plan.get('entry',[0,0,0]),open=op.tolist(),preshape=op.tolist(),center=np.array(v['center'])-rot.inv().apply(local),close=cl.tolist()))
   row=trial((n,t,mu,off))
   if shot:row['frame']=shot[0]
   return row

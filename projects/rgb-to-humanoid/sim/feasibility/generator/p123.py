@@ -78,6 +78,9 @@ def test(n,mr,mu=.65,offset=0,sub=1,z0=None,debug=False,trace=None,x0=0,side=0,s
  if dual:
   left=keys.copy();left[:,0]-=2*start[0]
   keys=np.column_stack((keys,left))
+ if 'entry' in v:
+  keys[0,:3]+=v['entry']
+  if dual:keys[0,width:width+3]+=np.array(v['entry'])*[-1,1,1]
  adr=m.actuator_trnid[:,0];d.qpos[m.jnt_qposadr[adr]]=keys[0]
  init_mimic(n,d,['','L_'] if dual else [''])
  bodies=m.flex_vertbodyid

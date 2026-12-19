@@ -53,13 +53,14 @@ function solve(fn,initial,bounds){
  return v
 }
 async function read(path){
- const r=await fetch(path+'?v=38')
+ const r=await fetch(path+'?v=40')
  if(!r.ok)throw Error('Could not load '+path)
  return r.json()
 }
 export async function fit(mj,p,sku,hand,site,method){
  const refs=await read('primitives/sites.json')
  const index=refs[sku].findIndex(s=>['x','z','side'].every(k=>s[k]===site[k]))
+ if(index>=0&&method==='directional')return (await read('strategies/'+sku+'-paths.json'))[hand][index]
  if(index>=0)return (await read('strategies/'+sku+'-plans.json'))[method][hand][index]
  const [contacts,top,prior]=await Promise.all([read('strategies/contacts.json'),read('primitives/web/p046-'+hand+'-0.json'),method==='huro'?read('strategies/priors.json'):null])
  const h=contacts[hand],patch=sku==='p062'?h.pads:h.anchors
@@ -102,7 +103,7 @@ export function applyFit(p,sku,site,plan,hand){
  const delta=sku==='beef-profile'&&hand!=='dex1'?[y,-x,z]:s?[s*z,y,-s*x]:[x,y,z]
  const length=p.adr.length/(sku==='p123'?2:1)
  if(plan.close.length!==length-3||!plan.close.every((v,j)=>v>=p.limits[j][0]&&v<=p.limits[j][1]))throw Error('Invalid joint command')
- if(plan.screen){
+ if(plan.screen&&!plan.browserSearch){
   if(!plan.open.every((v,j)=>v>=p.limits[j][0]&&v<=p.limits[j][1]))throw Error('Invalid preshape')
   for(const {q} of p.plans){
    // Preserve free-object state. Copy only passive hand joints before start.
@@ -115,8 +116,12 @@ export function applyFit(p,sku,site,plan,hand){
  for(const {keys} of p.plans)for(const [i,row] of keys.entries()){
   for(let j=0;j<row.length;j+=length){
    row[j]+=j?-delta[0]:delta[0];row[j+1]+=delta[1];row[j+2]+=delta[2]
+   if(i===0&&plan.entry){
+    row[j]+=j?-plan.entry[0]:plan.entry[0]
+    row[j+1]+=plan.entry[1];row[j+2]+=plan.entry[2]
+   }
    if(i>=2&&i<=5)row.splice(j+3,plan.close.length,...plan.close)
-   else if(plan.screen)row.splice(j+3,plan.open.length,...plan.open)
+   else if(plan.screen&&!plan.browserSearch)row.splice(j+3,plan.open.length,...plan.open)
   }
  }
 }

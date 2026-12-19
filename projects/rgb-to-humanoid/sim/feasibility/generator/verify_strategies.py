@@ -2,17 +2,23 @@
 from primitives import *
 from catalog_gate import read,require
 from mesh_gate import approved
+from directional import entries
 import mujoco as mj,numpy as np,csv,io
 dest=out.parent/'strategies'
-scripts=['hand_fit.py','human_hand.py','extract_landmarks.py','contact_plans.py','browser_contacts.py','strategy_sweep.py','support_planner.py']
+scripts=['hand_fit.py','human_hand.py','extract_landmarks.py','contact_plans.py','browser_contacts.py','strategy_sweep.py','support_planner.py','directional.py']
 files=[out/'manifest.json',out/'web/manifest.json',root/'contact-ik.mjs',dest/'priors.json',dest/'excerpts.json',dest/'contacts.json',root.parent/'retail/vision/hand.task']+[root/'generator'/k for k in scripts]
 prior=read(dest/'priors.json')
 catalog=read(out/'sites.json')
 require(set(prior)==set(catalog),'Missing HuRo input')
+probe_buf=io.StringIO()
+probes_csv=csv.writer(probe_buf,lineterminator='\n')
+probes_csv.writerow(['sku','hand','target','direction','fit','selected','mu','offset_mm','decision','score','support_ratio','contact_fraction','path_cost'])
 buf=io.StringIO()
 csvout=csv.writer(buf,lineterminator='\n')
 csvout.writerow(['sku','strategy','hand','target','approach','friction','offset_mm','decision','review_reason']+[k+'_'+dt for dt in ['1ms','0.5ms'] for k in ['outcome','lift_mm','held','peak_speed_ratio','overlap_mm','error_mm']])
 for sku,sites in catalog.items():
+ pathFile=dest/(sku+'-paths.json')
+ paths=read(pathFile);files.append(pathFile)
  fixed=read(out/(sku+'.json'))
  plans=read(dest/(sku+'-plans.json'));files.append(dest/(sku+'-plans.json'))
  require(prior[sku]['seconds']==read(dest/'excerpts.json')[sku]['seconds'],'Wrong source')
@@ -22,6 +28,27 @@ for sku,sites in catalog.items():
   bounds=np.array(read(out/'web'/f'p046-{n}-0.json')['limits'])
   human=np.array(prior[sku][n])
   require(human.shape==(2,len(bounds)) and np.all(human>=bounds[:,0]) and np.all(human<=bounds[:,1]),'Invalid human prior')
+  require(len(paths[n])==3,'Missing directional targets')
+  for site,plan in zip(sites,paths[n],strict=True):
+   probes=plan['probes']
+   expected=[(label,entry,fit) for label,entry in entries(sku,site) for fit in ('contact','neutral blend')]
+   require(plan['site']==site and len(probes)==plan['screen']['candidates']==6,'Unequal search budget')
+   for candidate,(label,entry,fit) in zip(probes,expected,strict=True):
+    require(candidate['direction']==label and candidate['fit']==fit and np.allclose(candidate['entry'],entry,atol=1e-10),'Unexpected approach')
+    for key in ['open','close']:
+     q=np.array(candidate[key])
+     require(q.shape==bounds[:,0].shape and np.all((bounds[:,0]<=q)&(q<=bounds[:,1])),'Joint limits')
+    require(np.all(np.abs(candidate['shift'])<=[.002 if sku=='p123' else .009,.012,.012]),'Excessive wrist adjustment')
+    a=candidate['screen']
+    require(a['mu']==.48 and np.isfinite(a['score']) and -1<=a['support']<=1 and 0<=a['contact']<=1,'Invalid probe')
+   winner=max(probes,key=lambda r:r['screen']['score'])
+   require(all(plan[k]==v for k,v in winner.items()),'Winner mismatch')
+   for probe in probes:
+    a=probe['screen']
+    probes_csv.writerow(['P118' if sku=='beef-profile' else sku.upper(),n,site['name'],probe['direction'],probe['fit'],int(probe is winner),a['mu'],0,a['decision'],a['score'],a['support'],a['contact'],a['pathCost']])
+   raw=read(out/'web'/f"{sku}-{n}-{site['side']}.json")
+   require(len(plan['initial'])==max(raw['adr'])+2 and np.isfinite(plan['initial']).all(),'Bad initial pose')
+   require(all(v==raw['plans'][0]['q'][j] for j,v in enumerate(plan['initial']) if j>=min(raw['off'])-1),'Changed object state')
   for method in ['contact','huro']:
    for i,plan in enumerate(plans[method][n]):
     s=sites[i]
@@ -39,11 +66,12 @@ for sku,sites in catalog.items():
     require(np.all(np.abs(plan['shift'])<=[.002 if sku=='p123' else .009,.012,.012]),'Excessive wrist adjustment')
     require(np.all(plan['close']>=bounds[:,0]) and np.all(plan['close']<=bounds[:,1]),'Joint commands outside bounds')
     require(plan['target']==plans['contact'][n][i]['target'],'Changed contact objective')
- for method in ('fixed','contact','huro'):
+ for method in ('fixed','contact','huro','directional'):
   if method=='fixed':report=fixed
   else:
    path=dest/(sku+'-'+method+'.json');report=read(path);files.append(path)
    require(report['method']==method,'Wrong method')
+   if method=='directional':require(report['planHash']==digest(paths),'Directional plans changed after scoring')
    if method=='huro':
     require(report['planHash']==hashlib.sha256((dest/(sku+'-plans.json')).read_bytes()).hexdigest(),'Plans changed after scoring')
   require(report['sku']==sku and report['sites']==sites and report['mesh']==approved(sku)['signature'] and report['engine']==mj.mj_versionString(),'Wrong source model')
@@ -67,8 +95,12 @@ for sku,sites in catalog.items():
          'Bilateral contact' if sku=='p123' and a['status']=='placed' and min(a['bilateral'],b['bilateral'])<145 else '')
    require(row['reason']==flag and row['decision']==('review' if flag else a['status']),'Invalid score')
    site=next(s for s in sites if s['name']==row['site'])
-   csvout.writerow(['P118' if sku=='beef-profile' else sku.upper(),method,c['hand'],c['site'],['left','top','right'][site['side']+1],c['mu'],c['offset'],row['decision'],flag]+[v for r in [a,b] for v in (r['status'],r['lift'],r['held'],r['rate'],r.get('overlap',r.get('penetration')),r['error'])])
+   approach=paths[c['hand']][sites.index(site)]['direction'] if method=='directional' else ['left','top','right'][site['side']+1]
+   csvout.writerow(['P118' if sku=='beef-profile' else sku.upper(),method,c['hand'],c['site'],approach,c['mu'],c['offset'],row['decision'],flag]+[v for r in [a,b] for v in (r['status'],r['lift'],r['held'],r['rate'],r.get('overlap',r.get('penetration')),r['error'])])
   print(sku,method,[(n,sum(x['decision'] in ('placed','stack') and x['hand']==n for x in report['cases'])) for n in hands])
+files.append(dest/'probes.csv')
+if '--record' in sys.argv:files[-1].write_text(probe_buf.getvalue())
+require(files[-1].read_text()==probe_buf.getvalue(),'Stale planning CSV')
 files.append(dest/'comparison.csv')
 if '--record' in sys.argv:files[-1].write_text(buf.getvalue())
 require(files[-1].read_text()==buf.getvalue(),'Stale CSV')

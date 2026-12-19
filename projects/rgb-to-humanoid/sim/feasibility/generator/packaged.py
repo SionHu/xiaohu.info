@@ -66,6 +66,8 @@ def simulate(sku,n,site,mu,off,sub):
  retreat=np.array([side*.145,0,0] if side else [0,0,.155])
  times=[0,1.45,1.85,2.3,3.1,3.55,3.95,4.85,5.2]
  keys=np.array([np.r_[start+delta,q] for delta,q in [(retreat,op),([0,0,0],op),([0,0,0],cl),([0,0,.105],cl),([.24,0,.105],cl),([.24,0,.002],cl),([.24,0,.002],op),(retreat+[.24,0,0],op),(retreat+[.24,0,0],op)]])
+ if 'entry' in v:
+  keys[0,:3]+=v['entry']
  adr=m.actuator_trnid[:,0];d.qpos[m.jnt_qposadr[adr]]=keys[0]
  init_mimic(n,d,[''])
  d.joint('floating').qpos[1]=off*.001

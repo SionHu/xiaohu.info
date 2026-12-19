@@ -1,8 +1,9 @@
+import {directions,lengthFor} from './paths.mjs?v=40'
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 import {inventory} from './inventory.js?v=34'
-import {visuals,read} from './rig.js?v=38'
+import {visuals,read} from './rig.js?v=40'
 import {bagMesh} from './bags.js?v=34'
 import {packageMesh} from './packages.js?v=34'
 import {replayMesh} from './packageRig.js?v=34'
@@ -11,9 +12,10 @@ import {flexSurface} from './flexSurface.js?v=34'
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const q=new URLSearchParams(location.search)
-const methods={fixed:'Fixed',contact:'Contact IK',huro:'HuRo + IK'}
+const methods={fixed:'Fixed',contact:'Contact IK',huro:'HuRo + IK',directional:'Path search'}
 let method=Object.hasOwn(methods,q.get('method'))?q.get('method'):'fixed'
 const notes={
+ directional:'Three paths × two finger fits. Run to search this target in MuJoCo.',
  fixed:'Preset closure at the selected target.',
  contact:'Fits wrist position and finger closure to opposing contact points before the approach.',
  huro:'Fits the same contacts with a finger posture estimated from two RGB frames using HuRo.'
@@ -89,11 +91,17 @@ function mark(){
    const v=h.point.clone();v.y+=Math.sign(v.y)*u*.012
    dot(markers,v,u*.017,0x006c60)
   }
-  const dir=new T.Vector3(s.side,0,s.side?0:1)
-  const origin=hits[0].point.clone().addScaledVector(dir,.24*u)
-  origin.y-=u*.071
-  const arrow=new T.ArrowHelper(dir.negate(),origin,.19*u,0x008b80,.052*u,.052*u)
-  markers.add(arrow)
+  const entries=directions(id,s)
+  for(const path of method==='directional'?entries:entries.slice(0,1)){
+   const chosen=method!=='directional'||activePath?.direction===path.direction
+   const dir=new T.Vector3(s.side,0,s.side?0:1).multiplyScalar(lengthFor(id,s))
+   const [dx,dy,dz]=path.entry
+   dir.add(new T.Vector3(id==='p123'&&x<0?-dx:dx,dy,dz)).normalize()
+   const origin=hits[0].point.clone().addScaledVector(dir,.30*u)
+   origin.y-=u*.071
+   const size=chosen ? .052 : .033
+   markers.add(new T.ArrowHelper(dir.negate(),origin,.26*u,chosen?0x008b80:0x85958e,size*u,size*u))
+  }
  }
  draw()
 }
@@ -247,6 +255,18 @@ function compare(s,tested){
   const pct=x=>Math.round(x*100)+'%'
   ui.methodNote.textContent+=' Planning only · μ 0.48 · '+pct(screen.support)+' signed weight support · '+pct(screen.contact)+' of transfer with ≥2 loaded links.'
  }
+ activePath=method==='directional'?(showLive?currentLive.plans[hand]:tested?paths[hand][index]:null):null
+ ui.probes.hidden=method!=='directional'
+ ui.probeRows.replaceChildren()
+ if(activePath){
+  const a=activePath
+  ui.methodNote.textContent=names[hand]+' · '+a.direction+' · '+a.fit+' · '+a.probes.length+' candidates. '+(a.screen.decision==='stack'||a.screen.decision==='placed'?'Passed planning trial.':'Planning outcome · '+a.screen.decision+'.')
+  for(const probe of a.probes){
+   const row=ui.probeRows.insertRow()
+   if(probe.direction===a.direction&&probe.fit===a.fit)row.className='selected'
+   for(const v of [probe.direction,probe.fit,probe.screen.decision,probe.screen.score.toFixed(2)])row.insertCell().textContent=v
+  }
+ }else if(method==='directional')ui.probes.hidden=true
  ui.matrix.replaceChildren()
  const label=(tag,v)=>{const node=document.createElement(tag);node.textContent=v;ui.matrix.append(node)}
  label('small','Pass · Review')
@@ -292,6 +312,7 @@ function update(next='rotate'){
    'Published passes · '+Object.keys(names).map(n=>names[n]+' '+baseRows.filter(c=>c.hand===n&&success(c)).length+'/9').join(' · '):'Custom target · No published baseline'
  }
  ui.status.textContent=(showLive?'Browser result':tested?'Tested':custom?'Local results · unverified':'Local draft')+(id==='p123'?' · Paired at ±'+(hand==='dex1'?57:52)+' mm':id==='beef-profile'?' · Top approach only':' · Opposed across depth')
+ if(method==='directional')ui.status.textContent=(tested?'Tested':showLive?'Browser result':'Draft')+' · '+(activePath?.direction||'Three paths')+' · fixed wrist orientation'
  ui.status.className=tested?'':'draft'
  ui.preview.disabled=showLive?!currentLive.cases.find(c=>c.hand===hand&&c.mu===.35&&c.offset===0).runs[0].frame:!tested
  ui.results.hidden=!tested&&!custom&&!showLive;ui.draft.hidden=!ui.results.hidden;ui.data.hidden=!!custom&&!showLive
@@ -311,13 +332,13 @@ function update(next='rotate'){
  history.replaceState(null,'',url)
  if(parent!==window)parent.postMessage({type:'grasp-selection',url:url.href},location.origin)
 }
-let screened
+let screened,paths,activePath
 async function load(){
  ui.sku.value=id
  const path='primitives/'+id
  ;[report,shots,object]=await Promise.all([read(path+'.json'),read(path+'-closure.json'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
  published.fixed=report
- ;[published.contact,published.huro,screened]=await Promise.all([read(reportPath(id,'contact')),read(reportPath(id,'huro')),read('strategies/'+id+'-plans.json')])
+ ;[published.contact,published.huro,screened,published.directional,paths]=await Promise.all([read(reportPath(id,'contact')),read(reportPath(id,'huro')),read('strategies/'+id+'-plans.json'),read(reportPath(id,'directional')),read('strategies/'+id+'-paths.json')])
  for(const [m,r] of Object.entries(published)){
   if(r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==81||JSON.stringify(r.sites)!==JSON.stringify(definitions[id])||(r.method||'fixed')!==m)throw Error('Stale results')
  }
@@ -331,11 +352,11 @@ async function load(){
  ui.data.href=path+'.json'
  ui.legend.textContent='Passes per 9 trials · Review cases excluded from passes'
  ui.task.textContent=({
- p123:'Two mirrored hands, 2.268 kg elastic pouch. Symmetric top grips vary by height.',
+ p123:'Two mirrored hands, 2.268 kg elastic pouch. Mirrored grips vary by height.',
  p062:'Compliant pads, reinforced 105-node flex bag. 231.33 g.',
  p010:'140.61 g rigid stack and passive wrapper joint.',
  p046:'483.59 g rigid box including an estimated 30 g carton.',
- 'beef-profile':'95.25 g profiled can. Top approach at three closure heights. Offset along depth.'
+ 'beef-profile':'95.25 g profiled can. Three closure heights. Offset along depth.'
  })[id]+(id==='beef-profile'?' Stack on another can 180 mm away.':' Transfer 240 mm. Offset along depth.')
  update();reset()
  if(q.get('summary')==='1')ui.overview.click()
@@ -344,7 +365,7 @@ for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
 ui.sku.onchange=()=>{const url=new URL(location.href);url.searchParams.set('sku',ui.sku.value);url.searchParams.delete('site');location.replace(url)}
 let job=null,currentLive=null,showLive=false,preferPublished=false,liveUrl=null
 const runs=new Map()
-const keyFor=(s,m=method)=>(m==='fixed'?'grasp-run-v36-':'grasp-run-v38-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
+const keyFor=(s,m=method)=>(m==='fixed'?'grasp-run-v36-':'grasp-run-v40-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
 function getRun(s,m=method){
  const key=keyFor(s,m)
  try{
@@ -378,12 +399,13 @@ ui.run.onclick=()=>{
  ui.run.textContent='Cancel run';ui.run.classList.add('running')
  ui.progress.hidden=false;ui.progress.value=0
  const start=performance.now(),counts=[0,0,0]
- const tick=()=>{ui.activity.textContent='Dex1 '+counts[0]+'/9 · Dex3 '+counts[1]+'/9 · BrainCo '+counts[2]+'/9 · '+Math.round((performance.now()-start)/1000)+' s'}
+ const testedPath=definitions[id].some(t=>t.x===site.x&&t.z===site.z&&t.side===site.side)
+ const tick=()=>{ui.activity.textContent=(method==='directional'&&!testedPath&&!counts.some(Boolean)?'Searching six candidates · ':'')+'Dex1 '+counts[0]+'/9 · Dex3 '+counts[1]+'/9 · BrainCo '+counts[2]+'/9 · '+Math.round((performance.now()-start)/1000)+' s'}
  tick();task.timer=setInterval(tick,1000)
  const failed=why=>{if(job===task)finishRun('Run stopped. '+why)}
  try{
   Object.keys(names).forEach((n,h)=>{
-   const worker=new Worker(new URL('./trial-worker.js?v=38',import.meta.url),{type:'module'})
+   const worker=new Worker(new URL('./trial-worker.js?v=40',import.meta.url),{type:'module'})
    workers.push(worker)
    worker.onerror=e=>failed(e.message||'Could not start MuJoCo. Try reloading the page.')
    worker.onmessage=({data:{error,row,i,plan}})=>{
@@ -399,7 +421,7 @@ ui.run.onclick=()=>{
     let saved=true
     try{localStorage.setItem(key,JSON.stringify(result))}catch{saved=false}
     preferPublished=false;cell=4
-    finishRun('27 conditions complete · 54 rollouts · '+(saved?'Saved on this device':'Session only. Download to keep.'))
+    finishRun('27 conditions complete · 54 rollouts · '+(method==='directional'&&!testedPath?'36 planning rollouts · ':'')+(saved?'Saved on this device':'Session only. Download to keep.'))
    }
    worker.postMessage({sku:id,hand:n,site,method,engine:report.engine})
   })
