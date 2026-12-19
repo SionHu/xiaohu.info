@@ -99,14 +99,14 @@ async function choose(x){
  if(parent!==window)parent.postMessage({type:'catalog-selection',id},location.origin)
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
- const scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+'/can.obj'
+ const profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(profile?'/can.glb':'/can.obj')
  ui.badge.textContent=scan?'HOT3D · Reference scan':x.product_url?'Likely match · Estimated mass':'Simulation baseline'
  ui.code.textContent=scan?'Object '+x.scan:x.upc_candidate?'Candidate UPC '+x.upc_candidate:id
  ui.action.textContent=scan?'Open kitchen scene ↗':'View hand feasibility ↗'
  ui.action.href=scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id)
  ui.grasp.hidden=scan;ui.props.textContent=scan?'Model details':'Simulation inputs'
  try{
- const [obj,region]=await Promise.all([scan?new GLTFLoader().loadAsync(path).then(r=>r.scene):read(path).then(r=>r.text()).then(s=>canMesh(s,!x.product_url)),scan?null:json(id+'/mask.json')])
+ const [obj,region]=await Promise.all([(scan||profile)?new GLTFLoader().loadAsync(path).then(r=>r.scene):read(path).then(r=>r.text()).then(s=>canMesh(s,!x.product_url)),scan?null:json(id+'/mask.json')])
  if(ticket!==nonce){dispose(obj);return}
  object=obj;group=new T.Group();group.add(obj)
  const bb=new T.Box3().setFromObject(obj,true),dims=bb.getSize(new T.Vector3()),size=Math.max(...dims.toArray())
@@ -120,7 +120,7 @@ async function choose(x){
  }
  group.scale.setScalar(1/size);scene.add(group)
  const mm=n=>+(n*1000).toFixed(2)+' mm'
- rows(ui.geo,[...(scan?[['Width',mm(dims.x)],['Depth',mm(dims.z)]]:[['Diameter',mm(dims.x)]]),['Height',mm(dims.y)],['Triangles',tris.toLocaleString('en-US')],['File',scan?'GLB · textured':'OBJ · cylinder']])
+ rows(ui.geo,[...(scan?[['Width',mm(dims.x)],['Depth',mm(dims.z)]]:[['Diameter',mm(dims.x)]]),...(profile?[['Wall Ø',x.wall_mm+' mm'],['Foot Ø',x.foot_mm+' mm']]:[]),['Height',mm(dims.y)],['Triangles',tris.toLocaleString('en-US')],['File',scan?'GLB · textured':profile?'GLB · profiled':'OBJ · cylinder']])
  if(scan){
   rows(ui.meta,[['Scale','Source mesh'],['Mass','Unknown'],['Hand trials','Not tested']])
   ui.notes.textContent='Dimensions are the scan’s axis-aligned bounds. The kitchen scene scales this visual model to a separate collision proxy. Credit: Meta Platforms Technologies.'
@@ -128,13 +128,17 @@ async function choose(x){
  }else{
   rows(ui.meta,[['Mass · estimated',x.masses_g[0]+' g'],['Mass sweep',x.masses_g.join(' / ')+' g'],['Hand friction μ',x.friction.join(' / ')],['Grasp samples',region.samples.length],['Solver','MuJoCo '+x.engine]])
   ui.notes.textContent=(x.mass_notes||x.source).replace(/\.$/, '')+'. Label artwork is illustrative. Rim and lid details are omitted.'
-  link('Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Amazon',x.product_url)
+  if(profile){
+   ui.notes.textContent='Front label projected from a Walmart product photo. Rear left blank. Wall, foot, lid and rim are estimated. Pull tab and grooves are visual only. '+x.mass_notes
+   link('Product photo',x.photo)
+  }
+  link(profile?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Amazon',x.product_url)
  }
  ui.msg.textContent='';toggle();reset()
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
- items=await Promise.all((await json('catalog.json?v=2')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':x.name}}))
+ items=await Promise.all((await json('catalog.json?v=3')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-pate'?'Fancy Feast · Cylinder':x.name}}))
  for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
 }

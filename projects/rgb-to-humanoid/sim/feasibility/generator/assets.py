@@ -5,7 +5,8 @@ def compile_can(cfg,out):
  if not (.005<r<.085 and .005<h<.10):raise ValueError('Outside supported can rig')
  mesh=trimesh.creation.cylinder(radius=r,height=h,sections=128)
  assert mesh.is_watertight and np.allclose(mesh.extents,[2*r,2*r,h])
- mesh.export(out/'can.obj')
+ if cfg.get('geometry')!='profile':mesh.export(out/'can.obj')
+ if cfg.get('geometry')=='profile':r=cfg['wall_mm']/2000
  points=[]
  for theta in np.arange(0,360,5):
   n=np.array([np.cos(np.deg2rad(theta)),np.sin(np.deg2rad(theta)),0])

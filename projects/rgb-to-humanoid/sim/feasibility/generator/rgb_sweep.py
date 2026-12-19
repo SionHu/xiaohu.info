@@ -4,7 +4,7 @@ from reflex import Reflex
 from vision import capture,sensor,estimate
 import json,csv,cv2,numpy as np
 from pathlib import Path
-cfg=json.loads(Path('beef-pate.json').read_text())
+cfg=json.loads(Path(__import__('sys').argv[1] if len(__import__('sys').argv)>1 else 'beef-pate.json').read_text())
 root=sim/'feasibility'/cfg['id'];out=root/'rgb';out.mkdir(exist_ok=True)
 base,oracle=[json.loads(p.read_text()) for p in [root/'map.json',root/'adaptive/map.json']]
 assert all(base[k]==cfg[k] for k in cfg) and mj.__version__==base['engine']
@@ -25,7 +25,7 @@ class Audit:
   if np.any(d.xfrc_applied) or np.any(d.qfrc_applied) or np.any(d.qfrc_actuator[-12:]):raise RuntimeError('Unexpected external or actuator force')
 for hand,v in cfg['hands'].items():
  for mass in cfg['masses_g']:
-  model=build(hand,r,h,mass/1000,v['tilt'])
+  model=build(hand,r,h,mass/1000,v['tilt'],profile=cfg.get('geometry')=='profile')
   m=model[0]
   assert m.nmocap==0 and all(t==mj.mjtEq.mjEQ_JOINT for t in m.eq_type)
   assert np.all(m.actuator_forcelimited) and np.allclose(m.body_mass[-2:],mass/1000)

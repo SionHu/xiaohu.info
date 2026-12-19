@@ -15,7 +15,7 @@ for n,v in cfg['hands'].items():
  assert n in plans
  for mass in cfg['masses_g']:
   assert 0<mass<=2000
-  model=build(n,cfg['diameter_mm']/2000,cfg['height_mm']/1000,mass/1000,v['tilt'])
+  model=build(n,cfg['diameter_mm']/2000,cfg['height_mm']/1000,mass/1000,v['tilt'],profile=cfg.get('geometry')=='profile')
   m,rot=model
   if mass==cfg['masses_g'][0]:
    hulls=[]

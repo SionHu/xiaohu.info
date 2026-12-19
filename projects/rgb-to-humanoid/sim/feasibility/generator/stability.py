@@ -3,14 +3,14 @@ from run import *
 from vision import estimate
 from reflex import Reflex
 import cv2,csv
-root=sim/'feasibility/beef-pate/rgb'
+root=sim/'feasibility'/(sys.argv[1] if len(sys.argv)>1 else 'beef-pate')/'rgb'
 cfg=json.loads((root/'map.json').read_text())
 r,h=cfg['diameter_mm']/2000,cfg['height_mm']/1000
 rows=[];last=None
 for c in cfg['cases']:
  n=c['hand'];v=cfg['hands'][n]
  if (n,c['mass'])!=last:
-  model=build(n,r,h,c['mass']/1000,v['tilt']);model[0].opt.timestep=.0005;last=(n,c['mass'])
+  model=build(n,r,h,c['mass']/1000,v['tilt'],profile=cfg.get('geometry')=='profile');model[0].opt.timestep=.0005;last=(n,c['mass'])
  xy=estimate(cv2.imread(str(root/('view-%d.png'%c['seed'])))[:,:,::-1],r,h)
  res,_=trial(n,model,(v['open'],v['close'],v['center']),c['mu'],c['offset']/1000,observed=xy,feedback=Reflex() if n=='brainco' else None,substeps=2)
  rows.append([c['id'],n,c['status'],res['status'],c['error'],res['error'],c['penetration'],res['penetration']])

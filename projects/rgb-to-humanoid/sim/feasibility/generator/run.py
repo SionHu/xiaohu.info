@@ -53,7 +53,7 @@ def hand(name):
     E.SubElement(root.find('equality'),'joint',joint1=k,joint2=k.replace('distal','proximal'),polycoef='0 '+('1' if 'thumb' in k else '1.155')+' 0 0 0',solref='.003 1');continue
   E.SubElement(root.find('actuator'),'position',joint=k,kp='50000' if slide else '1300' if jaw else '3',kv='500' if slide else '17' if jaw else '.08',forcerange='-200 200' if slide else '-20 20' if jaw else j.get('actuatorfrcrange','-2 2'))
  return root,w,b
-def build(n,r=.034,h=.036,mass=.09,tilt=0):
+def build(n,r=.034,h=.036,mass=.09,tilt=0,profile=False):
  root,w,b=hand(n)
  rot=R.from_euler('y',90,degrees=True) if n=='dex1' else R.from_euler("y",tilt,degrees=True)*R.from_euler('x',-90,degrees=True)
  # slide axes expressed locally
@@ -63,11 +63,15 @@ def build(n,r=.034,h=.036,mass=.09,tilt=0):
  for i,x in enumerate([.18,0]):
   c=E.SubElement(w,'body',name=['base','item'][i],pos=vec([x,0,h/2]))
   E.SubElement(c,'freejoint')
+  if profile:
+   from can_profile import compound
+   compound(c,r,h,mass,['lower','upper'][i])
+   continue
   E.SubElement(c,'geom',name=['lower','upper'][i],type='cylinder',size=vec([r,h/2]),mass=str(mass),friction='.35 .0005 .0001',solref='.004 1',condim='4',contype='1',conaffinity='7')
  return mj.MjModel.from_xml_string(E.tostring(root,encoding='unicode')),rot
 plans={'dex1':([.0245]*2,[-.008]*2,[.172,0,0]),'dex3':([0,-.08,-.08,.55,.64,.55,.64],[0,-.48,-.55,1.02,.85,1.02,.85],[.128,.077,0]),'brainco':([1.5,.04]+[.3]*4,[1.5,.8]+[.88]*4,[.137,.075,0])}
 def trial(n,model,plan=None,mu=.65,off=0,save=False,verbose=False,adaptive=False,observed=None,feedback=None,audit=None,substeps=1):
- m,rot=model;d=mj.MjData(m);op,cl,center=plan or plans[n];h=m.geom('upper').size[1]*2
+ m,rot=model;d=mj.MjData(m);op,cl,center=plan or plans[n];h=m.body('item').pos[2]*2
  m.geom_friction[m.geom_contype==2,0]=mu
  z=np.array([0,0,1]);x=np.array([1,0,0]);start=z*h/2-rot.apply(center)
  times=[0,.45,.8,1.2,1.9,2.25,2.55,2.9,3.5]
@@ -101,7 +105,7 @@ def trial(n,model,plan=None,mu=.65,off=0,save=False,verbose=False,adaptive=False
    if 2 not in (bits[u],bits[v]):continue
    pen=max(pen,-c.dist)
    if 4 in (bits[u],bits[v]):deck+=1
-   if m.geom('upper').id in c.geom:
+   if m.geom_bodyid[u]==m.nbody-1 or m.geom_bodyid[v]==m.nbody-1:
     mj.mj_contactForce(m,d,j,forces);nf+=forces[0]
     if forces[0]>.1:
      row=c.efc_address
