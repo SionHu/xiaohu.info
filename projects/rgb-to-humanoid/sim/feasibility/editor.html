@@ -26,6 +26,10 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 @media(max-width:740px){main{display:block;height:auto}section{height:365px}aside{border:0}header{padding:8px}h1{font-size:15px}#sku{width:100%;order:3}button,a{font-size:13px}nav{gap:4px}nav button{padding:6px 8px}}
 dialog{color:inherit;width:min(660px,97vw);max-height:92dvh;border:1px solid var(--line);border-radius:12px;padding:18px}dialog::backdrop{background:#102b3266}dialog table{width:100%;border-collapse:collapse;font-size:13px}dialog th,dialog td{text-align:left;padding:5px;border-bottom:1px solid var(--line)}dialog td{text-align:center}dialog .group{background:#eff5f4}dialog button{font-size:13px}dialog td.good{background:#dcf2e8;color:#064e42}
 @media(max-width:740px){header{gap:5px}header button{font-size:12px;padding:6px}header h1{flex-basis:100%}dialog{padding:10px}dialog td,dialog th{padding:4px;font-size:12px}}
+#run{width:100%;margin:12px 0 4px;background:#08655f;color:white;border:0;font-weight:600;padding:10px}#run.running{background:#843e27}
+#progress{width:100%;height:7px;accent-color:#08655f}#activity{display:block;font-size:12px;color:#476960}
+#source{display:flex;gap:5px;margin:0 0 10px}#source[hidden]{display:none}#source button{flex:1;font-size:12px}
+#diff{font-size:12px;margin-bottom:9px;color:#405d59}#hands button{min-width:0}
 </style>
 <header><h1>Grasp editor</h1><select id="sku" aria-label="Product"></select><button id="overview">All results</button><input type="file" id="file" hidden accept=".json"><button id="import">Load results</button><button id="download">Export JSON</button></header>
 <dialog id="summary"><div class="row"><h1>Reference grasps</h1><button id="close">Close</button></div>
@@ -44,20 +48,25 @@ dialog{color:inherit;width:min(660px,97vw);max-height:92dvh;border:1px solid var
 </div>
 <small id="status" aria-live="polite"></small>
 <div class="row" style="margin-top:9px"><button id="add">+ Duplicate</button><button id="reset">Restore</button><button id="remove">Delete</button></div>
+<button id="run" disabled>Run all three hands</button>
+<progress hidden id="progress" max="27" value="0"></progress>
+<output id="activity" aria-live="polite">27 conditions · Two timesteps · Runs on this device</output>
 <hr>
 <h2 id="title">Hand comparison</h2>
 <div id="results">
+<div id="source" hidden><button id="live">Browser run</button><button id="reference">Published</button></div>
+<div id="diff" hidden></div>
 <div id="hands"></div>
 <small id="legend"></small>
 <div id="grid"></div>
 <div id="detail" aria-live="polite"></div>
 <a id="data" download>Download trial data</a>
 </div>
-<p id="draft" hidden>Untested target. Export the annotation and rerun the benchmark to generate new results. Drafts are saved in this browser.</p>
+<p id="draft" hidden>Select Run to test this target. Drafts and completed browser runs stay on this device.</p>
 <details><summary>Test conditions and limits</summary><p id="task"></p>
-<p>Each hand uses its existing finger closure. An annotation specifies its target and approach. The markers show intended opposition across the package depth, not measured contacts. Coordinates start at the bottom center. Orange dots in the closure view show simulated contacts.</p>
+<p>Browser runs use MuJoCo 4.1.0 WebAssembly. Numerical differences can change contact outcomes compared with the native published runs. Each hand uses its existing finger closure. An annotation specifies its target and approach. The markers show intended opposition across the package depth, not measured contacts. Coordinates start at the bottom center. Orange dots in the closure view show simulated contacts.</p>
 <p>Three friction settings × three offsets. Every condition runs at 1 and 0.5 ms. Review excludes speed violations, disagreements and invalid deformation. Misses describe these configurations only. No attachment or grasp assist. Material parameters are estimates.</p>
 </details>
 </aside></main>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
-<script type="module" src="editor.js?v=35"></script></html>
+<script type="module" src="editor.js?v=36"></script></html>

@@ -1,0 +1,53 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+const url=process.argv[2]+'/projects/rgb-to-humanoid/?scene=retail&mode=editor&sku=p046&hand=dex3&site=1'
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:1350,height:920}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ const f=s=>page.frameLocator('#simulator').locator(s)
+ await page.goto(url)
+ await f('#run:enabled').waitFor()
+ await f('#run').click()
+ await f('#progress').waitFor()
+ assert.ok(await f('#z').isDisabled())
+ await f('#run').click()
+ await f('#activity').filter({hasText:'Cancelled'}).waitFor()
+ await f('#z').fill('146')
+ await f('#z').press('Tab')
+ await f('#draft').waitFor()
+ await f('#run').click()
+ await f('#progress').waitFor({state:'hidden',timeout:120000})
+ console.log(await f('#activity').innerText(),await f('#hands').innerText())
+ assert.match(await f('#activity').innerText(),/54 rollouts/)
+ assert.equal(await f('#hands button').count(),3)
+ assert.equal(await f('#grid button').count(),9)
+ await f('#preview').click()
+ await f('#hint').filter({hasText:'Browser · Dex3'}).waitFor()
+ if(process.env.CAPTURE)await f('main').screenshot({path:'/tmp/live-editor.jpg'})
+ const saved=page.waitForEvent('download')
+ await f('#data').click()
+ const report=JSON.parse(await fs.readFile(await (await saved).path(),'utf8'))
+ assert.equal(report.sites[0].z,146)
+ assert.equal(report.backend,'MuJoCo WASM')
+ assert.equal(report.cases.length,27)
+ assert.equal(new Set(report.cases.map(c=>[c.hand,c.mu,c.offset].join())).size,27)
+ for(const c of report.cases){
+  assert.equal(c.runs.length,2)
+  for(const r of c.runs)assert.ok(Number.isFinite(r.lift)&&Number.isFinite(r.rate))
+  if(c.runs.some(r=>r.rate>1)||c.runs[0].status!==c.runs[1].status)assert.equal(c.decision,'review')
+ }
+ await page.reload()
+ await f('#live').waitFor()
+ await f('#reset').click()
+ await f('#live').waitFor({state:'hidden'})
+ await f('#run').click()
+ await f('#progress').waitFor({state:'hidden',timeout:120000})
+ await f('#reference').click()
+ assert.equal(await f('#reference').getAttribute('aria-pressed'),'true')
+ await f('#live').click()
+ console.log(await f('#diff').innerText())
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

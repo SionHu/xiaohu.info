@@ -89,7 +89,7 @@ const can=()=>new GLTFLoader().loadAsync('beef-profile/can.glb?v=2').then(g=>{
  const root=new T.Group();root.add(g.scene);return root
 })
 async function closure(token){
- const shot=shots.find(r=>r.hand===hand&&r.site===list[index].name)
+ const shot=showLive?{frame:currentLive.cases.find(c=>c.hand===hand&&c.mu===.35&&c.offset===0).runs[0].frame}:shots.find(r=>r.hand===hand&&r.site===list[index].name)
  const [links,meta]=await Promise.all([visuals(hand),id==='p062'?Promise.all([read('p062/surfaces.json'),read('p062/revised/rig.json')]):read('fidelity.json')])
  if(token!==revision)return
  const [bodies,shape,contacts,force,pads=[]]=shot.frame
@@ -115,7 +115,7 @@ async function closure(token){
   transform(pad,p);pose.add(pad)
  })
  for(const c of contacts)dot(pose,new T.Vector3(...c),.0025,0xf77720).material.depthTest=false
- ui.hint.textContent=names[hand]+' · μ 0.35 · 0 mm · '+contacts.length+' contacts · '+force+' N'
+ ui.hint.textContent=(showLive?'Browser · ':'Published · ')+names[hand]+' · μ 0.35 · 0 mm · '+contacts.length+' contacts · '+force+' N'
  reset()
 }
 function setMode(next){
@@ -139,11 +139,11 @@ function save(){
 function replace(x,z,side){
  const s=list[index]
  if(!Number.isFinite(x+z)||z<0||z>scale.z*1000||Math.abs(x)>scale.x*500){
-  update();ui.status.textContent='Outside bounds. Restored previous target.';return
+  update();ui.run.disabled=true;ui.status.textContent='Outside bounds. Re-select a target to run.';return
  }
  const ray=new T.Raycaster(new T.Vector3(x/1000,-1,z/1000),new T.Vector3(0,1,0))
- if(!ray.intersectObject(object,true).length){update();ui.status.textContent='Outside silhouette. Restored previous target.';return}
- Object.assign(s,{x,z,side});update();save()
+ if(!ray.intersectObject(object,true).length){update();ui.run.disabled=true;ui.status.textContent='Outside silhouette. Re-select a target to run.';return}
+ preferPublished=false;Object.assign(s,{x,z,side});update();save()
 }
 canvas.addEventListener('click',e=>{
  if(mode!=='place')return
@@ -208,21 +208,47 @@ function results(source=report){
   b.setAttribute('aria-label',c.mu+' friction, '+c.offset+' mm, '+(c.reason||c.decision))
  })
  const c=r[cell],a=c.runs[0]
- ui.detail.textContent=names[hand]+' · '+(c.reason||c.decision)+' · μ '+c.mu+' · '+c.offset+' mm. Lift '+a.lift+' mm. Peak speed '+Math.round(100*Math.max(...c.runs.map(r=>r.rate)))+'% of limit. Outcomes at 1 and 0.5 ms: '+c.runs.map(r=>r.status).join(' / ')+'.'
+ ui.detail.textContent=names[hand]+' · '+(c.reason||c.decision)+' · μ '+c.mu+' · '+c.offset+' mm. Lift '+(+a.lift.toFixed(2))+' mm. Peak speed '+Math.round(100*Math.max(...c.runs.map(r=>r.rate)))+'% of limit. Outcomes at 1 and 0.5 ms: '+c.runs.map(r=>r.status).join(' / ')+'.'
+ if(showLive&&definitions[id][index]){
+  const baseline=report.cases.find(v=>v.hand===hand&&v.site===definitions[id][index].name&&v.offset===c.offset&&v.mu===c.mu)
+  ui.detail.textContent+=' Published target · '+(baseline.reason||baseline.decision)+'.'
+ }
 }
 function update(next='rotate'){
  const s=list[index],base=definitions[id][index],tested=base&&['name','x','z','side'].every(k=>base[k]===s[k])
  ui.sites.replaceChildren()
- list.forEach((t,i)=>button(ui.sites,t.name,i===index,()=>{index=i;update()},['Left','Top','Right'][t.side+1]))
+ list.forEach((t,i)=>button(ui.sites,t.name,i===index,()=>{index=i;preferPublished=false;update()},['Left','Top','Right'][t.side+1]))
  ui.x.value=s.x;ui.z.value=s.z;ui.side.value=s.side
  ui.x.disabled=id==='p123';ui.side.disabled=['p123','beef-profile'].includes(id)
  ui.remove.hidden=!!base;ui.reset.hidden=!base;ui.reset.disabled=!!tested
  const custom=!tested&&localReport?.sites.some(t=>['name','x','z','side'].every(k=>t[k]===s[k]))
- ui.status.textContent=(tested?'Tested':custom?'Local results · unverified':'Local draft')+(id==='p123'?' · Paired at ±'+(hand==='dex1'?57:52)+' mm':id==='beef-profile'?' · Top approach only':' · Opposed across depth')
+ currentLive=getRun(s)
+ showLive=!!currentLive&&!preferPublished
+ ui.source.hidden=!currentLive
+ ui.reference.disabled=!tested
+ ui.live.setAttribute('aria-pressed',showLive)
+ ui.reference.setAttribute('aria-pressed',!showLive)
+ ui.diff.hidden=!currentLive
+ if(currentLive){
+  const baseRows=base?report.cases.filter(c=>c.site===base.name):[]
+  const changed=baseRows.filter((c,i)=>c.decision!==currentLive.cases[i].decision).length
+  ui.diff.textContent=baseRows.length?(tested?changed+' of 27 outcomes differ from published. ':'Original target at '+base.z+' mm. ')+
+   'Published passes · '+Object.keys(names).map(n=>names[n]+' '+baseRows.filter(c=>c.hand===n&&success(c)).length+'/9').join(' · '):'Custom target · No published baseline'
+ }
+ ui.status.textContent=(showLive?'Browser result':tested?'Tested':custom?'Local results · unverified':'Local draft')+(id==='p123'?' · Paired at ±'+(hand==='dex1'?57:52)+' mm':id==='beef-profile'?' · Top approach only':' · Opposed across depth')
  ui.status.className=tested?'':'draft'
- ui.preview.disabled=!tested;ui.results.hidden=!tested&&!custom;ui.draft.hidden=!!tested||!!custom;ui.data.hidden=!!custom
- if(tested||custom)results(custom?localReport:report)
- if(!tested&&next==='preview')next='rotate'
+ ui.preview.disabled=showLive?!currentLive.cases.find(c=>c.hand===hand&&c.mu===.35&&c.offset===0).runs[0].frame:!tested
+ ui.results.hidden=!tested&&!custom&&!showLive;ui.draft.hidden=!ui.results.hidden;ui.data.hidden=!!custom&&!showLive
+ if(liveUrl)URL.revokeObjectURL(liveUrl)
+ liveUrl=showLive?URL.createObjectURL(new Blob([JSON.stringify(currentLive)],{type:'application/json'})):null
+ ui.data.href=liveUrl||'primitives/'+id+'.json'
+ ui.data.download=id+(showLive?'-browser':'-published')+'.json'
+ if(!ui.results.hidden)results(showLive?currentLive:custom?localReport:report)
+ if(ui.preview.disabled&&next==='preview')next='rotate'
+ if(!job){
+  ui.run.disabled=false
+  ui.activity.textContent=currentLive?'Last run · '+new Date(currentLive.created).toLocaleString():'27 conditions · '+(['p123','p062'].includes(id)?'Bags can take several minutes. Keep this tab open.':'Two timesteps · Runs on this device')
+ }
  mark();setMode(next)
  const url=new URL(location.href)
  url.searchParams.set('sku',id);url.searchParams.set('hand',hand);url.searchParams.set('site',index)
@@ -248,12 +274,75 @@ async function load(){
  p062:'Compliant pads, reinforced 105-node flex bag. 231.33 g.',
  p010:'140.61 g rigid stack and passive wrapper joint.',
  p046:'483.59 g rigid box including an estimated 30 g carton.',
- 'beef-profile':'95.25 g profiled can. Top approach at three closure heights. Offset along X.'
+ 'beef-profile':'95.25 g profiled can. Top approach at three closure heights. Offset along depth.'
  })[id]+(id==='beef-profile'?' Stack on another can 180 mm away.':' Transfer 240 mm. Offset along depth.')
  update();reset()
 }
 for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
 ui.sku.onchange=()=>{const url=new URL(location.href);url.searchParams.set('sku',ui.sku.value);url.searchParams.delete('site');location.replace(url)}
+let job=null,currentLive=null,showLive=false,preferPublished=false,liveUrl=null
+const runs=new Map()
+const keyFor=s=>'grasp-run-v36-'+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
+function getRun(s){
+ const key=keyFor(s)
+ try{
+  const r=runs.get(key)||JSON.parse(localStorage.getItem(key))
+  if(r?.mesh===report.mesh&&r.engine===report.engine&&r.cases.length===27)return r
+ }catch{}
+ return null
+}
+ui.live.onclick=()=>{preferPublished=false;update()}
+ui.reference.onclick=()=>{preferPublished=true;update()}
+function finishRun(message){
+ const active=job
+ if(!active)return
+ job=null
+ clearInterval(active.timer)
+ for(const w of active.workers)w.terminate()
+ for(const e of active.locked)e.disabled=false
+ ui.run.classList.remove('running');ui.run.textContent='Run all three hands'
+ ui.progress.hidden=true
+ update()
+ ui.activity.textContent=message
+}
+ui.run.onclick=()=>{
+ if(job){finishRun('Cancelled. Previous results are unchanged.');return}
+ const site={...list[index]},workers=[],rows=new Array(27)
+ const locked=[...document.querySelectorAll('#sites button,#side,#x,#z,#add,#remove,#reset,#sku,#place,#import,#preview,#hands button,#source button,#grid button')].filter(e=>!e.disabled)
+ const task={workers,locked}
+ job=task
+ setMode('rotate')
+ locked.forEach(e=>e.disabled=true)
+ ui.run.textContent='Cancel run';ui.run.classList.add('running')
+ ui.progress.hidden=false;ui.progress.value=0
+ const start=performance.now(),counts=[0,0,0]
+ const tick=()=>{ui.activity.textContent='Dex1 '+counts[0]+'/9 · Dex3 '+counts[1]+'/9 · BrainCo '+counts[2]+'/9 · '+Math.round((performance.now()-start)/1000)+' s'}
+ tick();task.timer=setInterval(tick,1000)
+ const failed=why=>{if(job===task)finishRun('Run stopped. '+why)}
+ try{
+  Object.keys(names).forEach((n,h)=>{
+   const worker=new Worker(new URL('./trial-worker.js?v=36',import.meta.url),{type:'module'})
+   workers.push(worker)
+   worker.onerror=e=>failed(e.message||'Could not start MuJoCo. Try reloading the page.')
+   worker.onmessage=({data:{error,row,i}})=>{
+    if(task!==job)return
+    if(error){failed(error);return}
+    if(row.hand!==n||row.site!==site.name||i<0||i>8||rows[h*9+i]){failed('Invalid trial response.');return}
+    rows[h*9+i]=row;counts[h]++;ui.progress.value++;tick()
+    if(ui.progress.value!==27)return
+    const result={sku:id,mesh:report.mesh,engine:report.engine,backend:'MuJoCo WASM',created:Date.now(),sites:[site],cases:rows}
+    const key=keyFor(site)
+    runs.set(key,result)
+    let saved=true
+    try{localStorage.setItem(key,JSON.stringify(result))}catch{saved=false}
+    preferPublished=false;cell=4
+    finishRun('27 conditions complete · 54 rollouts · '+(saved?'Saved on this device':'Session only. Download to keep.'))
+   }
+   worker.postMessage({sku:id,hand:n,site,engine:report.engine})
+  })
+ }catch(e){failed(e.message)}
+}
+addEventListener('pagehide',()=>{if(job)finishRun('Cancelled on leaving editor.')})
 load().catch(e=>{ui.hint.textContent='Cannot verify model or trial data.';console.error(e)})
 ui.close.onclick=()=>ui.summary.close()
 ui.overview.onclick=async()=>{
