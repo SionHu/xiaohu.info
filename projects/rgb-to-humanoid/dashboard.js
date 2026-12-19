@@ -1,40 +1,94 @@
 (()=>{
- const scene=document.querySelector('#scene'),frame=document.querySelector('#simulator'),open=document.querySelector('#openPlayer')
- const grasp=document.querySelector('#grasp')
- const modeFor=q=>({on:'assist',reference:'reference'})[q.get('assist')]||'raw'
- grasp.onchange=()=>{
-  const inner=frame.contentDocument?.querySelector('#physics')
-  if(!inner)return
-  inner.value=grasp.value
-  inner.dispatchEvent(new Event('change'))
+ const $=id=>document.getElementById(id)
+ const scene=$('scene'),mode=$('mode'),open=$('openPlayer'),grasp=$('grasp')
+ const modes={
+  retail:{execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Hand feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
+  kitchen:{simulation:'G1 simulator',catalog:'Object catalog'}
+ }
+ const pages={catalog:'feasibility/catalog.html',feasibility:'feasibility/index.html',simulation:'player.html',upload:'retail/import.html',replay:'retail/player.html',jaws:'retail/grasp.html'}
+ const memory={retail:{},kitchen:{}}
+ let hand,active,frame=$('simulator')
+ function store(q){
+  const state=memory[scene.value]
+  if(q.has('hand'))hand=q.get('hand')
+  if(q.has('sku'))state.sku=q.get('sku')
+  if(mode.value==='simulation')state.kitchen=new URLSearchParams(q)
+  if(mode.value==='feasibility')state.strategy=q.get('strategy')
+  if(mode.value==='generalize')state.seed=q.get('seed')
+ }
+ function change(s,m,options={}){
+  const state=memory[s]
+  const q=m==='simulation'?new URLSearchParams(state.kitchen):new URLSearchParams()
+  q.set('scene',s);q.set('mode',m)
+  if(['simulation','catalog','feasibility'].includes(m)&&hand)q.set('hand',hand)
+  if(['catalog','feasibility'].includes(m)&&state.sku)q.set('sku',state.sku)
+  if(m==='feasibility'&&state.strategy)q.set('strategy',state.strategy)
+  if(m==='generalize')q.set('seed',state.seed||42)
+  for(const [k,v] of Object.entries(options))q.set(k,v)
+  history.pushState(null,'','?'+q);show()
  }
  function show(){
-  const q=new URLSearchParams(location.search)
-  scene.value=['catalog','kitchen','feasibility','upload','bottle'].includes(q.get('scene'))?q.get('scene'):'retail'
-  grasp.disabled=true;grasp.value=modeFor(q)
-  if(scene.value==='bottle')q.set('mode','bottle')
-  const mode=q.get('mode')
-  let path=scene.value==='catalog'?'feasibility/catalog.html':scene.value==='feasibility'?'feasibility/index.html':scene.value==='kitchen'?'player.html':scene.value==='upload'?'retail/import.html':
-   mode==='replay'||q.has('t')||q.has('view')?'retail/player.html':mode==='jaws'?'retail/grasp.html':'retail/dex.html'
-  const player=new URL('./sim/'+path,location.href)
-  q.delete('scene');q.set('v',scene.value==='kitchen'?'13':scene.value==='feasibility'?'15':scene.value==='catalog'?'11':'7');player.search=q
-  open.href=frame.src=player.href
-  document.querySelector('#notes').open=false
-  document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==scene.value)
+  const q=new URLSearchParams(location.search),old=q.get('scene')
+  const s=old==='kitchen'||(old==='catalog'&&q.get('sku')?.startsWith('hot3d-'))?'kitchen':'retail'
+  const fallback=s==='kitchen'?'simulation':q.has('t')||q.has('view')?'replay':'execution'
+  const requested=['feasibility','catalog','upload','bottle'].includes(old)?old:q.get('mode')
+  const m=Object.hasOwn(modes[s],requested)?requested:fallback
+  scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
+  active=m
+  store(q)
+  const player=new URL('./sim/'+(pages[m]||'retail/dex.html'),location.href)
+  q.delete('scene');q.delete('mode')
+  if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
+  if(m==='catalog')q.set('collection',s)
+  q.set('v','23')
+  player.search=q
+  // A new browsing context keeps one Back entry per dashboard change.
+  const next=frame.cloneNode(false)
+  next.addEventListener('load',()=>next.contentDocument?.addEventListener('click',route))
+  open.href=next.src=player.href
+  frame.replaceWith(next);frame=next
+  grasp.disabled=true;$('notes').open=false
+  document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==({simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
  }
- scene.onchange=()=>{history.pushState(null,'','?scene='+scene.value);show()}
+ scene.onchange=()=>change(scene.value,active==='catalog'?'catalog':Object.keys(modes[scene.value])[0])
+ mode.onchange=()=>change(scene.value,mode.value)
+ grasp.onchange=()=>{
+  const inner=frame.contentDocument?.getElementById('physics')
+  if(inner){inner.value=grasp.value;inner.dispatchEvent(new Event('change'))}
+ }
  addEventListener('popstate',show)
  addEventListener('message',e=>{
-  if(e.origin!==location.origin||e.source!==frame.contentWindow||scene.value!=='catalog'||e.data?.type!=='catalog-selection')return
-  const u=new URL(frame.src);u.searchParams.set('sku',e.data.id);open.href=u.href
-  history.replaceState(null,'','?scene=catalog&sku='+encodeURIComponent(e.data.id))
+  if(e.origin!==location.origin||e.source!==frame.contentWindow)return
+  if(e.data?.type!==({catalog:'catalog-selection',feasibility:'map-selection',simulation:'hot3d-player'})[active]||!e.data?.url)return
+  const url=new URL(e.data.url,location.href)
+  if(url.origin!==location.origin||url.pathname!==new URL(frame.src).pathname)return
+  open.href=url.href
+  const q=url.searchParams
+  if(active==='simulation'){
+   grasp.value=({on:'assist',reference:'reference'})[q.get('assist')]||'raw';grasp.disabled=false
+  }
+  q.delete('v');q.delete('collection');q.set('scene',scene.value);q.set('mode',active)
+  store(q);history.replaceState(null,'','?'+q)
  })
- addEventListener('message',e=>{
-  if(e.origin!==location.origin||e.source!==frame.contentWindow||scene.value!=='kitchen'||e.data?.type!=='hot3d-player')return
-  const u=new URL(e.data.url,location.href)
-  if(u.origin!==location.origin||u.pathname!==new URL('./sim/player.html',location.href).pathname)return
-  grasp.value=modeFor(u.searchParams);grasp.disabled=false
-  open.href=u.href;u.searchParams.set('scene','kitchen');history.replaceState(null,'',location.pathname+u.search)
- })
+ // Keep navigation inside the same dashboard, including links in the original players.
+ function route(e){
+  const a=e.target.closest('a[href]')
+  if(!a||a.target==='_blank'||a.hasAttribute('download')||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  const u=new URL(a.href),root=new URL('.',location.href)
+  if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return
+  const path=u.pathname.slice(root.pathname.length),q=u.searchParams
+  let s='retail',m
+  if(path==='sim/'){s='kitchen';m='simulation'}
+  else if(path==='sim/retail/'||path==='sim/retail/dex.html')m=q.get('mode')||'execution'
+  else if(path==='sim/retail/grasp.html')m='jaws'
+  else if(!path&&q.has('scene')){
+   const dest=q.get('scene')
+   if(dest==='kitchen'){s='kitchen';m='simulation'}
+   else m=dest==='retail'?'execution':dest
+  }else return
+  if(!Object.hasOwn(modes[s],m))return
+  e.preventDefault();q.delete('scene');q.delete('mode');change(s,m,Object.fromEntries(q))
+ }
+ $('notes').addEventListener('click',route)
  show()
 })()

@@ -9,19 +9,20 @@ description: Explore first-person video and robot manipulation in a single G1 si
 #robotLab .controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
 #robotLab select{font:inherit;font-weight:600;border:1px solid #8091a6;border-radius:7px;padding:8px 30px 8px 12px;color:inherit;background:transparent}
 #robotLab option{color:#182736;background:white}
-#robotLab label{margin:0;font-size:.9rem}
+#robotLab label{display:grid;gap:4px;margin:0;font-size:.9rem}
 #robotLab iframe{display:block;width:100%;height:75vh;min-height:610px;border:1px solid #909ba855;border-radius:10px;background:#eef3f7}
 #robotLab details{padding:14px 0;max-width:1000px}
 #robotLab summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 #robotLab [hidden]{display:none!important}
-#robotLab .open{margin-left:auto}
-@media(max-width:680px){#robotLab{padding:8px 0}#robotLab .controls{gap:6px}#robotLab iframe{height:85svh;min-height:690px}#robotLab select{max-width:100%}}
+#robotLab .open{margin-left:auto;align-self:flex-end;padding-bottom:8px}
+@media(max-width:680px){#robotLab{padding:8px 0}#robotLab .controls{display:grid;grid-template-columns:42% 1fr;gap:8px}#robotLab label{min-width:0}#robotLab .open{font-size:13px}#robotLab iframe{height:85svh;min-height:690px}#robotLab select{max-width:100%}}
 </style>
 <main id="robotLab">
 <h1>RGB to Humanoid</h1>
 <p>Explore first-person video, move objects and test the Unitree G1 in MuJoCo.</p>
-<div class="controls"><label for="scene">Scene</label>
-<select id="scene"><option value="retail">Retail · Overnight stocking</option><option value="catalog">SKU catalog</option><option value="feasibility">Hand feasibility map</option><option value="kitchen">HOT3D · Kitchen sink</option><option value="bottle">Retail · Bottle transfer</option><option value="upload">Import an RGB video…</option></select>
+<div class="controls">
+<label>Scene <select id="scene"><option value="retail">Cat food</option><option value="kitchen">HOT3D kitchen</option></select></label>
+<label>Mode <select id="mode"></select></label>
 <label data-scene="kitchen" hidden>Grasp <select id="grasp"><option value="raw">Contact only</option><option value="assist">Guided replay</option><option value="reference">Pose replay</option></select></label>
 <a class="open" id="openPlayer" target="_blank" rel="noopener">Open full screen ↗</a></div>
 <iframe title="Interactive G1 simulator" id="simulator" allow="autoplay; fullscreen" allowfullscreen></iframe>
@@ -59,4 +60,4 @@ description: Explore first-person video and robot manipulation in a single G1 si
 <div data-scene="upload" hidden><p>Video stays in this browser. Automatic tracks are 2D estimates. The G1 uses the retail simulator’s standardized objects and workspace. Review detections before using the output for training.</p></div>
 </details>
 </main>
-<script src="./dashboard.js?v=22"></script>
+<script src="./dashboard.js?v=23"></script>

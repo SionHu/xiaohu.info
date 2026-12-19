@@ -98,18 +98,39 @@ function list(){
 ui.search.oninput=()=>{const m=list();if(m.length&&!m.some(x=>x.id===id))choose(m[0])}
 ui.picker.onchange=()=>choose(items.find(x=>x.id===ui.picker.value))
 function dispose(node){node?.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})}
+const query=new URLSearchParams(location.search)
+const collection=query.get('collection')
+ui.hand.value=['dex1','dex3','brainco'].includes(query.get('hand'))?query.get('hand'):'dex3'
+const scores=new Map()
+async function updateHand(){
+ const x=items.find(item=>item.id===id),hand=ui.hand.value
+ if(!x)return
+ const label=ui.hand.selectedOptions[0].textContent
+ const url=new URL(location.href);url.searchParams.set('sku',id);url.searchParams.set('hand',hand)
+ history.replaceState(null,'',url)
+ if(parent!==window)parent.postMessage({type:'catalog-selection',url:url.href},location.origin)
+ ui.action.textContent=x.scan?'Open kitchen with '+label:'View '+label+' feasibility'
+ ui.action.href=(x.scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id))+'&hand='+hand
+ if(x.scan){ui.score.textContent='No hand trials for this scan.';return}
+ ui.score.textContent='Loading hand results…'
+ try{
+  if(!scores.has(id))scores.set(id,id==='cat-can'?Promise.resolve(x):json(id+'/rgb/map.json'))
+  const result=await scores.get(id)
+  if(id!==x.id||ui.hand.value!==hand)return
+  const trials=result.cases.filter(c=>c.hand===hand)
+  ui.score.textContent=label+' · '+trials.filter(c=>c.status==='stack').length+'/'+trials.length+' stacks · '+(id==='cat-can'?'Fixed':'RGB')
+ }catch{if(id===x.id)ui.score.textContent='Hand results unavailable'}
+}
+ui.hand.onchange=updateHand
 async function choose(x){
  const ticket=++nonce;id=x.id;list()
- const url=new URL(location.href);url.searchParams.set('sku',id);history.replaceState(null,'',url)
- if(parent!==window)parent.postMessage({type:'catalog-selection',id},location.origin)
+ updateHand()
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
  const tray=x.geometry==='tray',profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(tray?'/tray.glb':profile?'/can.glb?v=2':'/can.obj')
  ui.rear.hidden=!(tray||profile);ui.rear.textContent=tray?'Underside':'Rear view'
  ui.badge.textContent=scan?'HOT3D · Reference scan':x.product_url?'Likely match · Estimated mass':'Simulation baseline'
  ui.code.textContent=scan?'Object '+x.scan:x.upc_candidate?'Candidate UPC '+x.upc_candidate:id
- ui.action.textContent=scan?'Open kitchen scene ↗':'View hand feasibility ↗'
- ui.action.href=scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id)
  ui.grasp.hidden=scan;ui.props.textContent=scan?'Model details':'Simulation inputs'
  try{
  const [obj,region]=await Promise.all([(scan||profile||tray)?new GLTFLoader().loadAsync(path).then(r=>r.scene):read(path).then(r=>r.text()).then(s=>canMesh(s,!x.product_url)),scan?null:json(id+'/mask.json')])
@@ -159,8 +180,9 @@ async function choose(x){
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
- items=await Promise.all((await json('catalog.json?v=5')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':x.name}}))
- for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
+ items=collection==="kitchen"?[]:await Promise.all((await json('catalog.json?v=5')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':x.name}}))
+ if(collection==='kitchen')document.querySelector('h1').textContent='Kitchen objects'
+ if(collection!=='retail')for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
 }
 boot().catch(e=>ui.msg.textContent=e.message)

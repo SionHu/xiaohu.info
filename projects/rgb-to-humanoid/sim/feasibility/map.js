@@ -51,7 +51,19 @@ ui.wire.onchange=()=>models.slice(0,-2).forEach(g=>g.children.forEach(o=>o.mater
 ui.mask.onchange=()=>{if(region)region.visible=ui.mask.checked}
 ui.rgb.onchange=()=>$('figure').hidden=!ui.rgb.checked
 const names={stack:'Stack',miss:'Miss',unsettled:'Off target',collision:'Collision',slip:'Slip'}
+const query=new URLSearchParams(location.search)
+ui.hand.disabled=true
+ui.hand.onchange=()=>{
+ hand=ui.hand.value
+ select(chosen.mass,chosen.mu,Math.max(0,shown))
+}
 function controls(){
+ ui.hand.disabled=false;ui.hand.value=hand
+ const url=new URL(location.href)
+ url.searchParams.set('sku',data.id);url.searchParams.set('hand',hand);url.searchParams.set('strategy',ui.strategy.value)
+ history.replaceState(null,'',url)
+ ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(data.id)+'&hand='+hand
+ if(parent!==window)parent.postMessage({type:'map-selection',url:url.href},location.origin)
  const rgb=data===vision
  ui.example.hidden=!adaptive
  ui.comparison.hidden=ui.csv.hidden=!adaptive
@@ -79,7 +91,7 @@ function controls(){
  for(const [id,h] of Object.entries(data.hands)){
   const count=d=>d.cases.filter(c=>c.hand===id&&c.status==='stack').length,btn=document.createElement('button')
   btn.textContent=h.label;btn.append(Object.assign(document.createElement('b'),{textContent:adaptive?[fixed,adaptive,vision].map(count).join(' → '):count(fixed)+' / 27'}))
-  btn.className=hand===id?'active':'';btn.onclick=()=>{hand=id;select(chosen.mass,chosen.mu)};ui.hands.append(btn)
+  btn.className=hand===id?'active':'';btn.onclick=()=>{ui.hand.value=id;ui.hand.onchange()};ui.hands.append(btn)
  }
  const label=t=>ui.matrix.append(Object.assign(document.createElement('small'),{textContent:t}))
  label('g / μ');data.friction.forEach(label)
@@ -157,8 +169,11 @@ async function boot(){
  otherMaps=other
  ;[fixed,adaptive,vision]=pair
  if(!keep||!fixed.masses_g.includes(keep.mass)){
- data=vision||fixed;ui.strategy.value=vision?'vision':'fixed'
- hand=fixed.geometry==='tray'?'dex1':adaptive?'brainco':Object.keys(data.hands)[0];ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value=adaptive?'10':'0';ui.download.href=data.id+'/map.json'
+ const strategy=chosen&&multi?ui.strategy.value:query.get('strategy')
+ ui.strategy.value=!vision?'fixed':['fixed','adaptive','vision'].includes(strategy)?strategy:'vision'
+ data=ui.strategy.value==='vision'?vision:ui.strategy.value==='adaptive'?adaptive:fixed
+ const preferred=hand||query.get('hand')
+ hand=Object.hasOwn(data.hands,preferred)?preferred:'dex3';ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value=adaptive?'10':'0';ui.download.href=data.id+'/map.json'
  }else data=ui.strategy.value==='vision'?vision:ui.strategy.value==='adaptive'?adaptive:fixed
  ui.spec.textContent='Ø '+data.diameter_mm+' × '+data.height_mm+' mm · Assumed dimensions, mass and friction. Scores apply to this grasp and test rig only.'
  ui.ident.textContent=data.transfer?'Shelf SKU · transferred task':multi?'Likely match · estimated mass':'Generic baseline'
