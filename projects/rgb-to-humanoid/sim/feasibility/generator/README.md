@@ -81,3 +81,9 @@ Rank by pixel dimensions then gold coverage. Missing roles stop the build.
 Review the selected views, projection and dimensions before publication.
 This selection rule and UV template target the same gold 3 oz product family.
 A new shape or gallery layout needs separate calibration.
+
+### Petites twin pack
+
+Run `sh tray_workflow.sh` from this directory for the matched 243 trials, planner search, image selection, asset export and half-step repeat. This uses the candidate UPC identified from retailer research. The Kroger gallery is queried by UPC with a second flavor as a negative control. OCR and a blue-coverage test select the lid image. The largest blue contour anchors the two foil UV maps. No backside photograph was available.
+
+The model is an intact rigid pack. tray.py supplies common vertices for five convex collision parts, the renderer and the staging camera. Set dimensions there before adapting to another tray. plan_tray.py uses the existing joint presets as seeds, rotates the jaw grasp across the narrower dimension and searches center and closing commands at a held-out friction value. It scores stable stacks, rejects collisions preferentially, then considers hold time, lift, error and penetration. The planner assumes an aligned tray at pickup. Validate different initial yaw angles separately. The same 90 candidate results are in ../petites/planner.json. Never use these synthetic outcomes as rated hardware limits.

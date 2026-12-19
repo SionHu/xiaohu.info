@@ -17,11 +17,11 @@ for(const [x,y,z,p] of [[3,6,3,1.9],[-4,2,-4,1.3]]){
  const l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);scene.add(l)
 }
 let group,object,bounds,points,id,nonce=0,wire=false,box=false,mask=false,items=[]
-function reset(){cam.position.set(.25,.44,1).normalize().multiplyScalar(2.9/Math.min(1,cam.aspect));orbit.update();render()}
+function reset(){cam.position.set(...(id==='petites'?[.24,1,.62]:[.25,.44,1])).normalize().multiplyScalar(2.9/Math.min(1,cam.aspect));orbit.update();render()}
 ui.reset.onclick=reset
 ui.rear.onclick=()=>{
  if(orbit.autoRotate)ui.spin.click()
- cam.position.set(0,.085,-1).normalize().multiplyScalar(2.15/Math.min(1,cam.aspect))
+ cam.position.set(...(id==='petites'?[.2,-1,.5]:[0,.085,-1])).normalize().multiplyScalar(2.15/Math.min(1,cam.aspect))
  orbit.update();render()
 }
 function toggle(){
@@ -104,15 +104,15 @@ async function choose(x){
  if(parent!==window)parent.postMessage({type:'catalog-selection',id},location.origin)
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
- const profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(profile?'/can.glb?v=2':'/can.obj')
- ui.rear.hidden=!profile
+ const tray=x.geometry==='tray',profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(tray?'/tray.glb':profile?'/can.glb?v=2':'/can.obj')
+ ui.rear.hidden=!(tray||profile);ui.rear.textContent=tray?'Underside':'Rear view'
  ui.badge.textContent=scan?'HOT3D · Reference scan':x.product_url?'Likely match · Estimated mass':'Simulation baseline'
  ui.code.textContent=scan?'Object '+x.scan:x.upc_candidate?'Candidate UPC '+x.upc_candidate:id
  ui.action.textContent=scan?'Open kitchen scene ↗':'View hand feasibility ↗'
  ui.action.href=scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id)
  ui.grasp.hidden=scan;ui.props.textContent=scan?'Model details':'Simulation inputs'
  try{
- const [obj,region]=await Promise.all([(scan||profile)?new GLTFLoader().loadAsync(path).then(r=>r.scene):read(path).then(r=>r.text()).then(s=>canMesh(s,!x.product_url)),scan?null:json(id+'/mask.json')])
+ const [obj,region]=await Promise.all([(scan||profile||tray)?new GLTFLoader().loadAsync(path).then(r=>r.scene):read(path).then(r=>r.text()).then(s=>canMesh(s,!x.product_url)),scan?null:json(id+'/mask.json')])
  if(ticket!==nonce){dispose(obj);return}
  object=obj;group=new T.Group();group.add(obj)
  const bb=new T.Box3().setFromObject(obj,true),dims=bb.getSize(new T.Vector3()),size=Math.max(...dims.toArray())
@@ -126,7 +126,7 @@ async function choose(x){
  }
  group.scale.setScalar(1/size);scene.add(group)
  const mm=n=>+(n*1000).toFixed(2)+' mm'
- rows(ui.geo,[...(scan?[['Width',mm(dims.x)],['Depth',mm(dims.z)]]:[['Diameter',mm(dims.x)]]),...(profile?[['Wall Ø',x.wall_mm+' mm'],['Foot Ø',x.foot_mm+' mm']]:[]),['Height',mm(dims.y)],['Triangles',tris.toLocaleString('en-US')],['File',scan?'GLB · textured':profile?'GLB · profiled':'OBJ · cylinder']])
+ rows(ui.geo,[...(scan||tray?[['Width',mm(dims.x)],['Depth',mm(dims.z)]]:[['Diameter',mm(dims.x)]]),...(profile?[['Wall Ø',x.wall_mm+' mm'],['Foot Ø',x.foot_mm+' mm']]:[]),['Height',mm(dims.y)],['Triangles',tris.toLocaleString('en-US')],['File',scan||tray?'GLB · textured':profile?'GLB · profiled':'OBJ · cylinder']])
  if(scan){
   rows(ui.meta,[['Scale','Source mesh'],['Mass','Unknown'],['Hand trials','Not tested']])
   ui.notes.textContent='Dimensions are the scan’s axis-aligned bounds. The kitchen scene scales this visual model to a separate collision proxy. Credit: Meta Platforms Technologies.'
@@ -134,6 +134,11 @@ async function choose(x){
  }else{
   rows(ui.meta,[['Mass · estimated',x.masses_g[0]+' g'],['Mass sweep',x.masses_g.join(' / ')+' g'],['Hand friction μ',x.friction.join(' / ')],['Grasp samples',region.samples.length],['Solver','MuJoCo '+x.engine]])
   ui.notes.textContent=(x.mass_notes||x.source).replace(/\.$/, '')+'. Label artwork is illustrative. Rim and lid details are omitted.'
+  if(tray){
+   ui.notes.textContent='Ocean Whitefish with Tomato in Gravy · likely shelf match. The foil comes from Kroger. Two rigid tubs, rims and connector share the collision outline. Taper, underside and rim details are estimated. '+x.mass_notes
+   link('Foil photo',id+'/front.jpg');link('Image selection',id+'/selection.json')
+   link('Grasp candidates',id+'/planner.json')
+  }
   if(profile){
    if(x.transfer){
     ui.notes.textContent='Likely shelf match at 5 s. OCR selected Chewy artwork. Rear arrangement and can profile are estimated. '+x.mass_notes
@@ -148,13 +153,13 @@ async function choose(x){
    link('Label sources',id+'/label.json')
    }
   }
-  link(profile?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Retailer',x.product_url)
+  link(profile||tray?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Retailer',x.product_url)
  }
  ui.msg.textContent='';toggle();reset()
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
- items=await Promise.all((await json('catalog.json?v=4')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':x.name}}))
+ items=await Promise.all((await json('catalog.json?v=5')).map(async id=>{const x=await json(id+'/map.json');return {...x,group:'Retail trials',name:id==='cat-can'?'Original can':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':x.name}}))
  for(const [scan,name] of [['12','Tomato sauce'],['11','Parmesan'],['18','Orange juice'],['17','Milk'],['01','Black holder'],['19','Green flask']])items.push({id:'hot3d-'+scan,name,scan,group:'Kitchen reference'})
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
 }

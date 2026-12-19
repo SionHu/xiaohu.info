@@ -1,0 +1,107 @@
+{
+  "gallery_hits_live": 0,
+  "query": "Fancy Feast Petites Ocean Whitefish with Tomato in Gravy 2.8 oz twin pack",
+  "upc_candidate": "050000002528",
+  "gallery": "https://www.kroger.com/p/purina-fancy-feast-petites-wet-cat-food-in-gravy-ocean-whitefish-with-tomato/0005000000252",
+  "selected": {
+    "front": {
+      "url": "https://www.kroger.com/product/images/xlarge/front/0005000000252",
+      "status": "front",
+      "sha256": "57a2760eb287b885764681c098a618db432dfd36f6ee7c005fe4f5000c6c3af3",
+      "matched": [
+        "petites",
+        "whitefish",
+        "tomato",
+        "gravy"
+      ],
+      "blue_fraction": 0.1739,
+      "gold_fraction": 0.0537,
+      "pixels": 1000
+    }
+  },
+  "candidates": [
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/front/0005000000252",
+      "status": "front",
+      "sha256": "57a2760eb287b885764681c098a618db432dfd36f6ee7c005fe4f5000c6c3af3",
+      "matched": [
+        "petites",
+        "whitefish",
+        "tomato",
+        "gravy"
+      ],
+      "blue_fraction": 0.1739,
+      "gold_fraction": 0.0537,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/back/0005000000252",
+      "status": "reject",
+      "sha256": "884ef5240a6716e5a00abf035d5f96d2b2afe279a052a7d64e45a69d0de64a6a",
+      "matched": [],
+      "blue_fraction": 0.0388,
+      "gold_fraction": 0.0837,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/left/0005000000252",
+      "status": "reject",
+      "sha256": "e69328e282a6bcecec78b01a225b6ffa75b80d20d90da8dc88d2ece0d21c7129",
+      "matched": [],
+      "blue_fraction": 0.0,
+      "gold_fraction": 0.1684,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/right/0005000000252",
+      "status": "reject",
+      "sha256": "b88068efaf0e11cf100cc4c5dc9518c5bca5858aaae7cab1c519c8e6be3fd7c1",
+      "matched": [
+        "petites",
+        "whitefish",
+        "tomato",
+        "gravy"
+      ],
+      "blue_fraction": 0.0365,
+      "gold_fraction": 0.0098,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/top/0005000000252",
+      "status": "reject",
+      "sha256": "6a8d465b57b1f2b3e070e23465a5cb907f991f62df9283c9fba167312aac0457",
+      "matched": [
+        "petites",
+        "whitefish",
+        "tomato",
+        "gravy"
+      ],
+      "blue_fraction": 0.0,
+      "gold_fraction": 0.0605,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/bottom/0005000000252",
+      "status": "reject",
+      "sha256": "b97432d0b2d4b1a39d268bb2a615cc678e6208bb7458dc0fa23c82d7b7884bb8",
+      "matched": [
+        "whitefish"
+      ],
+      "blue_fraction": 0.0529,
+      "gold_fraction": 0.0662,
+      "pixels": 1000
+    },
+    {
+      "url": "https://www.kroger.com/product/images/xlarge/front/0005000000159",
+      "status": "reject",
+      "sha256": "b71c74ed6e5e91fe50613fea1a102a524edcad44a2f54242c878c4b9cf7b9961",
+      "matched": [
+        "petites",
+        "whitefish"
+      ],
+      "blue_fraction": 0.0331,
+      "gold_fraction": 0.0544,
+      "pixels": 1000
+    }
+  ]
+}

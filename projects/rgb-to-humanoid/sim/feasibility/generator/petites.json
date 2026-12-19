@@ -1,0 +1,102 @@
+{
+  "id": "petites",
+  "name": "Fancy Feast \u00b7 Petites",
+  "product_url": "https://www.kroger.com/p/purina-fancy-feast-petites-wet-cat-food-in-gravy-ocean-whitefish-with-tomato/0005000000252",
+  "source": "Petites Ocean Whitefish with Tomato in Gravy, likely blue twin tray at 5 s. Barcode unconfirmed. Flat stacking transfer.",
+  "height_mm": 29.21,
+  "masses_g": [
+    87,
+    79.4,
+    95
+  ],
+  "friction": [
+    0.15,
+    0.35,
+    0.65
+  ],
+  "offsets_mm": [
+    -10,
+    0,
+    10
+  ],
+  "clip_event": 2,
+  "hands": {
+    "dex1": {
+      "label": "Dex1",
+      "tilt": 0,
+      "open": [
+        0.0245,
+        0.0245
+      ],
+      "close": [
+        -0.0020000000000000018,
+        -0.0020000000000000018
+      ],
+      "center": [
+        0.172,
+        0.0,
+        0.0
+      ]
+    },
+    "dex3": {
+      "label": "Dex3",
+      "tilt": 18,
+      "open": [
+        0.0,
+        -0.19,
+        -0.19,
+        0.44000000000000006,
+        0.53,
+        0.44000000000000006,
+        0.53
+      ],
+      "close": [
+        0.0,
+        -0.33,
+        -0.43,
+        0.93,
+        0.85,
+        0.93,
+        0.85
+      ],
+      "center": [
+        0.13018712449379494,
+        0.08649520907080567,
+        -6.106226635438361e-19
+      ]
+    },
+    "brainco": {
+      "label": "BrainCo",
+      "tilt": 18,
+      "open": [
+        1.5,
+        0.0,
+        0.19,
+        0.19,
+        0.19,
+        0.19
+      ],
+      "close": [
+        1.5,
+        0.22400000000000003,
+        0.5980000000000001,
+        0.5980000000000001,
+        0.5980000000000001,
+        0.5980000000000001
+      ],
+      "center": [
+        0.14411231064219135,
+        0.0700815984578996,
+        0.009000000000000001
+      ]
+    }
+  },
+  "upc_candidate": "050000002528",
+  "dimensions_source": "https://www.petco.com/product/purina-fancy-feast-petites-ocean-whitefish-entree-with-tomato-gourmet-gravy-wet-cat-food",
+  "mass_notes": "79.4 g net. 87 g nominal and 95 g stress case are assumptions. Friction unmeasured.",
+  "gross_measured": false,
+  "geometry": "tray",
+  "transfer": true,
+  "width_mm": 80.01,
+  "length_mm": 93.98
+}

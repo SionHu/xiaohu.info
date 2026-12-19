@@ -56,6 +56,7 @@ def hand(name):
 def build(n,r=.034,h=.036,mass=.09,tilt=0,profile=False):
  root,w,b=hand(n)
  rot=R.from_euler('y',90,degrees=True) if n=='dex1' else R.from_euler("y",tilt,degrees=True)*R.from_euler('x',-90,degrees=True)
+ if profile=='tray' and n=='dex1':rot=R.from_euler('z',90,degrees=True)*rot
  # slide axes expressed locally
  b.set('quat',vec(np.roll(rot.as_quat(),1)))
  for j,v in zip(b.findall('joint'),rot.as_matrix()): j.set('axis',vec(v))
@@ -63,6 +64,10 @@ def build(n,r=.034,h=.036,mass=.09,tilt=0,profile=False):
  for i,x in enumerate([.18,0]):
   c=E.SubElement(w,'body',name=['base','item'][i],pos=vec([x,0,h/2]))
   E.SubElement(c,'freejoint')
+  if profile=='tray':
+   from tray import attach
+   attach(root,c,['lower','upper'][i],mass)
+   continue
   if profile:
    from can_profile import compound
    compound(c,r,h,mass,['lower','upper'][i])
@@ -117,5 +122,8 @@ def trial(n,model,plan=None,mu=.65,off=0,save=False,verbose=False,adaptive=False
   if verbose and k in [450,800,1200,1900,2250,3500]:print(k,(p*1000).round(1),len(contacts),round(nf,2),round(pen*1000,2),deck)
   if save and k%40==0:frames.append([np.round(np.c_[d.xpos[1:],d.xquat[1:]],6).tolist(),np.round(contacts,5).tolist(),round(nf,2)])
  a,b=d.xpos[-2:];err=np.linalg.norm((b-a)[:2]);stable=abs(b[2]-1.5*h)<.002 and err<.008 and np.linalg.norm(a[:2]-[.18,0])<.008 and min(d.xmat[-2:,8])>.99 and np.linalg.norm(d.qvel[-12:])<.1
+ if mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,'upperbridge')>=0:
+  # Relative tray alignment and shelf orientation within ten degrees.
+  stable=stable and min(abs(d.xmat[-2:,0]))>np.cos(np.deg2rad(10)) and abs(d.xmat[-2,:3]@d.xmat[-1,:3])>np.cos(np.deg2rad(10))
  status='stack' if stable and held>=130 and pen<.002 and not deck else 'collision' if pen>=.002 or deck else 'unsettled' if held>=130 else 'slip' if peak>.02 else 'miss'
  return dict(status=status,lift=round(float(peak)*1000,1),error=round(float(err)*1000,1),penetration=round(float(pen)*1000,2),held=held,deck=deck),frames

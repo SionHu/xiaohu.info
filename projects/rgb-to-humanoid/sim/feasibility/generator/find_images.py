@@ -49,17 +49,23 @@ with tempfile.TemporaryDirectory() as td:
    matches=[s for s in spec['terms'] if s in text]
    hsv=cv2.cvtColor(img,cv2.COLOR_BGR2HSV)
    gold=float(cv2.inRange(hsv,(9,60,75),(35,255,255)).mean()/255)
-   front=len(matches)==len(spec['terms']) and gold>.035
-   panel='ingredients' in text and 'analysis' in text and spec['formula'].lower() in text.replace(' ','')
+   tray=cfg.get('geometry')=='tray'
+   blue=float(cv2.inRange(hsv,(90,85,80),(120,255,255)).mean()/255)
+   front=len(matches)==len(spec['terms']) and (blue>.04 if tray else gold>.035)
+   panel=not tray and 'ingredients' in text and 'analysis' in text and spec['formula'].lower() in text.replace(' ','')
    role='panel' if panel else 'front' if front else 'reject'
-   row.update(status=role,sha256=digest,matched=matches,gold_fraction=round(gold,4),pixels=min(img.shape[:2]))
-   print(role,url.split('/')[-1],text[:85],text.find(spec['formula'].lower()),flush=True)
+   row.update(status=role,sha256=digest,matched=matches,blue_fraction=round(blue,4),gold_fraction=round(gold,4),pixels=min(img.shape[:2]))
+   print(role,url.split('/')[-1],text[:85],text.find(spec.get('formula','-').lower()),flush=True)
  winners={}
  for role in ['front','panel']:
   options=[r for r in rows if r['status']==role]
   if options:winners[role]=max(options,key=lambda r:(r['pixels'],r['gold_fraction']))
  report=dict(gallery_hits_live=len(discovered),query=spec['query'],upc_candidate=upc,gallery=spec['gallery'],selected=winners,candidates=rows)
  (out/'selection.json').write_text(json.dumps(report,indent=2)+'\n')
+ if cfg.get('geometry')=='tray':
+  if 'front' not in winners:sys.exit('No qualifying twin tray image')
+  (out/'front.jpg').write_bytes(files[winners['front']['sha256']])
+  sys.exit(0)
  if len(winners)!=2:sys.exit('Missing confident view. Review selection.json before building.')
  for role,row in winners.items():(out/(role+'.jpg')).write_bytes(files[row['sha256']])
  # The existing template is calibrated only for this packaging and studio angle.

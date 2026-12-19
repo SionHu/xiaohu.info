@@ -23,7 +23,7 @@ const dots=Array.from({length:40},()=>{const m=new T.Mesh(new T.SphereGeometry(.
 let fixed,adaptive,vision,data,hand,frames,chosen,models=[],region,playing=false,begin,rev=0,shown=-1
 const cache=new Map()
 async function read(path){if(!cache.has(path))cache.set(path,fetch(path).then(r=>{if(!r.ok)throw Error('Could not load '+path);return r.json()}));return cache.get(path)}
-function geometry(hulls,num){
+function geometry(hulls,num,cacheMask){
  for(const g of models){scene.remove(g);g.traverse(o=>{if(o.userData.profile)return;o.geometry?.dispose();o.material?.dispose()})}
  models=Array.from({length:num},()=>new T.Group());scene.add(...models)
  for(const [i,p,f] of hulls){
@@ -31,15 +31,20 @@ function geometry(hulls,num){
   const flat=geo.toNonIndexed();flat.computeVertexNormals();geo.dispose()
   const part=mesh(models[i],flat,i<2?0x34465c:0xf4f7fb);part.material.wireframe=ui.wire.checked
  }
- const r=data.diameter_mm/2000,h=data.height_mm/1000
+ const r=(data.width_mm||data.diameter_mm)/2000,h=data.height_mm/1000
  for(const g of models.slice(-2)){
   function cyl(rad,height,color,z=0){const v=mesh(g,new T.CylinderGeometry(rad,rad,height,72),color);v.rotation.x=Math.PI/2;v.position.z=z;return v}
-  if(data.geometry==='profile'){
+  if(data.geometry==='profile'||data.geometry==='tray'){
    const obj=sources.get(data.id).clone();obj.rotation.x=Math.PI/2
    obj.traverse(o=>{o.userData.profile=true;o.castShadow=o.receiveShadow=true})
    g.add(obj)
   }else {cyl(r,h,0xc59141);cyl(r+.00004,h*.86,0xb53032);cyl(r+.00008,h*.45,0xffefd2)}
-  if(g===models.at(-1)){region=cyl((data.wall_mm||data.diameter_mm)/2000+.0003,h*data.mask.heightFraction,0x00dba1);region.visible=ui.mask.checked}
+  if(g===models.at(-1)&&data.geometry==='tray'){
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(cacheMask.samples.flatMap(([x,y,z])=>[x*1.012,y,z]),3))
+   region=new T.Points(geo,new T.PointsMaterial({color:0x00dba1,size:4,sizeAttenuation:false}))
+   region.visible=ui.mask.checked;g.add(region)
+  }else if(g===models.at(-1)){region=cyl((data.wall_mm||data.diameter_mm)/2000+.0003,h*data.mask.heightFraction,0x00dba1);region.visible=ui.mask.checked}
  }
 }
 ui.wire.onchange=()=>models.slice(0,-2).forEach(g=>g.children.forEach(o=>o.material.wireframe=ui.wire.checked))
@@ -69,7 +74,7 @@ function controls(){
  $('figcaption').textContent=rgb?'Planner input · simulated RGB':data.transfer?'Task reference · beef can':'Retail clip · retimed'
  if(rgb)ui.sensor.src=data.id+'/rgb/view-'+chosen.seed+'.png'
  ui.slip.textContent=''
- ui.diagnosis.textContent=rgb?'RGB error · pickup '+chosen.pickError+' mm, target '+chosen.targetError+' mm. '+(hand==='brainco'?(chosen.trigger===null?'No reflex triggered.':'Reflex at '+chosen.trigger+' ms. Without feedback: '+names[chosen.withoutFeedback]+'.'):'Position correction only.'):data===adaptive?'Reads exact simulated can positions before pickup.':'Repeats the original wrist path at every offset.'
+ ui.diagnosis.textContent=rgb?'RGB error · pickup '+chosen.pickError+' mm, target '+chosen.targetError+' mm. '+(hand==='brainco'?(chosen.trigger===null?'No reflex triggered.':'Reflex at '+chosen.trigger+' ms. Without feedback: '+names[chosen.withoutFeedback]+'.'):'Position correction only.'):data===adaptive?'Reads exact simulated item positions before pickup.':'Repeats the original wrist path at every offset.'
  ui.hands.replaceChildren();ui.matrix.replaceChildren()
  for(const [id,h] of Object.entries(data.hands)){
   const count=d=>d.cases.filter(c=>c.hand===id&&c.status==='stack').length,btn=document.createElement('button')
@@ -111,12 +116,14 @@ async function select(mass,mu,frame=0){
  const c=chosen=find(mass,mu);controls()
  try{
  const path=data.id+'/',[h,f]=await Promise.all([read(path+hand+'.json'),read(path+(data===vision?'rgb/':data===adaptive?'adaptive/':'')+c.id+'.json')]);if(ticket!==rev)return
- if(data.geometry==='profile'&&!sources.has(data.id))sources.set(data.id,(await new GLTFLoader().loadAsync(path+'can.glb?v=2')).scene)
+ const tray=data.geometry==='tray',key=data.id
+ if((data.geometry==='profile'||tray)&&!sources.has(key))sources.set(key,(await new GLTFLoader().loadAsync(path+(tray?'tray.glb':'can.glb?v=2'))).scene)
+ const mask=tray?await read(path+'mask.json'):null
  if(ticket!==rev)return
- geometry(h,f[0][0].length);frames=f;ui.time.max=f.length-1
+ geometry(h,f[0][0].length,mask);frames=f;ui.time.max=f.length-1
  ui.title.textContent=(data===vision?'RGB · ':data===adaptive?'Adaptive · ':'Fixed · ')+data.hands[hand].label+' · '+mass+' g · μ '+mu+' · '+c.offset+' mm'
  ui.metrics.innerHTML='<div><small>Peak lift</small><b>'+c.lift+' mm</b></div><div><small>Final offset</small><b>'+c.error+' mm</b></div><div><small>Overlap</small><b>'+c.penetration+' mm</b></div>'
- ui.result.textContent={stack:'Pass · Lifted, transferred and settled within tolerance.',unsettled:'Fail · Carried the can but failed placement or settling checks.',miss:'Fail · Lift was at most 20 mm.',collision:'Rejected · Table contact or excessive overlap.',slip:'Fail · Lifted but lost the required hold.'}[c.status]
+ ui.result.textContent={stack:'Pass · Lifted, transferred and settled within tolerance.',unsettled:'Fail · Carried the item but failed placement or settling checks.',miss:'Fail · Lift was at most 20 mm.',collision:'Rejected · Table contact or excessive overlap.',slip:'Fail · Lifted but lost the required hold.'}[c.status]
  if(data===vision&&c.trigger!==null&&c.lastContact<1200)ui.result.textContent='Failed pickup · Loaded contacts slid during closure. Contact ended at '+c.lastContact+' ms, before transfer.'
  ui.play.disabled=ui.time.disabled=false;draw(frame)
  }catch(e){fail(e)}
@@ -129,7 +136,7 @@ ui.example.onclick=async()=>{
  stop();hand='brainco';ui.strategy.value='vision';data=vision;ui.offset.value='10'
  ui.rgb.checked=true;ui.rgb.onchange()
  const ticket=rev+1
- await select(95.25,.15)
+ await select(data.masses_g[0],data.geometry==='tray' ? .35 : .15)
  if(ticket===rev&&frames)ui.play.click()
 }
 ui.offset.onchange=()=>select(chosen.mass,chosen.mu)
@@ -137,7 +144,7 @@ ui.time.oninput=()=>{stop();draw(+ui.time.value)}
 ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0);begin=performance.now()-shown*40;playing=true;ui.play.textContent='Pause'}
 renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}renderer.render(scene,camera)})
 async function boot(){
- for(const id of await read('catalog.json?v=4')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':d.name,id))}
+ for(const id of await read('catalog.json?v=5')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':d.name,id))}
  const requested=new URLSearchParams(location.search).get('sku')
  if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
  ui.sku.onchange=async()=>{const sku=ui.sku.value
@@ -145,19 +152,20 @@ async function boot(){
  const multi=sku!=='cat-can',keep=multi&&adaptive&&chosen
  stop()
  const maps=id=>Promise.all(['','adaptive/','rgb/'].map(path=>read(id+'/'+path+'map.json')))
- const [pair,other]=multi?await Promise.all([maps(sku),sku==='ocean-pate'?null:maps(sku==='beef-profile'?'beef-pate':'beef-profile')]):[[await read(sku+'/map.json')],null]
+ const [pair,other]=multi?await Promise.all([maps(sku),!['beef-pate','beef-profile'].includes(sku)?null:maps(sku==='beef-profile'?'beef-pate':'beef-profile')]):[[await read(sku+'/map.json')],null]
  if(ui.sku.value!==sku)return
  otherMaps=other
  ;[fixed,adaptive,vision]=pair
- if(!keep){
+ if(!keep||!fixed.masses_g.includes(keep.mass)){
  data=vision||fixed;ui.strategy.value=vision?'vision':'fixed'
- hand=adaptive?'brainco':Object.keys(data.hands)[0];ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value=adaptive?'10':'0';ui.download.href=data.id+'/map.json'
+ hand=fixed.geometry==='tray'?'dex1':adaptive?'brainco':Object.keys(data.hands)[0];ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value=adaptive?'10':'0';ui.download.href=data.id+'/map.json'
  }else data=ui.strategy.value==='vision'?vision:ui.strategy.value==='adaptive'?adaptive:fixed
  ui.spec.textContent='Ø '+data.diameter_mm+' × '+data.height_mm+' mm · Assumed dimensions, mass and friction. Scores apply to this grasp and test rig only.'
  ui.ident.textContent=data.transfer?'Shelf SKU · transferred task':multi?'Likely match · estimated mass':'Generic baseline'
  if(multi)ui.spec.textContent='Ø 66.04 × 36.83 mm · 95.25 g estimated sealed. 85.05 g excludes packaging. 100 g tests sensitivity. Friction is assumed. Final offsets are horizontal. Only BrainCo uses slip feedback.'
  if(data.transfer)ui.spec.textContent='Beef stacking task transferred to the blue shelf can. Same geometry, estimated mass and friction sweep.'
- if(keep)return select(keep.mass,keep.mu,Math.max(0,shown))
+ if(data.geometry==='tray')ui.spec.textContent='Intact twin tray · 94 × 80 × 29 mm. Flat stacking transfer. Estimated gross mass, friction and taper. Orientation tolerance 10°.'
+ if(keep&&data.masses_g.includes(keep.mass))return select(keep.mass,keep.mu,Math.max(0,shown))
  await select(data.masses_g[0],data.friction.at(-1))}
  await ui.sku.onchange()
 }

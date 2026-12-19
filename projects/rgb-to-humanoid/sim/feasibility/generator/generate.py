@@ -4,7 +4,10 @@ cfg=json.loads(Path(sys.argv[1]).read_text())
 sku=cfg['id'];assert re.fullmatch('[a-z0-9-]+',sku)
 out=sim/'feasibility'/sku;out.mkdir(parents=True,exist_ok=True)
 from assets import compile_can
-compile_can(cfg,out)
+if cfg.get('geometry')=='tray':
+ from tray import mask
+ mask(cfg,out)
+else:compile_can(cfg,out)
 ref=json.loads((sim/'retail/task.json').read_text())
 ev=next(e for e in ref['events'] if e['id']==cfg['clip_event'])
 assert ev['row']==2
@@ -15,7 +18,7 @@ for n,v in cfg['hands'].items():
  assert n in plans
  for mass in cfg['masses_g']:
   assert 0<mass<=2000
-  model=build(n,cfg['diameter_mm']/2000,cfg['height_mm']/1000,mass/1000,v['tilt'],profile=cfg.get('geometry')=='profile')
+  model=build(n,cfg.get('width_mm',cfg.get('diameter_mm'))/2000,cfg['height_mm']/1000,mass/1000,v['tilt'],profile='tray' if cfg.get('geometry')=='tray' else cfg.get('geometry')=='profile')
   m,rot=model
   if mass==cfg['masses_g'][0]:
    hulls=[]

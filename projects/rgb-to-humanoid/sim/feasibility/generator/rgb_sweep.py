@@ -8,8 +8,8 @@ cfg=json.loads(Path(__import__('sys').argv[1] if len(__import__('sys').argv)>1 e
 root=sim/'feasibility'/cfg['id'];out=root/'rgb';out.mkdir(exist_ok=True)
 base,oracle=[json.loads(p.read_text()) for p in [root/'map.json',root/'adaptive/map.json']]
 assert all(base[k]==cfg[k] for k in cfg) and mj.__version__==base['engine']
-r,h=cfg['diameter_mm']/2000,cfg['height_mm']/1000
-captures=capture(cfg['offsets_mm'],r,h)
+r,h=cfg.get('width_mm',cfg.get('diameter_mm'))/2000,cfg['height_mm']/1000
+captures=capture(cfg['offsets_mm'],r,h,cfg.get('geometry')=='tray')
 rows=[];cases=[]
 class Audit:
  def __init__(self):
@@ -25,7 +25,7 @@ class Audit:
   if np.any(d.xfrc_applied) or np.any(d.qfrc_applied) or np.any(d.qfrc_actuator[-12:]):raise RuntimeError('Unexpected external or actuator force')
 for hand,v in cfg['hands'].items():
  for mass in cfg['masses_g']:
-  model=build(hand,r,h,mass/1000,v['tilt'],profile=cfg.get('geometry')=='profile')
+  model=build(hand,r,h,mass/1000,v['tilt'],profile='tray' if cfg.get('geometry')=='tray' else cfg.get('geometry')=='profile')
   m=model[0]
   assert m.nmocap==0 and all(t==mj.mjtEq.mjEQ_JOINT for t in m.eq_type)
   assert np.all(m.actuator_forcelimited) and np.allclose(m.body_mass[-2:],mass/1000)
@@ -37,7 +37,7 @@ for hand,v in cfg['hands'].items():
     # Same noisy image for the three hands on each condition.
     seed=1000+i%27
     img=sensor(captures[offset],seed)
-    xy=estimate(img,r,h)
+    xy=estimate(img,r,h,cfg.get('geometry')=='tray')
     if i<27:assert cv2.imwrite(str(out/f'view-{seed}.png'),img[:,:,::-1])
     args=(hand,model,(v['open'],v['close'],v['center']),mu,offset/1000)
     audit=Audit();reflex=Reflex() if hand=='brainco' else None

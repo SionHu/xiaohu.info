@@ -12,7 +12,7 @@ out.mkdir(exist_ok=True)
 cases=[]
 for hand,v in cfg['hands'].items():
  for mass in cfg['masses_g']:
-  model=build(hand,cfg['diameter_mm']/2000,cfg['height_mm']/1000,mass/1000,v['tilt'],profile=cfg.get('geometry')=='profile')
+  model=build(hand,cfg.get('width_mm',cfg.get('diameter_mm'))/2000,cfg['height_mm']/1000,mass/1000,v['tilt'],profile='tray' if cfg.get('geometry')=='tray' else cfg.get('geometry')=='profile')
   for mu,off in itertools.product(cfg['friction'],cfg['offsets_mm']):
    idx=len(cases);file=f'{idx}.json'
    args=(hand,model,(v['open'],v['close'],v['center']),mu,off/1000,True)
