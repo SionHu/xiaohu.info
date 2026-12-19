@@ -70,6 +70,7 @@ def verify():
   for label,c in [('original',old),('rounded',new)]:
    for field in ['decision','flag','lifted','lift','held','force','error','overlap','minSignedVolumeRatio','repeat','rate','repeatRate']:
     row[label+'_'+field]=c[field]
+   row[label+'_verifiedLift']=c['lifted'] and c['decision']!='overlap'
   row.update(rounded_review_50ms=common,rounded_min_5ms=new['min5ms'],rounded_repeat_min_5ms=new['repeatMin5ms'])
   rows.append(row)
  require(len(seen)==270,'Duplicate condition')
@@ -77,7 +78,7 @@ def verify():
   w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n');w.writeheader();w.writerows(rows)
  for n in ['dex1','dex3','brainco']:
   group=[c for c in data['cases'] if c['hand']==n]
-  print(n,sum(c['lifted'] for c in group),Counter(c['decision'] for c in group),Counter(c['flag'] for c in group))
+  print(n,sum(c['lifted'] and c['decision']!='overlap' for c in group),Counter(c['decision'] for c in group),Counter(c['flag'] for c in group))
   print('placements',[c['id'] for c in group if c['decision']=='placed'])
  print('Common checks',Counter(c['rounded_review_50ms'] for c in rows))
  print('Side reviews',sum(bool(c['side'] and c['rounded_flag']) for c in rows))

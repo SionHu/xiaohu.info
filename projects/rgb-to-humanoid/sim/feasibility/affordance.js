@@ -6,10 +6,11 @@ const $=id=>document.getElementById(id)
 const params=new URLSearchParams(location.search)
 const model=params.get('physics')==='discovery'?'discovery':'pillow'
 const dir='p062/'+model+'/',names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
-const colors={placed:'#008267',lift:'#dc930a',fail:'#c85849',review:'#8064bc'}
-const labels={placed:'Placed',lift:'Lift only',fail:'No lift',review:'Review'}
+const colors={placed:'#008267',lift:'#dc930a',fail:'#c85849',review:'#8064bc',overlap:'#993344'}
+const labels={placed:'Placed',lift:'Lift only',fail:'No lift',review:'Review',overlap:'Overlap'}
 const placed=c=>c.decision==='placed'
-const grade=rows=>rows.some(placed)?'placed':rows.some(c=>c.lifted)?'lift':rows.some(c=>c.flag)?'review':'fail'
+const lifted=c=>c.lifted&&c.decision!=='overlap'
+const grade=rows=>rows.some(placed)?'placed':rows.some(lifted)?'lift':rows.some(c=>c.flag)?'review':rows.some(c=>c.decision==='overlap')?'overlap':'fail'
 const report=e=>{$('problem').textContent='Could not load simulation data. '+e.message;console.error(e)}
 function surface(mesh,sites,select){
  const box=$('surface'),canvas=box.querySelector('canvas')
@@ -101,7 +102,7 @@ async function init(){
  for(const [key,name] of Object.entries(names)){
   const row=$('paired').insertRow()
   row.insertCell().textContent=name
-  for(const predicate of [c=>c.lifted,placed,c=>c.flag,common]){
+  for(const predicate of [lifted,placed,c=>c.flag,common]){
    row.insertCell().textContent=[original,rounded].map(d=>d.cases.filter(c=>c.hand===key&&predicate(c)).length).join(' → ')
   }
  }
@@ -112,10 +113,10 @@ async function init(){
   const scores=sites.map((s,i)=>{
    const rows=cases.filter(c=>c.hand===key&&c.site===i)
    // Lexicographic order with exactly nine trials per site.
-   return {i,rows,score:100*rows.filter(placed).length+10*rows.filter(c=>c.lifted).length-rows.filter(c=>c.flag).length}
+   return {i,rows,score:100*rows.filter(placed).length+10*rows.filter(lifted).length-rows.filter(c=>c.flag).length}
   })
   const {rows}=scores.sort((a,b)=>b.score-a.score)[0]
-  const rank=c=>(placed(c)?4:c.lifted?3:c.flag?0:1)*10000+c.held*10-Math.abs(c.offset)-c.error
+  const rank=c=>(placed(c)?4:lifted(c)?3:c.flag?0:1)*10000+c.held*10-Math.abs(c.offset)-c.error
   return rows.sort((a,b)=>rank(b)-rank(a))[0]
  }
  const preferred=best(hand)
@@ -143,7 +144,7 @@ async function init(){
    const group=cases.filter(c=>c.hand===key&&c.site===i)
    const b=document.createElement('button')
    b.className=grade(group)
-   b.textContent=[group.filter(placed).length,group.filter(c=>c.lifted).length,group.filter(c=>c.flag).length].join(' / ')
+   b.textContent=[group.filter(placed).length,group.filter(lifted).length,group.filter(c=>c.flag).length].join(' / ')
    b.onclick=()=>{site=i;hand=key;update();overview.closest('details').open=false;window.scrollTo(0,0)}
    row.insertCell().append(b)
   }
@@ -193,7 +194,7 @@ async function init(){
   const comparison=[original,rounded].map(data=>data.cases.filter(c=>c.hand===hand))
   const metric=fn=>comparison.map(rows=>rows.filter(fn).length).join(' → ')
   const outcomes=comparison.map(rows=>rows.find(c=>c.id===trial.id)).map(c=>c.flag||c.decision)
-  $('change').textContent=names[hand]+' · Original → rounded · Lifted '+metric(c=>c.lifted)+' · Placed '+metric(placed)+' · Review '+metric(c=>c.flag)+' / 90 · Selected trial · '+outcomes.join(' → ')
+  $('change').textContent=names[hand]+' · Original → rounded · Lifted '+metric(lifted)+' · Placed '+metric(placed)+' · Review '+metric(c=>c.flag)+' / 90 · Selected trial · '+outcomes.join(' → ')
   paint(sites.map((_,i)=>grade(all.filter(c=>c.site===i))),site)
   $('site').value=site
   $('best').textContent='Top tested target · '+sites[best(hand).site].name
@@ -215,7 +216,7 @@ async function init(){
    b.title=c.flag||c.status;b.setAttribute('aria-label',c.mu+' friction, '+c.offset+' mm, '+labels[k])
    b.onclick=()=>{mu=c.mu;offset=c.offset;update()};matrix.append(b)
   })
-  $('summary').innerHTML='<b>Here · '+rows.filter(c=>c.lifted).length+' lifted · '+rows.filter(c=>c.flag).length+' review / 9</b><br>'+names[hand]+' across all targets · '+all.filter(c=>c.lifted).length+' lifted · '+all.filter(placed).length+' placed · '+all.filter(c=>c.flag).length+' review / 90'
+  $('summary').innerHTML='<b>Here · '+rows.filter(lifted).length+' lifted · '+rows.filter(c=>c.flag).length+' review / 9</b><br>'+names[hand]+' across all targets · '+all.filter(lifted).length+' lifted · '+all.filter(placed).length+' placed · '+all.filter(c=>c.flag).length+' review / 90'
   $('trial').textContent=names[hand]+' · '+s.name
   const reason={unsettled:'Placement criteria missed',miss:'Insufficient clearance',slip:'Lost hold',overlap:'Overlap ≥ 2 mm',placed:'Stable placement'}
   $('metrics').innerHTML='<b>'+(trial.flag||reason[trial.status])+'</b> · Peak '+trial.force+' N<br>Lift '+trial.lift+' mm · Hold '+trial.held+'/160 · Error '+trial.error+' mm'
