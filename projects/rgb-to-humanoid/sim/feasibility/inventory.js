@@ -4,7 +4,7 @@ export const inventory=[
   "id": "p123",
   "name": "P123 · Supreme Source Chicken",
   "tested": true,
-  "limitation": "Front only. Dimensions estimated from proportions."
+  "limitation": "5 lb Chewy front and back. Depth and gussets estimated."
  },
  {
   "id": "p062",
@@ -21,13 +21,13 @@ export const inventory=[
  {
   "id": "p010",
   "name": "P010 · Quaker Rice Cakes",
-  "tested": false,
+  "tested": true,
   "limitation": ""
  },
  {
   "id": "p046",
   "name": "P046 · De Cecco Fusilli",
-  "tested": false,
+  "tested": true,
   "limitation": ""
  }
 ]

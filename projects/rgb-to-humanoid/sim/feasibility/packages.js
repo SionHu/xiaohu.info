@@ -1,7 +1,7 @@
 import * as T from 'three'
 export const references=[
- {id:'p010',name:'P010 · Quaker Lightly Salted Rice Cakes',group:'Catalog only',dimensions:'143 × 130 × 298 mm',mass:'4.47 oz net · single bag',product:'https://www.amazon.com/dp/B0BRQSN1FZ',source:'https://www.target.com/p/-/A-13327690',video:'https://www.youtube.com/watch?v=Cw2JCone3Lk&t=485s',note:'Front and back from Target. The neck and rounded profile are estimates. Listed shipping dimensions include the loose wrapper.'},
- {id:'p046',name:'P046 · De Cecco Fusilli No. 34',group:'Catalog only',dimensions:'132 × 79 × 183 mm',mass:'16 oz net',product:'https://www.amazon.com/dp/B0014CRZKG',source:'https://www.popshelf.com/p/de-cecco-pasta-fusilli-no-34-16-oz',video:'https://www.youtube.com/watch?v=JXsUFKxYDrs&t=987s',note:'Six Kroger views matched by UPC 024094070343. Box dimensions from pOpshelf. The window is photographic.'}
+ {id:'p010',name:'P010 · Quaker Lightly Salted Rice Cakes',group:'Packaged goods',dimensions:'143 × 130 × 298 mm',mass:'4.47 oz net · single bag',product:'https://www.amazon.com/dp/B0BRQSN1FZ',source:'https://www.target.com/p/-/A-13327690',video:'https://www.youtube.com/watch?v=Cw2JCone3Lk&t=485s',note:'Front and back from Target. The neck and rounded profile are estimates. Listed shipping dimensions include the loose wrapper.'},
+ {id:'p046',name:'P046 · De Cecco Fusilli No. 34',group:'Packaged goods',dimensions:'132 × 79 × 183 mm',mass:'16 oz net',product:'https://www.amazon.com/dp/B0014CRZKG',source:'https://www.popshelf.com/p/de-cecco-pasta-fusilli-no-34-16-oz',video:'https://www.youtube.com/watch?v=JXsUFKxYDrs&t=987s',note:'Six Kroger views matched by UPC 024094070343. Box dimensions from pOpshelf. The window is photographic.'}
 ]
 function material(group,path,crop){
  const map=new T.TextureLoader().load(path,()=>group.userData.repaint?.())

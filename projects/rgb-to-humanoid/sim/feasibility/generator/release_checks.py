@@ -25,6 +25,7 @@ def main():
  for name in ['compare','map','catalog']:
   require("from './inventory.js" in (root/(name+'.js')).read_text(),name+' missing inventory')
  subprocess.run([sys.executable,'verify_pillow.py'],check=True)
+ subprocess.run([sys.executable,'verify_packaged.py'],check=True)
  # Scope the fingerprint to simulation inputs and decisions, excluding photographs and UI.
  files=['generator/'+p for p in ['p123.py','pillow.py','pillow_sweep.py','run.py','bag_tools.py','bag_check.py','beef-profile.json']]+['hands.json','p062/discovery/map.json','p062/pillow/map.json','p062/surfaces.json']
  files.extend('p062/'+group+'/'+str(i)+'.json' for group in ['discovery','pillow'] for i in range(270))

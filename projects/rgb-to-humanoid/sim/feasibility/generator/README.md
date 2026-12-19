@@ -188,3 +188,22 @@ With Playwright and Chrome installed, run the browser check against the website 
 
     node verify_site.mjs http://127.0.0.1:8954
     node verify_site.mjs https://xiaohu.info
+
+## Automated mesh review and deployment
+
+The GitHub workflow in .github/workflows/retail.yml runs for master, the release branch and pull requests into master. Only a passing master run may upload and deploy its checked Pages artifact. It checks the commit again before deploying. For a local reproduction, serve the repository root on port 8954 and run these commands in generator.
+
+    python catalog_gate.py --local --write
+    python fidelity.py http://127.0.0.1:8954 --record
+    python packaged.py
+    python verify_packaged.py --record
+    python release_checks.py --local
+    python fidelity.py http://127.0.0.1:8954
+    node verify_site.mjs http://127.0.0.1:8954
+    node verify_packages.mjs http://127.0.0.1:8954
+
+Use --record only to commission new inputs after visual review. New products start in inventory.json without a trials path. Enable trials after verifying their results and rebuild inventory.js. The agent checks the signed-off mesh inputs before choosing a benchmark. A missing or changed model must go through review. The browser renders unlit orthographic views of the catalog model, preserving aspect ratio. A slight elevation matches the can photo. Require silhouette intersection over union of at least 0.80, normalized blurred color mean absolute error at most 0.20, and modeled dimension error at most 6% relative to the declared geometry. The P010 and P046 compiled collision projections must overlap front and side silhouettes by at least 85%. GitHub repeats the checks on the built website. These are engineering regression thresholds for these assets. Source photos are also used for textures, so this does not independently validate real-world geometry or mechanics.
+
+P010 is a single 4.47 oz rice cake package. The 140.61 g gross mass uses Target's 0.31 lb listing. Its approximately 96 mm stack comes from image proportions, smaller than the shipping envelope. The two-axis passive joint approximates wrapper bending. There is no fracture or crush model. P046 uses the 132 × 79 × 183 mm pOpshelf envelope, 453.59 g net and an assumed 30 g carton. The rigid box does not buckle. P123 uses both views from https://www.chewy.com/supreme-source-grain-free-chicken/dp/2935990. Its visual gussets interpolate the existing simulation, without changing the tested model.
+
+The two new grids sample ten shape-dependent sites, three contact friction settings and three offsets per stock hand. The wrist approaches for 1.45 s, closes for 0.4 s, lifts 105 mm and transfers 240 mm. An obstructed approach triggers withdrawal. Joint targets are slew-limited with a tracking error bound. No weld, object target, external force or kinematic object motion. Review rejects any driven-joint overspeed sampled at 1 ms or mismatched outcomes at the two timesteps. A placement must clear 20 mm with two loaded links for 145/160 transfer samples, remain below 2 mm hand overlap, land within 25 mm and settle upright after release. These wrist-only simulations do not establish hardware feasibility.

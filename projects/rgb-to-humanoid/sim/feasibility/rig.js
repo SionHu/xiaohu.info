@@ -1,4 +1,4 @@
-import {bagMesh} from './bags.js?v=31'
+import {bagMesh} from './bags.js?v=34'
 import {STLLoader} from '../STLLoader.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 const sources=new Map()
@@ -98,7 +98,7 @@ function geometry(data,hulls,num,cacheMask,links){
   }else if(g===models.at(-1)){region=cyl((data.wall_mm||data.diameter_mm)/2000+.0003,h*data.mask.heightFraction,0x00dba1);region.visible=ui.mask.checked}
  }
 }
-const wire=()=>{if(bag&&ui.flexWire)bag.children.forEach(o=>o.material.wireframe=ui.wire.checked);models.slice(0,-2).forEach(g=>g.children.forEach(o=>{if(o.isLineSegments)o.visible=ui.wire.checked}))}
+const wire=()=>{if(bag?.userData.wire)bag.userData.wire(ui.wire.checked);else if(bag&&ui.flexWire)bag.children.forEach(o=>o.material.wireframe=ui.wire.checked);models.slice(0,-2).forEach(g=>g.children.forEach(o=>{if(o.isLineSegments)o.visible=ui.wire.checked}))}
 const mask=()=>{if(region)region.visible=ui.mask.checked}
 
  function pose([poses,points,contacts,,shoes=[]]){

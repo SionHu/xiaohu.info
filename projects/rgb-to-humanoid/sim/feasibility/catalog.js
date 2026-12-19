@@ -1,7 +1,7 @@
-import {inventory} from './inventory.js?v=32'
-import {references,packageMesh} from './packages.js'
-import {bagMesh,bags} from './bags.js?v=31'
-import {comparison} from "./compare.js?v=32"
+import {inventory} from './inventory.js?v=34'
+import {references,packageMesh} from './packages.js?v=34'
+import {bagMesh,bags} from './bags.js?v=34'
+import {comparison} from "./compare.js?v=34"
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
@@ -92,7 +92,7 @@ function list(){
   if(prev!==x.group)ui.list.append(Object.assign(document.createElement('h3'),{textContent:x.group}))
   prev=x.group
   const b=document.createElement('button'),img=new Image()
-  img.alt='';img.onerror=()=>img.hidden=true;img.src=x.group==='Catalog only'?x.id+(x.id==='p010'?'/label.jpg':'/front.jpg'):'thumbs/'+x.id+'.webp'
+  img.alt='';img.onerror=()=>img.hidden=true;img.src=x.id==='p123'?'p123/label.jpg':x.group==='Packaged goods'?x.id+(x.id==='p010'?'/label.jpg':'/front.jpg'):'thumbs/'+x.id+'.webp'
   b.setAttribute('aria-pressed',id===x.id);b.append(img,document.createTextNode(x.name))
   b.onclick=()=>choose(x);ui.list.append(b);ui.picker.add(new Option(x.name,x.id,false,x.id===id))
  }
@@ -106,6 +106,7 @@ const query=new URLSearchParams(location.search)
 const collection=query.get('collection')
 ui.hand.value=['dex1','dex3','brainco'].includes(query.get('hand'))?query.get('hand'):'dex3'
 const scores=new Map()
+const audit=json('fidelity.json')
 const checks=json('checks.json?rig=3')
 async function updateHand(){
  const x=items.find(item=>item.id===id),hand=ui.hand.value
@@ -114,9 +115,13 @@ async function updateHand(){
  const url=new URL(location.href);url.searchParams.set('sku',id);url.searchParams.set('hand',hand)
  history.replaceState(null,'',url)
  if(parent!==window)parent.postMessage({type:'catalog-selection',url:url.href},location.origin)
- if(x.group==='Catalog only'){
-  ui.action.textContent='View product ↗';ui.action.href=x.product
-  ui.score.textContent=label+' · No feasibility trials yet';return
+ if(x.group==='Packaged goods'){
+  ui.action.textContent='Explore grasp trials';ui.action.href='../../?scene=retail&mode=affordance&sku='+id+'&hand='+hand
+  ui.score.textContent='Loading results…'
+  const {cases}=await json(id+'/trials/map.json')
+  const rows=cases.filter(c=>c.hand===hand)
+  if(id===x.id&&hand===ui.hand.value)ui.score.textContent=label+' · '+rows.filter(c=>c.lifted).length+' lifted · '+rows.filter(c=>c.decision==='placed').length+' placed · '+rows.filter(c=>c.flag).length+' review / '+rows.length
+  return
  }
  ui.action.textContent=x.scan?'Open kitchen with '+label:'View '+label+' feasibility'
  ui.action.href=(x.scan?'../../?scene=kitchen&assets=models':'../../?scene=feasibility&sku='+encodeURIComponent(id))+'&hand='+hand
@@ -142,13 +147,19 @@ async function updateHand(){
 }
 ui.hand.onchange=updateHand
 async function choose(x){
- const ticket=++nonce;id=x.id;list();ui.compareHands.hidden=!!x.scan||x.group==='Catalog only';ui.compareHands.disabled=false
+ const ticket=++nonce;id=x.id;list();ui.compareHands.hidden=!!x.scan||x.group==='Packaged goods';ui.compareHands.disabled=false
  updateHand()
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
- if(bags[id]||x.group==='Catalog only'){
-  const preview=x.group==='Catalog only'
-  ui.rear.hidden=id==='p123';ui.rear.textContent='Rear view';ui.grasp.hidden=true
+ if(!x.scan&&!query.has('audit')){
+  const record=(await audit)[id]
+  if(ticket!==nonce)return
+  const minScore=Math.min(...Object.values(record.views).map(v=>v.silhouetteIoU))
+  link('Mesh check · '+Object.keys(record.views).length+' views · '+Math.round(100*minScore)+'% min silhouette overlap','fidelity.json')
+ }
+ if(bags[id]||x.group==='Packaged goods'){
+  const preview=x.group==='Packaged goods'
+  ui.rear.hidden=false;ui.rear.textContent='Rear view';ui.grasp.hidden=true
   ui.badge.textContent='MuJoCo · Deformable volume'
   ui.code.textContent=id.toUpperCase()+' · Single-hand transfer'
   ui.props.textContent='Simulation inputs'
@@ -161,24 +172,26 @@ async function choose(x){
   bounds=new T.Box3Helper(bb.clone().translate(center.negate()),0x176bc7);group.add(bounds)
   group.scale.setScalar(1/size.y);scene.add(group)
   if(preview){
-   ui.badge.textContent='Catalog only · Untested';ui.code.textContent=id.toUpperCase()
+   ui.badge.textContent=id==='p046'?'MuJoCo · Rigid carton':'MuJoCo · Passive tie';ui.code.textContent=id.toUpperCase()
    ui.props.textContent='Product details'
    rows(ui.geo,[['Listed envelope',x.dimensions],['Photos',id==='p046'?6:2]])
-   rows(ui.meta,[['Contents',x.mass],['Physics','Not calibrated']])
-   ui.notes.textContent=x.note
+   rows(ui.meta,[['Contents',x.mass],['Simulated mass',id==='p010'?'140.61 g':'483.59 g'],['Physics','Not calibrated']])
+   ui.notes.textContent=x.note+(id==='p010'?' Estimated 96 mm stack with a two-axis tied wrapper. No crushing model.':' Simulation includes an assumed 30 g carton.')
+   link('Trials CSV',id+'/trials/results.csv',true)
    link('Dimensions',x.source);link('Video',x.video)
    if(id==='p046')link('Kroger photos','https://www.kroger.com/product/images/xlarge/front/0002409407034')
-   ui.msg.textContent='';toggle();reset();return
+   ui.msg.textContent='';toggle();reset();if(query.has('audit'))window.catalogForAudit={id,model:object};return
   }
   rows(ui.geo,[['Envelope',x.dimensions],['Nodes',90],['Tetrahedra',240]])
   rows(ui.meta,[['Mass',x.mass+' g'],['Effective stiffness',x.young+' kPa'],['Friction μ','0.15, 0.35, 0.65']])
-  ui.notes.textContent=x.note+' Elastic approximation with a front photo and plain reverse. Material parameters are unmeasured.'
+  ui.notes.textContent=x.note+' Front and rear views from Chewy’s 5 lb listing. Estimated gussets and folds follow the original elastic volume.'
+  if(id==='p123'){link('Chewy · 5 lb','https://www.chewy.com/supreme-source-grain-free-chicken/dp/2935990');link('Front',id+'/label.jpg');link('Rear',id+'/back.jpg')}
   if(id==='p062'){
    ui.notes.textContent=x.note+' Front and rear photos wrap an estimated curved surface. Trials uses 90 nodes. Heatmap also tests 105 nodes with reinforced ends. Both are uncalibrated. Film and trapped air are unresolved.'
    link('Source record','inventory.json');link('Front',id+'/label.jpg');link('Rear',id+'/back.jpg');link('Heatmap','../../?scene=retail&mode=affordance&sku=p062')
   }
   link('Product',x.product);link('Video '+x.time,x.video);link('Paired CSV',id+'/revised/comparison.csv',true)
-  ui.msg.textContent='';toggle();reset();return
+  ui.msg.textContent='';toggle();reset();if(query.has('audit'))window.catalogForAudit={id,model:object};return
  }
  const tray=x.geometry==='tray',profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(tray?'/tray.glb':profile?'/can.glb?v=2':'/can.obj')
  ui.rear.hidden=!(tray||profile);ui.rear.textContent=tray?'Underside':'Rear view'
@@ -229,7 +242,7 @@ async function choose(x){
   }
   link(profile||tray?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Retailer',x.product_url)
  }
- ui.msg.textContent='';toggle();reset()
+ ui.msg.textContent='';toggle();reset();if(query.has('audit'))window.catalogForAudit={id,model:object}
  }catch(e){if(ticket===nonce)ui.msg.textContent=e.message}
 }
 async function boot(){
@@ -237,7 +250,7 @@ async function boot(){
  if(collection!=='kitchen'){
   items=inventory.map(row=>{
    const model=items.find(item=>item.id===row.id)
-   if(!model||row.tested===(model.group==='Catalog only'))throw Error('Missing or mismatched model for '+row.name)
+   if(!model||!row.tested)throw Error('Missing or mismatched model for '+row.name)
    return {...model,limitation:row.limitation}
   })
  }

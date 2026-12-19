@@ -15,13 +15,18 @@
       "dimensionsSource": "https://www.amazon.com/dp/B0F7BVYC7N",
       "views": {
         "front": {
-          "file": "front.jpg",
-          "url": "https://m.media-amazon.com/images/I/71qJKaKwbxL.jpg",
-          "sha256": "96e043f2031351dabc6a5f5a26bb5dc987bd8053815a94c7175e69987383dc51"
+          "file": "label.jpg",
+          "url": "https://image.chewy.com/catalog/general/images/moe/069d3ccc-03a7-7a1d-8000-9dd1740dcada.jpg",
+          "sha256": "0aac59889d1770f23bf63ec9fd0587a404a81cd4e37fd668a0a7d162e4014d98"
+        },
+        "back": {
+          "file": "back.jpg",
+          "url": "https://image.chewy.com/catalog/general/images/moe/069d3ccb-cdb5-7024-8000-3f9f2de9ab47.jpg",
+          "sha256": "a6a224be6d7d96a1e4ec9c8366fcf8a955d6069cd5689690ef003ab4077d5090"
         }
       },
       "trials": "revised/results.json",
-      "limitation": "Front only. Dimensions estimated from proportions."
+      "limitation": "5 lb Chewy front and back. Depth and gussets estimated."
     },
     {
       "id": "p062",
@@ -83,7 +88,7 @@
           "sha256": "409a49089f37cf3db226a674113f3ab602a4d170a7491d6f76876f856594c477"
         }
       },
-      "trials": "",
+      "trials": "trials/map.json",
       "limitation": ""
     },
     {
@@ -124,7 +129,7 @@
           "sha256": "a4975266a06f5a6ef91c3f5fec608304ed75341f3a4b68407a126da312a6e142"
         }
       },
-      "trials": "",
+      "trials": "trials/map.json",
       "limitation": ""
     }
   ]

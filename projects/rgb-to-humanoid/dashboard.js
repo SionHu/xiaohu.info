@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id)
  const scene=$('scene'),mode=$('mode'),open=$('openPlayer'),grasp=$('grasp')
  const modes={
-  retail:{affordance:'P062 affordances',execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
+  retail:{affordance:'SKU grasp heatmap',execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
   kitchen:{simulation:'G1 simulator',catalog:'Object catalog'}
  }
  const pages={affordance:'feasibility/affordance.html',catalog:'feasibility/catalog.html',feasibility:'feasibility/index.html',simulation:'player.html',upload:'retail/import.html',replay:'retail/player.html',jaws:'retail/grasp.html'}
@@ -20,7 +20,7 @@
   const state=memory[s]
   const q=m==='simulation'?new URLSearchParams(state.kitchen):new URLSearchParams()
   q.set('scene',s);q.set('mode',m)
-  if(m==='affordance')q.set('sku','p062')
+  if(m==='affordance')q.set('sku',['p010','p046'].includes(state.sku)?state.sku:'p062')
   if(['simulation','catalog','feasibility','affordance'].includes(m)&&hand)q.set('hand',hand)
   if(['catalog','feasibility'].includes(m)&&state.sku)q.set('sku',state.sku)
   if(m==='feasibility'&&state.strategy)q.set('strategy',state.strategy)
@@ -48,7 +48,7 @@
   const s=old==='kitchen'||(old==='catalog'&&q.get('sku')?.startsWith('hot3d-'))?'kitchen':'retail'
   const fallback=s==='kitchen'?'simulation':q.has('t')||q.has('view')?'replay':old==='retail'?'execution':'feasibility'
   const requested=['feasibility','catalog','upload','bottle'].includes(old)?old:q.get('mode')
-  const m=requested==='feasibility'&&['p010','p046'].includes(q.get('sku'))?'catalog':Object.hasOwn(modes[s],requested)?requested:fallback
+  const m=requested==='feasibility'&&['p010','p046'].includes(q.get('sku'))?'affordance':Object.hasOwn(modes[s],requested)?requested:fallback
   if(m==='feasibility'&&!q.has('sku'))q.set('sku',q.has('hand')||q.has('strategy')?'beef-profile':'p123')
   const bag=m==='feasibility'&&['p123','p062'].includes(q.get('sku'))
   scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
@@ -69,7 +69,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','33')
+  q.set('v','34')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)

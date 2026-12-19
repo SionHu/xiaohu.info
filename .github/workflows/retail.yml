@@ -45,6 +45,8 @@ jobs:
           SERVER=$!
           trap 'kill "$SERVER"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8954/ >/dev/null
+          (cd "$GENERATOR" && python fidelity.py http://127.0.0.1:8954)
+          node "$GENERATOR/verify_packages.mjs" http://127.0.0.1:8954
           node "$GENERATOR/verify_site.mjs" http://127.0.0.1:8954
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
@@ -56,6 +58,7 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -65,6 +68,10 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
+      - name: Confirm checked commit is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$GITHUB_SHA"
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4

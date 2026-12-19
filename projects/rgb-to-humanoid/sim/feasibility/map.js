@@ -1,6 +1,6 @@
-import {inventory} from './inventory.js?v=32'
-import {createRig,read,visuals,loadSKU} from './rig.js?v=32'
-import {comparison} from './compare.js?v=32'
+import {inventory} from './inventory.js?v=34'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=34'
+import {comparison} from './compare.js?v=34'
 let report,otherMaps,drives,checks
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const video=$('video'),rig=createRig(ui,$('canvas'))
@@ -155,7 +155,7 @@ async function boot(){
  if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
  ui.sku.onchange=async()=>{const sku=ui.sku.value
  if(!inventory.find(x=>x.id===sku).tested){window.top.location.href=new URL('../../?scene=catalog&sku='+sku,location.href);return}
- if(['p123','p062'].includes(sku)){window.top.location.href=new URL('../../?scene=feasibility&sku='+sku,location.href);return}
+ if(['p123','p062','p010','p046'].includes(sku)){window.top.location.href=new URL('../../?scene=feasibility&sku='+sku,location.href);return}
  ++rev;ui.compareHands.disabled=ui.play.disabled=ui.time.disabled=ui.reflex.disabled=true
  ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(sku)
  const multi=sku!=='cat-can',keep=multi&&adaptive&&chosen

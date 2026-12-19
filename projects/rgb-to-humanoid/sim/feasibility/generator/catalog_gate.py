@@ -24,7 +24,7 @@ def check(records,expected):
    cases=read(folder/r['trials'])
    if isinstance(cases,dict):cases=cases['cases']
    for hand in ['dex1','dex3','brainco']:
-    require(len([c for c in cases if c['hand']==hand])==27,sku+' incomplete trials')
+    require(len([c for c in cases if c['hand']==hand])==(90 if r['trials']=='trials/map.json' else 27),sku+' incomplete trials')
   options.append(dict(id=r['id'],name=sku+' · '+r['label'],tested=bool(r['trials']),limitation=r.get('limitation','')))
  return options
 def main():
