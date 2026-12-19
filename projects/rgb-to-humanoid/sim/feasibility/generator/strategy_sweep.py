@@ -4,10 +4,10 @@ from unittest.mock import patch
 from contextlib import ExitStack
 import numpy as np
 dest=out.parent/'strategies'
-def one(job):
+def one(job,override=None):
  method,n,i,mu,off=job;sku=os.environ['TRIAL_SKU']
  t=json.load(open(out/'sites.json'))[sku][i]
- plan=json.load(open(dest/(sku+'-plans.json')))[method][n][i]
+ plan=override or json.load(open(dest/(sku+'-plans.json')))[method][n][i]
  import run
  from scipy.spatial.transform import Rotation as R
  capture=mu==.35 and off==0
@@ -23,7 +23,7 @@ def one(job):
   if sku=='beef-profile':
    original=run.trial
    def wrap(hand,model,old,*args,**kw):
-    params=(old[0],plan['close'],old[2]-model[1].inv().apply(plan['shift']))
+    params=(plan['open'],plan['close'],old[2]-model[1].inv().apply(plan['shift'] if n=='dex1' else R.from_euler('z',-90,degrees=True).apply(plan['shift'])))
     a,f=original(hand,model,params,*args,save=capture and not shot,**kw)
     if f:
      links,contacts,force=f[20]
@@ -48,7 +48,7 @@ def one(job):
    # Invert the preset gain so the original controller receives the IK setpoint.
    cl=op+(np.array(plan['close'])-op)/gain
    local=R.from_euler('y',90*t['side'],degrees=True).apply(plan['shift'])
-   ctx.enter_context(patch.dict(v,center=np.array(v['center'])-rot.inv().apply(local),close=cl.tolist()))
+   ctx.enter_context(patch.dict(v,open=op.tolist(),preshape=op.tolist(),center=np.array(v['center'])-rot.inv().apply(local),close=cl.tolist()))
   row=trial((n,t,mu,off))
   if shot:row['frame']=shot[0]
   return row
@@ -61,8 +61,15 @@ if __name__=='__main__':
   mesh=approved(sku)['signature'];sites=json.load(open(out/'sites.json'))[sku]
   import mujoco
   with ProcessPoolExecutor(6) as pool:
-   for method in ('contact','huro'):
+   for method in os.getenv('METHODS','contact huro').split():
+    if method=='huro':
+     source=dest/(sku+'-plans.json')
+     frozen=hashlib.sha256(source.read_bytes()).hexdigest()
+     assert all('screen' in r for group in json.load(open(source))[method].values() for r in group)
     jobs=itertools.product([method],hands,range(3),[.15,.35,.65],[-10,0,10])
     rows=list(pool.map(one,jobs))
     report=dict(sku=sku,mesh=mesh,engine=mujoco.__version__,method=method,sites=sites,cases=rows)
+    if method=='huro':
+     assert frozen==hashlib.sha256(source.read_bytes()).hexdigest()
+     report['planHash']=frozen
     (dest/f'{sku}-{method}.json').write_text(json.dumps(report,allow_nan=False,default=float,separators=(',',':')))

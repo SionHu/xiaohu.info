@@ -9,6 +9,16 @@ hands=['dex1','dex3','brainco']
 def digest(sites):
  return hashlib.sha256(json.dumps(sites,sort_keys=True,allow_nan=False).encode()).hexdigest()
 
+def package_trial(sku,n,t,mu,off,sub):
+ # Legacy package experiments initialized Dex3 distal thumb at +0.04 rad.
+ # Give all three benchmark methods the same in-range starting convention.
+ from packaged import simulate,cfg
+ from unittest.mock import patch
+ if n=='dex3' and 'preshape' not in cfg[n]:
+  with patch.dict(cfg[n],preshape=[0,.04,0,.35,.42,.35,.42]):
+   return simulate(sku,n,t,mu,off,sub)
+ return simulate(sku,n,t,mu,off,sub)
+
 def trial(job):
  n,t,mu,off=job
  from run import np,mj,specs,trial as stack,build
@@ -34,8 +44,7 @@ def trial(job):
    a['rate']=max(s/l['velocity'] for s,l in zip(a['peakRate'],limits,strict=True))
    assert all(e<=l['effort']*1.000001 for e,l in zip(a['peakEffort'],limits,strict=True))
   else:
-   from packaged import simulate
-   a,_=simulate(sku,n,t,mu,off,sub)
+   a,_=package_trial(sku,n,t,mu,off,sub)
   runs.append(a)
  a,b=runs
  reason=('Flex inversion' if min(r.get('volume',1) for r in runs)<=0 else

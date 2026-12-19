@@ -53,7 +53,7 @@ function solve(fn,initial,bounds){
  return v
 }
 async function read(path){
- const r=await fetch(path+'?v=37')
+ const r=await fetch(path+'?v=38')
  if(!r.ok)throw Error('Could not load '+path)
  return r.json()
 }
@@ -97,15 +97,26 @@ export async function fit(mj,p,sku,hand,site,method){
   return {shift:v.slice(0,3),close:v.slice(3),target}
  }finally{d.delete();m.delete()}
 }
-export function applyFit(p,sku,site,plan){
+export function applyFit(p,sku,site,plan,hand){
  const [x,y,z]=plan.shift,s=site.side
- const delta=s?[s*z,y,-s*x]:[x,y,z]
+ const delta=sku==='beef-profile'&&hand!=='dex1'?[y,-x,z]:s?[s*z,y,-s*x]:[x,y,z]
  const length=p.adr.length/(sku==='p123'?2:1)
  if(plan.close.length!==length-3||!plan.close.every((v,j)=>v>=p.limits[j][0]&&v<=p.limits[j][1]))throw Error('Invalid joint command')
+ if(plan.screen){
+  if(!plan.open.every((v,j)=>v>=p.limits[j][0]&&v<=p.limits[j][1]))throw Error('Invalid preshape')
+  for(const {q} of p.plans){
+   // Preserve free-object state. Copy only passive hand joints before start.
+   for(let i=0;i<plan.initial.length;i++)if(!p.adr.includes(i)&&q[i]!==plan.initial[i]){
+    if(i>=Math.min(...p.off)-1)throw Error('Invalid initial joint')
+    q[i]=plan.initial[i]
+   }
+  }
+ }
  for(const {keys} of p.plans)for(const [i,row] of keys.entries()){
   for(let j=0;j<row.length;j+=length){
    row[j]+=j?-delta[0]:delta[0];row[j+1]+=delta[1];row[j+2]+=delta[2]
    if(i>=2&&i<=5)row.splice(j+3,plan.close.length,...plan.close)
+   else if(plan.screen)row.splice(j+3,plan.open.length,...plan.open)
   }
  }
 }

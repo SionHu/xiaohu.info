@@ -5,7 +5,7 @@ const sources=new Map()
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 const cache=new Map()
-async function read(path){if(!cache.has(path))cache.set(path,fetch(path+(path.includes('?')?'&':'?')+'rig=3').then(r=>{if(!r.ok)throw Error('Could not load '+path);return r.json()}));return cache.get(path)}
+async function read(path){if(!cache.has(path))cache.set(path,fetch(path+(path.includes('?')?'&':'?')+'rig=38').then(r=>{if(!r.ok)throw Error('Could not load '+path);return r.json()}));return cache.get(path)}
 const stls=new Map(),loader=new STLLoader()
 async function visuals(key){
  const links=(await read('visual-links.json'))[key]

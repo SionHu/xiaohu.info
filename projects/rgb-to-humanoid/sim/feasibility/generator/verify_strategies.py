@@ -4,7 +4,7 @@ from catalog_gate import read,require
 from mesh_gate import approved
 import mujoco as mj,numpy as np,csv,io
 dest=out.parent/'strategies'
-scripts=['hand_fit.py','human_hand.py','extract_landmarks.py','contact_plans.py','browser_contacts.py','strategy_sweep.py']
+scripts=['hand_fit.py','human_hand.py','extract_landmarks.py','contact_plans.py','browser_contacts.py','strategy_sweep.py','support_planner.py']
 files=[out/'manifest.json',out/'web/manifest.json',root/'contact-ik.mjs',dest/'priors.json',dest/'excerpts.json',dest/'contacts.json',root.parent/'retail/vision/hand.task']+[root/'generator'/k for k in scripts]
 prior=read(dest/'priors.json')
 catalog=read(out/'sites.json')
@@ -27,7 +27,15 @@ for sku,sites in catalog.items():
     s=sites[i]
     raw=read(out/'web'/f"{sku}-{n}-{s['side']}.json")
     start=raw['plans'][int(sku=='p010' and s['z']==233)]['keys'][0]
-    require(plan['open']==start[3:3+len(bounds)],'Changed pregrasp')
+    if method=='contact':
+     require(plan['open']==start[3:3+len(bounds)],'Changed pregrasp')
+    else:
+     screen=plan['screen']
+     require(plan['site']==s and screen['mu']==.48 and 1<=screen['candidates']<=4,'Missing offline screening')
+     require(-1<=screen['support']<=1 and 0<=screen['contact']<=1 and np.isfinite(screen['score']),'Invalid support')
+     require(np.all(plan['open']>=bounds[:,0]) and np.all(plan['open']<=bounds[:,1]),'Invalid preshape')
+     require(len(plan['initial'])==max(raw['adr'])+2 and np.isfinite(plan['initial']).all(),'Invalid initial pose')
+     require(all(v==raw['plans'][0]['q'][j] for j,v in enumerate(plan['initial']) if j>=min(raw['off'])-1),'Changed object state')
     require(np.all(np.abs(plan['shift'])<=[.002 if sku=='p123' else .009,.012,.012]),'Excessive wrist adjustment')
     require(np.all(plan['close']>=bounds[:,0]) and np.all(plan['close']<=bounds[:,1]),'Joint commands outside bounds')
     require(plan['target']==plans['contact'][n][i]['target'],'Changed contact objective')
@@ -36,6 +44,8 @@ for sku,sites in catalog.items():
   else:
    path=dest/(sku+'-'+method+'.json');report=read(path);files.append(path)
    require(report['method']==method,'Wrong method')
+   if method=='huro':
+    require(report['planHash']==hashlib.sha256((dest/(sku+'-plans.json')).read_bytes()).hexdigest(),'Plans changed after scoring')
   require(report['sku']==sku and report['sites']==sites and report['mesh']==approved(sku)['signature'] and report['engine']==mj.mj_versionString(),'Wrong source model')
   require(len(report['cases'])==81,'Missing trials')
   for row,c in zip(report['cases'],fixed['cases']):

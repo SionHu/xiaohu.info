@@ -2,7 +2,7 @@ import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 import {inventory} from './inventory.js?v=34'
-import {visuals,read} from './rig.js?v=34'
+import {visuals,read} from './rig.js?v=38'
 import {bagMesh} from './bags.js?v=34'
 import {packageMesh} from './packages.js?v=34'
 import {replayMesh} from './packageRig.js?v=34'
@@ -238,8 +238,15 @@ function choose(m,n=hand){
 function compare(s,tested){
  ui.methods.replaceChildren()
  for(const [m,name] of Object.entries(methods))button(ui.methods,name,method===m,()=>choose(m))
- ui.methodNote.textContent=notes[method]
+ ui.methodNote.textContent=method==='huro'&&tested?
+  'HuRo + IK · Offline MuJoCo screening for approach clearance, finger preshape and weight support during transfer.':
+  notes[method]+(method==='huro'?' Custom target · no offline screening.':'')
  ui.origin.textContent=clips[id]
+ const screen=tested&&method==='huro'&&screened.huro[hand][index]?.screen
+ if(screen){
+  const pct=x=>Math.round(x*100)+'%'
+  ui.methodNote.textContent+=' Planning only · μ 0.48 · '+pct(screen.support)+' signed weight support · '+pct(screen.contact)+' of transfer with ≥2 loaded links.'
+ }
  ui.matrix.replaceChildren()
  const label=(tag,v)=>{const node=document.createElement(tag);node.textContent=v;ui.matrix.append(node)}
  label('small','Pass · Review')
@@ -304,12 +311,13 @@ function update(next='rotate'){
  history.replaceState(null,'',url)
  if(parent!==window)parent.postMessage({type:'grasp-selection',url:url.href},location.origin)
 }
+let screened
 async function load(){
  ui.sku.value=id
  const path='primitives/'+id
  ;[report,shots,object]=await Promise.all([read(path+'.json'),read(path+'-closure.json'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
  published.fixed=report
- ;[published.contact,published.huro]=await Promise.all(['contact','huro'].map(m=>read(reportPath(id,m))))
+ ;[published.contact,published.huro,screened]=await Promise.all([read(reportPath(id,'contact')),read(reportPath(id,'huro')),read('strategies/'+id+'-plans.json')])
  for(const [m,r] of Object.entries(published)){
   if(r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==81||JSON.stringify(r.sites)!==JSON.stringify(definitions[id])||(r.method||'fixed')!==m)throw Error('Stale results')
  }
@@ -336,7 +344,7 @@ for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
 ui.sku.onchange=()=>{const url=new URL(location.href);url.searchParams.set('sku',ui.sku.value);url.searchParams.delete('site');location.replace(url)}
 let job=null,currentLive=null,showLive=false,preferPublished=false,liveUrl=null
 const runs=new Map()
-const keyFor=(s,m=method)=>(m==='fixed'?'grasp-run-v36-':'grasp-run-v37-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
+const keyFor=(s,m=method)=>(m==='fixed'?'grasp-run-v36-':'grasp-run-v38-'+m+'-')+id+'-'+JSON.stringify([s.name,s.x,s.z,s.side])
 function getRun(s,m=method){
  const key=keyFor(s,m)
  try{
@@ -375,7 +383,7 @@ ui.run.onclick=()=>{
  const failed=why=>{if(job===task)finishRun('Run stopped. '+why)}
  try{
   Object.keys(names).forEach((n,h)=>{
-   const worker=new Worker(new URL('./trial-worker.js?v=37',import.meta.url),{type:'module'})
+   const worker=new Worker(new URL('./trial-worker.js?v=38',import.meta.url),{type:'module'})
    workers.push(worker)
    worker.onerror=e=>failed(e.message||'Could not start MuJoCo. Try reloading the page.')
    worker.onmessage=({data:{error,row,i,plan}})=>{

@@ -60,6 +60,7 @@ def simulate(sku,n,site,mu,off,sub):
  # Pre-open finger joints for the full package, close deeper at the tie.
  if n=='dex3':op=np.array([0,.04,.04,.35,.42,.35,.42])
  if n=='brainco':op=np.array([1.50,.01,.14,.14,.14,.14])
+ op=np.array(v.get('preshape',op))
  cl=op+(cl-op)*({'dex1':1.35,'dex3':1.38,'brainco':1.30}[n] if narrow else .88)
  start=np.array([site['x'],0,site['z']])*.001-rot.apply(v['center'])
  retreat=np.array([side*.145,0,0] if side else [0,0,.155])

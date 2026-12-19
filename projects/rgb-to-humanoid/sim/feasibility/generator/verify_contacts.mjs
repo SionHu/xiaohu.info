@@ -6,7 +6,7 @@ try{
  const page=await browser.newPage()
  await page.goto(base+'method.html')
  const samples=await page.evaluate(async()=>{
-  const {fit,applyFit}=await import('./contact-ik.mjs?v=37')
+  const {fit,applyFit}=await import('./contact-ik.mjs?v=38')
   const {default:load}=await import('../mujoco.js')
   const mj=await load(),json=async f=>(await fetch(f)).json(),sites=await json('primitives/sites.json'),results=[]
   for(const [sku,targets] of Object.entries(sites)){
@@ -16,9 +16,22 @@ try{
     for(const method of ['contact','huro']){
      const r=await fit(mj,p,sku,hand,{...t,z:t.z-.3},method)
      const copy=structuredClone(p)
-     applyFit(copy,sku,t,r)
+     applyFit(copy,sku,t,r,hand)
      const keys=copy.plans[0].keys
      if(keys[0].length!==p.adr.length||keys[2][3]!==r.close[0])throw Error('Wrong command size')
+     for(const site of targets){
+     const model=site.side?await json('primitives/web/'+sku+'-'+hand+'-'+site.side+'.json'):p
+     const ref=await fit(mj,model,sku,hand,site,method)
+     if(method==='huro'&&ref.screen?.mu!==.48)throw Error('Reference plan missing')
+
+     const checked=structuredClone(model)
+     applyFit(checked,sku,site,ref,hand)
+     const [x,y,z]=ref.shift
+     const expected=sku==='beef-profile'&&hand!=='dex1'?[y,-x,z]:site.side?[site.side*z,y,-site.side*x]:[x,y,z]
+     const first=checked.plans[0].keys[0]
+     if(expected.some((a,j)=>Math.abs(first[j]-model.plans[0].keys[0][j]-a)>1e-10))throw Error('Wrist frame mismatch')
+     if(ref.open.some((a,j)=>first[j+3]!==a))throw Error('Preshape mismatch')
+     }
      plans.push(r)
     }
     results.push({sku,hand,plans})
@@ -31,5 +44,5 @@ try{
   assert.notDeepEqual(plans[0].close,plans[1].close)
   for(const plan of plans)assert.ok(plan.shift.every(v=>Math.abs(v)<=.012))
  }
- console.log(samples.length,'hand and product combinations verified on custom targets')
+ console.log(samples.length,'hand and product combinations verified on custom and reference targets')
 }finally{await browser.close()}

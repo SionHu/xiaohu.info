@@ -10,6 +10,29 @@ Use [Grasps](https://xiaohu.info/projects/rgb-to-humanoid/?scene=retail&mode=edi
 
 The five excerpts use local CPU MediaPipe world landmarks. They are wrist-relative estimates. HuRo stages 1–7 and the robot overlay are not run. Two frames cannot capture the full manipulation. P123 mirrors one observed hand across the pouch and uses Pure Harmony footage as a proxy. P062 uses Chips Oman shelf fronting as a proxy for a Lay’s bag transfer. P118 flavor and P046 pasta cut are unverified. See [clip hashes and excerpt-relative times](../strategies/excerpts.json).
 
+## Reference grasp screening
+
+The P118 controller uses a different yaw convention from the nominal IK rig. Dex3 and BrainCo map a local wrist correction (x, y, z) to (y, −x, z) before converting to the controller frame. Dex1 retains its original orientation. The browser regression test covers each hand and product.
+
+For the P010 and P046 comparison, Dex3 now begins with its distal thumb at the upper bound of 0 radians. The archived package experiments used +0.04 radians. All three comparison methods use in-range starting positions. The model verifier checks all exported initial actuator positions.
+
+HuRo + IK now includes an offline controller search. The measured difference against contact IK includes the search budget and cannot isolate the contribution of video.
+
+1. Keep the original HuRo solve as a candidate. Generate alternatives by blending closure with the neutral command, reducing wrist shift, or raising clearance with additional preload. For each alternative, perform a bounded coordinate search over individual actuators toward the first HuRo posture. Mimic joints stay coupled.
+2. Sample the entire collision model at 13 points on the straight approach. Reject initial overlap, penalize squared penetration along the path and keep the original abort logic during physics simulation. Sampling can miss collisions between points.
+3. Run candidates at zero offset with planning friction 0.48 using both benchmark timesteps. During horizontal transfer sample every 10 ms. Sum world vertical hand forces on the product, divide by weight, clip each signed ratio to [−1, 1] and average. Count the share of samples with at least two loaded links. This measure includes shear and does not prove opposition.
+4. Rank by paired task success, weight support, contact duration, sustained hold and agreement with the second HuRo posture. Penalize blocked approaches, review cases and path penetration. Freeze one command set per hand and site before evaluating the nine test conditions. Infeasible candidates can still rank first when none succeed. The fixed and contact-only baselines do not use this search.
+
+The browser reuses these plans on exact reference targets. Edited targets receive online IK without offline screening. The per-target planning diagnostics are separate from scored trials. All strategies still release on schedule and have no object pose override. The existing HuRo inputs supply a posture prior. Human contact forces and continuous fingertip tracks are unavailable.
+
+## Workflow review
+
+- [dex-retargeting](https://github.com/dexsuite/dex-retargeting) maps joints by name. Add a URDF-to-MuJoCo round-trip test with asymmetric finger poses, wrist axes and mirrored hands before accepting a new embodiment.
+- [DexGraspNet](https://github.com/PKU-EPIC/DexGraspNet) separates generation from validation. Its [energy function](https://github.com/PKU-EPIC/DexGraspNet/blob/main/grasp_generation/utils/energy.py) combines distance, force closure and penetration costs. Its [Isaac validator](https://github.com/PKU-EPIC/DexGraspNet/blob/main/grasp_generation/utils/isaac_validator.py) tests rotated grasps with default hand and object friction of 3.0. Borrow the rotation stress test, keeping our own friction grid. Keep a frozen candidate set and test unseen mass, offsets, orientation and packaging batches after measuring them physically. The present grid is a development benchmark.
+- [GraspGen](https://github.com/NVlabs/GraspGen) demonstrates collision filtering against a scene point cloud. Add shelf and neighboring inventory to these wrist-only tests before claiming stocking feasibility. Its stock grippers differ from these hands.
+- [DexMachina](https://github.com/MandiZhao/dexmachina) targets functional bimanual retargeting. Collect both hands for P123 and evaluate asymmetric load sharing and controlled release. A mirrored wrist cannot test these behaviors.
+- Add an equal-budget search without HuRo, retain a separate frame-only control, and measure real hand pad friction, coupling and force limits on a small SKU subset. Report physical uncertainty independently from controller failure.
+
 ## Comparable conditions
 
 All native strategies use the same annotations, approach orientations, wrist trajectory timing, physical objects, contact models, masses, friction settings, actuator limits, finger rate clamps, release and scoring code. P062 uses the original compliant pads. Pad mounts are built before fitting any closure. Commands compensate for the existing controller gains at the input. No constraint or external force attaches the product. Over-speed, flex inversion, insufficient bilateral contact on an otherwise passing P123 trial or timestep disagreement force review. Holds are measured during transfer using the original thresholds. Wrist rigs lack arm reach and shelving. Repeated configurations on five estimated packages are not independent hardware validation.
@@ -28,9 +51,14 @@ git clone https://github.com/3587jjh/HuRo /tmp/HuRo
 git -C /tmp/HuRo checkout 082fb40e4e2e4304ccf82d53fdaf36747bc32d75
 "$H" extract_landmarks.py /path/to/excerpts.json /tmp/points.json
 PYTHONPATH=/tmp/HuRo "$H" human_hand.py /tmp/points.json ../strategies/priors.json
+python primitives.py
+python primitive_preview.py
+python export_web.py
 python contact_plans.py
 python browser_contacts.py
-python primitives.py
+python verify_primitives.py --record
+python verify_web_models.py --record
+python support_planner.py
 python strategy_sweep.py
 python verify_strategies.py --record
 ```

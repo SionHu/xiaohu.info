@@ -20,6 +20,8 @@ for sku in read(out/'sites.json'):
    require(m.actuator_trnid[:,0].tolist()==p['adr'],'Wrong drive order')
    require(len(p['plans'])==(2 if sku=='p010' else 1),'Missing keyframes')
    require(all(len(plan['keys'])==9 and len(plan['q'])==m.nq for plan in p['plans']),'Invalid keyframes')
+   for plan in p['plans']:
+    require(all(a<=plan['keys'][0][j]<=b for j,(a,b) in zip(p['fi'],p['limits'],strict=True)),'Initial pose exceeds joint limits')
    if sku=='beef-profile':require(p['off']==[m.nq-6],'Wrong can offset')
    if sku in ['p123','p062']:require(len(p['off'])==m.nflexvert==len(p['pts']),'Wrong flex offsets')
 hashes={str(p.relative_to(root.parent)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}

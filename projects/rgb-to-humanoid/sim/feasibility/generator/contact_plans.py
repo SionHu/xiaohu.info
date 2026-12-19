@@ -63,6 +63,7 @@ def fit(sku,t,n,prior):
 if __name__=='__main__':
  human=json.load(open(dest/'priors.json'))
  for sku,sites in json.load(open(out/'sites.json')).items():
+  if len(sys.argv)>1 and sku not in sys.argv[1:]:continue
   plans={}
   for method in ['contact','huro']:
    plans[method]={n:[fit(sku,t,n,None if method=='contact' else np.mean(human[sku][n],axis=0)) for t in sites] for n in hands}

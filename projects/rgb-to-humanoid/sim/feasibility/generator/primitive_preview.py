@@ -18,8 +18,7 @@ def snapshot(args):
   a,f=test(n,cached(make,n,side=t['side']),.35,0,1,t['z']/1000,x0=t['x']/1000,side=t['side'])
   frame=f[17]
  else:
-  from packaged import simulate
-  a,f=simulate(sku,n,t,.35,0,1)
+  a,f=package_trial(sku,n,t,.35,0,1)
   frame=f[37]
  return dict(hand=n,site=t['name'],status=a['status'],lift=a['lift'],frame=frame)
 
