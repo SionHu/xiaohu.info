@@ -1,0 +1,70 @@
+name: Retail release
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master, retail-release-checks]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GENERATOR: projects/rgb-to-humanoid/sim/feasibility/generator
+  OPENBLAS_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  checks:
+    name: Catalog, physics and browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install benchmark dependencies
+        run: python -m pip install -r "$GENERATOR/requirements.txt" networkx
+      - name: Check inventory, source images, physical constraints and saved trials
+        run: |
+          cd "$GENERATOR"
+          python release_checks.py
+          git diff --exit-code
+      - name: Build the same Pages site for testing and deployment
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Test the built website
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          python -m http.server 8954 --bind 127.0.0.1 -d _site >"$RUNNER_TEMP/http.log" 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8954/ >/dev/null
+          node "$GENERATOR/verify_site.mjs" http://127.0.0.1:8954
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        with:
+          path: ./_site
+  publish:
+    name: Publish verified site
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
