@@ -17,7 +17,7 @@
   let path=scene.value==='catalog'?'feasibility/catalog.html':scene.value==='feasibility'?'feasibility/index.html':scene.value==='kitchen'?'player.html':scene.value==='upload'?'retail/import.html':
    mode==='replay'||q.has('t')||q.has('view')?'retail/player.html':mode==='jaws'?'retail/grasp.html':'retail/dex.html'
   const player=new URL('./sim/'+path,location.href)
-  q.delete('scene');q.set('v',scene.value==='kitchen'?'13':scene.value==='feasibility'?'12':scene.value==='catalog'?'8':'7');player.search=q
+  q.delete('scene');q.set('v',scene.value==='kitchen'?'13':scene.value==='feasibility'?'13':scene.value==='catalog'?'9':'7');player.search=q
   open.href=frame.src=player.href
   document.querySelector('#notes').open=false
   document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==scene.value)

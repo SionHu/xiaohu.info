@@ -1,0 +1,67 @@
+{
+  "variant": "Fancy Feast Gravy Lovers Beef Feast P\u00e2t\u00e9 in Gravy, 3 oz",
+  "formula": "A649823",
+  "formula_source": "https://www.purina.com/sites/default/files/product-label-deck-file/2024-05/6498-a649823-fancy-feast-gravy-lovers-beef-feast-pate-in-gravy-gourmet-cat-food-lj3.pdf",
+  "images": {
+    "front.jpg": "https://i5.walmartimages.com/asr/b5eb7d86-d360-41a7-a6a0-461034d1ccca.236b3a67b26167987a398eb62e17fe20.jpeg",
+    "panel.jpg": "https://image.chewy.com/catalog/general/images/fancy-feast-gravy-lovers-beef-feast-pate-wet-cat-food-3oz-can-case-of-24/img-437889._SL1200_QL100_V1_.jpg"
+  },
+  "rear_layout": "Reconstructed from retailer artwork. No verified rear photograph.",
+  "sectors": [
+    {
+      "name": "Front",
+      "degrees": [
+        -78,
+        78
+      ],
+      "image": "front.jpg",
+      "projection": "photo"
+    },
+    {
+      "name": "Analysis",
+      "degrees": [
+        78,
+        126
+      ],
+      "image": "panel.jpg",
+      "rect": [
+        33,
+        214,
+        223,
+        448
+      ]
+    },
+    {
+      "name": "Ingredients",
+      "degrees": [
+        126,
+        234
+      ],
+      "image": "panel.jpg",
+      "rect": [
+        31,
+        31,
+        450,
+        212
+      ]
+    },
+    {
+      "name": "Food illustration",
+      "degrees": [
+        234,
+        282
+      ],
+      "image": "panel.jpg",
+      "rect": [
+        226,
+        215,
+        450,
+        451
+      ]
+    }
+  ],
+  "sha256": {
+    "front.jpg": "309fbf6fb9921e704b64da408723177ac54e3d02dc93b2dd55d8337c1c621d23",
+    "panel.jpg": "0e7bbcc140b14cc057ecefabf208cb01b703210be503ee7983e140dc62a2ce5c"
+  }
+}

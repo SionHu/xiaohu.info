@@ -31,11 +31,22 @@ ellipse('Pull ring',0,6,35.25,10.5,12.8,3.3,.85)
 ellipse('Scored opening',0,0,34.96,22.2,22.2,.28,.14)
 for name,r,y,z,height,sx in [('Bridge',4,-7,35.06,.83,1.9),('Pin',2.1,-6.5,35.76,.57,1),('Fulcrum',3.8,-10.8,35.06,.55,1.35)]:
  m=tm.creation.cylinder(r,height,sections=60);m.vertices[:,0]*=sx;m.apply_translation([0,y,z]);metal(name,m.vertices,m.faces)
-# Project the visible label onto the sidewall. No mirrored branding on the hidden side.
-img=Image.open(root/'front.jpg')
-mat=PBRMaterial(baseColorTexture=img,metallicFactor=0.,roughnessFactor=.62,doubleSided=True)
-paper=PBRMaterial(baseColorFactor=[239,224,191,255],roughnessFactor=.7,metallicFactor=0.)
-for name,lo,hi,material in [('Product photograph',-78,78,mat),('Unobserved label',78,282,paper)]:
+# Cylindrical UV sectors. Directly sample the original files without baking or mirroring.
+import json, hashlib
+spec=json.loads((root/'label.json').read_text())
+materials={}
+for file,checksum in spec['sha256'].items():
+ path=root/file
+ if hashlib.sha256(path.read_bytes()).hexdigest()!=checksum:
+  raise ValueError(f'Review the changed artwork and UV calibration for {file}')
+ materials[file]=PBRMaterial(baseColorTexture=Image.open(path),metallicFactor=0.,roughnessFactor=.62,doubleSided=True)
+start=edge=spec['sectors'][0]['degrees'][0]
+for sector in spec['sectors']:
+ name=sector['name']
+ lo,hi=sector['degrees']
+ if lo!=edge or hi<=lo:raise ValueError(f'Gap or overlap at {name}')
+ edge=hi
+ material=materials[sector['image']]
  v=[];f=[];uv=[]
  for j,t in enumerate(np.linspace(*np.radians([lo,hi]),161)):
   x,y=np.sin(t),np.cos(t)
@@ -43,10 +54,16 @@ for name,lo,hi,material in [('Product photograph',-78,78,mat),('Unobserved label
    v.append([31.39*x,-31.39*y,z])
    u=210+(179+5*k)*x/(1-.065*y)
    py=(301+38*y) if k==0 else (136+27*y)
-   uv.append((u/420,1-py/420))
+   if sector.get('projection')=='photo':
+    uv.append((u/420,1-py/420))
+   else:
+    left,top,right,bottom=sector['rect'] # origin at top left, 480-unit reference
+    uv.append(((left+(right-left)*j/160)/480,1-(bottom if k==0 else top)/480))
+   if not all(0<=q<=1 for q in uv[-1]):raise ValueError(name)
   i=j*2
   if j:f.extend([[i-2,i,i+1],[i-2,i+1,i-1]])
  m=tm.Trimesh(v,f,process=False);m.visual=tm.visual.TextureVisuals(uv=uv,material=material);scene.add_geometry(m,geom_name=name)
+if edge-start!=360:raise ValueError("Incomplete label")
 scene.apply_transform(tm.transformations.rotation_matrix(-np.pi/2,[1,0,0])@tm.transformations.translation_matrix([0,0,-18.415]))
 scene.apply_scale(.001)
 assert np.allclose(scene.extents,[.06604,.03683,.06604])

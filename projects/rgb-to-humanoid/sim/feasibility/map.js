@@ -109,7 +109,7 @@ async function select(mass,mu,frame=0){
  const c=chosen=find(mass,mu);controls()
  try{
  const path=data.id+'/',[h,f]=await Promise.all([read(path+hand+'.json'),read(path+(data===vision?'rgb/':data===adaptive?'adaptive/':'')+c.id+'.json')]);if(ticket!==rev)return
- if(data.geometry==='profile'&&!canSource)canSource=(await new GLTFLoader().loadAsync(path+'can.glb')).scene
+ if(data.geometry==='profile'&&!canSource)canSource=(await new GLTFLoader().loadAsync(path+'can.glb?v=2')).scene
  if(ticket!==rev)return
  geometry(h,f[0][0].length);frames=f;ui.time.max=f.length-1
  ui.title.textContent=(data===vision?'RGB · ':data===adaptive?'Adaptive · ':'Fixed · ')+data.hands[hand].label+' · '+mass+' g · μ '+mu+' · '+c.offset+' mm'

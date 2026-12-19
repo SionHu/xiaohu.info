@@ -19,6 +19,11 @@ for(const [x,y,z,p] of [[3,6,3,1.9],[-4,2,-4,1.3]]){
 let group,object,bounds,points,id,nonce=0,wire=false,box=false,mask=false,items=[]
 function reset(){cam.position.set(.25,.44,1).normalize().multiplyScalar(2.9/Math.min(1,cam.aspect));orbit.update();render()}
 ui.reset.onclick=reset
+ui.rear.onclick=()=>{
+ if(orbit.autoRotate)ui.spin.click()
+ cam.position.set(0,.085,-1).normalize().multiplyScalar(2.15/Math.min(1,cam.aspect))
+ orbit.update();render()
+}
 function toggle(){
  ui.spin.setAttribute('aria-pressed',orbit.autoRotate)
  ui.grasp.setAttribute('aria-pressed',mask)
@@ -99,7 +104,8 @@ async function choose(x){
  if(parent!==window)parent.postMessage({type:'catalog-selection',id},location.origin)
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
- const profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(profile?'/can.glb':'/can.obj')
+ const profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(profile?'/can.glb?v=2':'/can.obj')
+ ui.rear.hidden=!profile
  ui.badge.textContent=scan?'HOT3D · Reference scan':x.product_url?'Likely match · Estimated mass':'Simulation baseline'
  ui.code.textContent=scan?'Object '+x.scan:x.upc_candidate?'Candidate UPC '+x.upc_candidate:id
  ui.action.textContent=scan?'Open kitchen scene ↗':'View hand feasibility ↗'
@@ -129,8 +135,10 @@ async function choose(x){
   rows(ui.meta,[['Mass · estimated',x.masses_g[0]+' g'],['Mass sweep',x.masses_g.join(' / ')+' g'],['Hand friction μ',x.friction.join(' / ')],['Grasp samples',region.samples.length],['Solver','MuJoCo '+x.engine]])
   ui.notes.textContent=(x.mass_notes||x.source).replace(/\.$/, '')+'. Label artwork is illustrative. Rim and lid details are omitted.'
   if(profile){
-   ui.notes.textContent='Front label projected from a Walmart product photo. Rear left blank. Wall, foot, lid and rim are estimated. Pull tab and grooves are visual only. '+x.mass_notes
-   link('Product photo',x.photo)
+   ui.notes.textContent='Front label projected from a Walmart product photo. Rear layout reconstructed from Chewy artwork. No verified rear photo. Wall, foot, lid and rim are estimated. Pull tab and grooves are visual only. '+x.mass_notes
+   link('Front · Walmart',x.photo)
+   link('Panel · Chewy','https://www.chewy.com/fancy-feast-gravy-lovers-beef-feast/dp/1187662')
+   link('Label sources',id+'/label.json')
   }
   link(profile?'Download GLB':'Download OBJ',path,true);link('Grasp mask',id+'/mask.json',true);link('Metadata',id+'/map.json',true);link('Dimensions',x.dimensions_source);link('Mass source',x.gross_proxy_source);link('Amazon',x.product_url)
  }

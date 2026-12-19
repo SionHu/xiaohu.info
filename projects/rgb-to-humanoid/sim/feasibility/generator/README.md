@@ -39,3 +39,17 @@ python geometry_report.py
 
 The measured image coordinates in visual.py and the contact dimensions in
 can_profile.py are specific to this package. See ../method.html for assumptions.
+
+### Wrap a cylindrical SKU
+
+Search manufacturer and retailer galleries by unit UPC and full variant.
+Review each image for matching formula, size and revision. Prefer direct
+photos. Label a panel reconstructed from marketing artwork as estimated.
+Keep images next to label.json. Record original URLs, file hashes and
+ordered sectors spanning exactly 360 degrees. For flat artwork supply
+[left, top, right, bottom] in a normalized 480 × 480 reference. The photo
+projection in visual.py is calibrated specifically to the Walmart front.
+Recalibrate it for a different package. Run python visual.py and inspect
+the front, rear and seams in the catalog. Confirm that text reads left
+to right and the model bounds are unchanged. Only change collision data
+when geometric measurements justify it.
