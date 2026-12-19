@@ -42,7 +42,14 @@ def verify():
  require(data['engine']==base['engine']==mj.__version__,'Engine changed')
  require(len(data['cases'])==len(base['cases'])==270,'Missing trials')
  require(data['points']==pts.tolist() and data['cells']==np.array(cells).tolist(),'Flex topology')
- require(read(dest.parent/'surfaces.json')==export(),'Stale surface geometry')
+ saved=read(dest.parent/'surfaces.json')
+ for version,mesh in export().items():
+  current=saved[version]
+  require(current['layers']==mesh['layers'] and current['boundary']==mesh['boundary'] and current['points']==mesh['points'],'Stale surface geometry')
+  # BLAS implementations round the barycentric solve differently on Linux and macOS.
+  for a,b in zip(current['targets'],mesh['targets'],strict=True):
+   for u,v in zip(a,b,strict=True):
+    require(u['face']==v['face'] and all(np.allclose(u[k],v[k],rtol=0,atol=1e-12) for k in ['w','p']),'Stale target')
  tools=read(dest.parent/'revised/rig.json')
  rest=volumes(pts[None])
  require(np.min(abs(rest))>1e-10,'Degenerate rest tetrahedron')
