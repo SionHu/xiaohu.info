@@ -40,11 +40,10 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','23')
+  q.set('v','24')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
-  next.addEventListener('load',()=>next.contentDocument?.addEventListener('click',route))
   open.href=next.src=player.href
   frame.replaceWith(next);frame=next
   grasp.disabled=true;$('notes').open=false
@@ -88,6 +87,9 @@
   }else return
   if(!Object.hasOwn(modes[s],m))return
   e.preventDefault();q.delete('scene');q.delete('mode');change(s,m,Object.fromEntries(q))
+ }
+ window.attachLabNavigation=doc=>{
+  if(doc.defaultView===frame.contentWindow)doc.addEventListener('click',route)
  }
  $('notes').addEventListener('click',route)
  show()
