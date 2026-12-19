@@ -217,7 +217,7 @@ async function start(){
  ui.hand.disabled=ui.grip.disabled=ui.sphere.disabled=true
  const [report,item]=await Promise.all([read('canonical/'+id+'.json?v=42'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
  if(report.sku!==id||report.rows.length!==150)throw Error('Incomplete grid')
- data=report;map(item);pose.visible=false
+ data=report;map(item);pose.visible=false;ui.compareFit.disabled=false
  ui.metric.onchange=()=>select(direction,twist,hand)
  ui.hand.onchange=()=>select(direction,twist,ui.hand.value)
  ui.sphere.onclick=ui.grip.onclick=e=>{
@@ -227,3 +227,69 @@ async function start(){
  resize();select(direction,twist,hand)
 }
 start().catch(fail)
+
+async function compareFits(release=['p010','p046'].includes(id)){
+ ui.variants.hidden=!['p010','p046'].includes(id)
+ ui.fitNote.hidden=release
+ ui.releaseStudy.setAttribute('aria-pressed',release)
+ ui.fingerStudy.setAttribute('aria-pressed',!release)
+ if(release){
+  const rows=await read('canonical/refit/'+id+'-release.json?v=43')
+  ui.fitIntro.textContent=inventory.find(i=>i.id===id).name+' · Top 0° · Accepted out of nine starts, ordered original / +1 mm / +3 mm. Only the vertical wrist command changes during set-down and withdrawal. Select a hand for outcomes.'
+  ui.fitRows.replaceChildren()
+  for(const [key,name] of Object.entries(names)){
+   const fits=rows.filter(r=>r.hand===key)
+   const button=cell(ui.fitRows,'','',()=>{
+    for(const b of ui.fitRows.children)b.setAttribute('aria-pressed',b===button)
+    ui.fitCases.replaceChildren()
+    for(const title of ['μ / mm','Original','+1 mm','+3 mm'])cell(ui.fitCases,title)
+    fits[0].cases.forEach((c,i)=>{
+     cell(ui.fitCases,c.mu+' / '+c.offset)
+     for(const fit of fits){
+      const a=fit.cases[i]
+      const el=cell(ui.fitCases,a.reason||a.decision,accepted(a)?'some':'')
+      el.title=a.runs.map(r=>r.status+' · '+r.rate.toFixed(3)+'× speed limit').join(' / ')
+     }
+    })
+    ui.fitSummary.textContent='Peak joint speed at μ 0.65 and 0 mm offset, taking the higher of both timesteps. '+fits.map(f=>Math.max(...f.cases[7].runs.map(r=>r.rate)).toFixed(2)+'×').join(' → ')+' the limit. Above 1× fails.'
+   })
+   button.innerHTML='<b>'+name+'</b>'+fits.map(f=>'<span>'+f.cases.filter(accepted).length+'/9</span>').join('')
+   if(key===hand)button.click()
+  }
+  ui.fits.showModal()
+  return
+ }
+ const report=await read('canonical/refit/'+id+'-summary.json?v=43')
+ const count=r=>r.cases.filter(accepted).length
+ const outcome=c=>c.decision==='review'?c.reason:c.decision
+ ui.fitIntro.textContent=inventory.find(i=>i.id===id).name+' · Original → refit. '+(report.validation?'200 candidates per hand, eight finalists tested at four extra settings.':'40 candidates per hand, one calibration setting.')+' Selection used separate friction and offset settings. This pilot reuses known products and directions.'
+ if(id==='p123')ui.fitIntro.textContent+=' No candidate passed calibration. All 60 side probes inverted the mesh. All three displayed finalists triggered review. These are failed probes, not recommended grasps.'
+ ui.fitRows.replaceChildren()
+ for(const fit of report.rows){
+  const original=row(fit.direction,fit.twist,fit.hand)
+  const button=cell(ui.fitRows,'','',()=>{
+   for(const b of ui.fitRows.children)b.setAttribute('aria-pressed',b===button)
+   ui.fitCases.replaceChildren()
+   for(const title of ['μ / mm','Original','Refit'])cell(ui.fitCases,title)
+   fit.cases.forEach((c,i)=>{
+    cell(ui.fitCases,c.mu+' / '+c.offset)
+    for(const test of [original.cases[i],c]){
+     const el=cell(ui.fitCases,outcome(test),accepted(test)?'some':'')
+     el.title=test.runs.map(r=>r.status+' · '+r.lift+' mm lift · '+r.rate.toFixed(3)+'× limit').join(' / ')
+    }
+   })
+   ui.fitSummary.textContent='Wrist center adjustment from the original fit in XYZ (mm) '+fit.delta.map(v=>v.toFixed(1)).join(', ')+'. Joint speed, inversion and timestep flags still reject a placement.'
+  })
+  button.innerHTML='<b>'+names[fit.hand]+'</b><span>'+fit.direction+' '+angle(fit.twist)+'</span><b>'+count(original)+'/9 → '+count(fit)+'/9</b>'
+  if(fit.hand===hand)button.click()
+ }
+ ui.fits.showModal()
+}
+if(id!=='beef-profile'){
+ ui.releaseStudy.onclick=()=>compareFits(true).catch(fail)
+ ui.fingerStudy.onclick=()=>compareFits(false).catch(fail)
+ ui.compareFit.disabled=true
+ ui.compareFit.hidden=false
+ ui.compareFit.onclick=()=>compareFits().catch(fail)
+ ui.dismiss.onclick=()=>ui.fits.close()
+}

@@ -4,15 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Directional feasibility · RGB to Humanoid</title>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
-<link rel="stylesheet" href="directions.css?v=42">
+<link rel="stylesheet" href="directions.css?v=43">
 </head>
 <body>
 <header>
  <h1>Directional feasibility</h1>
  <select id="sku" aria-label="Product"></select>
  <select id="hand" aria-label="Hand"></select>
+ <button id="compareFit" hidden>Grasp refit</button>
  <button id="about">Method</button>
- <a download href="canonical/trials.csv?v=42">CSV ↓</a>
+ <a download href="canonical/trials.csv?v=43">CSV ↓</a>
 </header>
 <main>
  <section class="stage">
@@ -38,6 +39,16 @@
   <p id="scope"></p>
  </aside>
 </main>
+<dialog id="fits">
+ <div class="line"><h1>Grasp refit</h1><button id="dismiss">Close</button></div>
+ <div id="variants"><button id="releaseStudy">Release height</button> <button id="fingerStudy">Finger fit</button></div>
+ <p id="fitIntro"></p>
+ <div id="fitRows"></div>
+ <p id="fitNote">Each row compares the same approach, twist and nine conditions with the original and refitted fingers and wrist center. Each hand can select a different pose. Counts include all nine starts. Select a row to inspect paired outcomes.</p>
+ <div id="fitCases"></div>
+ <p id="fitSummary"></p>
+ <a href="canonical/refit/comparison.csv?v=43" download>Download paired results ↓</a>
+</dialog>
 <dialog id="method">
  <div class="line"><h1>How to read this map</h1><button id="close">Close</button></div>
  <p>Choose a hand, then select an arrow or a direction and angle in the table. Drag the product to orbit. Each arrow shows the selected wrist rotation. Each cell summarizes nine starts for one hand, direction and rotation.</p>
@@ -51,5 +62,5 @@
  <p>Hand pose shows the center condition at μ 0.35 and zero offset. Orange dots mark measured contacts. For an obstructed start, the initial pose is shown instead. Selecting a friction cell changes the numerical detail only.</p>
  <p>Results apply to these simulated wrist rigs, fits and estimated package properties. A single failed fit cannot establish a hardware limit. No arm reach, surrounding shelf or alternative grasp targets are modeled here.</p>
 </dialog>
-<script type="module" src="directions.js?v=42"></script>
+<script type="module" src="directions.js?v=43"></script>
 </body></html>

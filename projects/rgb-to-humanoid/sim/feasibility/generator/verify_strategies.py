@@ -133,3 +133,4 @@ hashes={str(p.relative_to(root.parent)):hashlib.sha256(p.read_bytes()).hexdigest
 if '--record' in sys.argv:(dest/'manifest.json').write_text(json.dumps(hashes,indent=1)+'\n')
 require(hashes==read(dest/'manifest.json'),'Regenerate and revalidate the strategy grid')
 subprocess.run([sys.executable,'verify_canonical.py'],check=True)
+subprocess.run([sys.executable,'verify_refit.py'],check=True)

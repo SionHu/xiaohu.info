@@ -37,6 +37,19 @@ try{
   await f('#conditions button').first().click()
   assert.match(await f('#detail').innerText(),/0.15/)
   await f('#matrix button:not(.label)').nth(2).click()
+  if(sku!=='beef-profile'){
+   await f('#compareFit').click()
+   await f('#fitRows button').last().click()
+   if(['p010','p046'].includes(sku)){
+    assert.equal(await f('#fitCases span').count(),40)
+    await f('#fingerStudy').click()
+   }
+   await f('#fitCases span').nth(29).waitFor()
+   await f('#fitRows button').last().click()
+   assert.equal(await f('#fitCases span').count(),30)
+   await page.screenshot({path:'/tmp/'+sku+'43.jpg'})
+   await f('#dismiss').click()
+  }
   await page.screenshot({path:'/tmp/'+sku+'42.jpg'})
   console.log(sku,errors)
  }
