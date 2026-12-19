@@ -9,3 +9,10 @@ Use a clean virtual environment and install requirements.txt. The generator read
 For another cylindrical SKU copy can.json, set a unique lowercase ID, product URL, dimensions, provenance and test arrays. Include zero in offsets_mm. Change clip_event and the source recording in the viewer for another reference. The current trial expects a second-level stack. Tune each preset to the new size before freezing it. The wrist center is the intended can center in the local right wrist frame (meters), tilt is in degrees. The motion starts 70 mm above pickup. This is a fixed-orientation fixture, not a self-planning robot. Add the ID to ../catalog.json after validation. Each sweep writes the mesh, hand-independent mask, per-hand collision hulls, frame tracks and map.json. Do not substitute package mass for filled unit weight.
 
 To add a hand supply a right wrist subtree, local STL transforms and actuator limits. Register it in run.py and configure the corresponding hand preset, joint coupling, exclusions and orientation. Audit open and closed collision envelopes, joint directions and physical force limits. The UI enumerates manifest hands automatically. Validate against hardware before interpreting results as hardware feasibility.
+
+## Paired position-adaptive sweep
+
+    python compare.py beef-pate.json
+    python verify.py ../beef-pate/adaptive
+
+The comparison regenerates each fixed replay and checks every frame and metric against the stored baseline before generating the adaptive counterpart. Centered results must match. The adaptive planner measures the simulated item and support XY once at initialization. It changes wrist translation from approach to placement only. No mass, friction or outcome is used for planning. Compare by case ID in paired.csv. Exact simulated poses exclude localization error.
