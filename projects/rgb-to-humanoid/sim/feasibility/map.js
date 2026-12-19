@@ -48,7 +48,7 @@ function controls(){
  }
  const label=t=>ui.matrix.append(Object.assign(document.createElement('small'),{textContent:t}))
  label('g / μ');data.friction.forEach(label)
- for(const mass of data.masses_g){
+ for(const mass of [...data.masses_g].sort((a,b)=>a-b)){
   label(mass+' g')
   for(const mu of data.friction){
    const c=find(mass,mu),b=document.createElement('button')
@@ -89,9 +89,11 @@ ui.time.oninput=()=>{stop();draw(+ui.time.value)}
 ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0);begin=performance.now()-shown*40;playing=true;ui.play.textContent='Pause'}
 renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}renderer.render(scene,camera)})
 async function boot(){
- for(const id of await read('catalog.json')){const d=await read(id+'/map.json');ui.sku.add(new Option(d.name,id))}
+ for(const id of await read('catalog.json?v=2')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':d.name,id))}
  ui.sku.onchange=async()=>{data=await read(ui.sku.value+'/map.json');hand=Object.keys(data.hands)[0];ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value='0';ui.download.href=data.id+'/map.json'
  ui.spec.textContent='Ø '+data.diameter_mm+' × '+data.height_mm+' mm · Assumed dimensions, mass and friction. Scores apply to this grasp and test rig only.'
+ ui.ident.textContent=data.id==='beef-pate'?'Likely match · estimated mass':'Generic baseline'
+ if(data.id==='beef-pate')ui.spec.textContent='Ø 66.04 × 36.83 mm · 95.25 g estimated sealed. 85.05 g excludes packaging. 100 g tests sensitivity. Friction is assumed.'
  await select(data.masses_g[0],data.friction.at(-1))}
  await ui.sku.onchange()
 }
