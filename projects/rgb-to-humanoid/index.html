@@ -3,12 +3,12 @@ layout: default
 title: RGB to Humanoid | Xiao Hu
 description: Explore first-person video and robot manipulation in a single G1 simulator.
 ---
-<link rel="stylesheet" href="./studio.css?v=26">
+<link rel="stylesheet" href="./studio.css?v=27">
 <main id="robotLab">
 <div class="labTitle"><h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 27h20M7 26l5-12m5-5 8-4 4 3m-6 5-4 1-3-2M10 24l4-8"/><circle cx="13" cy="11" r="4"/><path d="M23 6l2 5 5 2"/></svg>RGB to Humanoid</h1>
 <div class="tools"><button id="expand" aria-pressed="false">Expand</button><a class="open" id="openPlayer" target="_blank" rel="noopener">Player ↗</a></div></div>
 <div class="controls">
-<select aria-label="Scene" id="scene"><option value="retail">Cat food</option><option value="kitchen">HOT3D kitchen</option></select>
+<select aria-label="Scene" id="scene"><option value="retail">Feasibility map</option><option value="kitchen">HOT3D kitchen</option></select>
 <div class="tabs" role="group" aria-label="Workspace"></div>
 <select aria-label="Mode" id="mode"></select>
 <label data-scene="kitchen" hidden>Grasp <select id="grasp"><option value="raw">Contact only</option><option value="assist">Guided replay</option><option value="reference">Pose replay</option></select></label>
@@ -48,4 +48,4 @@ description: Explore first-person video and robot manipulation in a single G1 si
 <div data-scene="upload" hidden><p>Video stays in this browser. Automatic tracks are 2D estimates. The G1 uses the retail simulator’s standardized objects and workspace. Review detections before using the output for training.</p></div>
 </details>
 </main>
-<script src="./dashboard.js?v=26"></script>
+<script src="./dashboard.js?v=27"></script>

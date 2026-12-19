@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id)
  const scene=$('scene'),mode=$('mode'),open=$('openPlayer'),grasp=$('grasp')
  const modes={
-  retail:{execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Hand feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
+  retail:{execution:'Robot execution',reference:'Human reference',generalize:'Generalization',replay:'Fitted replay',jaws:'Parallel jaws',feasibility:'Feasibility map',catalog:'SKU catalog',bottle:'Bottle transfer',upload:'Import RGB video'},
   kitchen:{simulation:'G1 simulator',catalog:'Object catalog'}
  }
  const pages={catalog:'feasibility/catalog.html',feasibility:'feasibility/index.html',simulation:'player.html',upload:'retail/import.html',replay:'retail/player.html',jaws:'retail/grasp.html'}
@@ -40,21 +40,21 @@
   $('expand').textContent=on?'Restore':'Expand'
   $('expand').setAttribute('aria-pressed',on)
  }
- function escape(e){if(e.key==='Escape'&&lab.classList.contains('expanded'))$('expand').click()}
+ function escape(e){if(!e.target.closest?.('dialog')&&e.key==='Escape'&&lab.classList.contains('expanded'))$('expand').click()}
  addEventListener('keydown',escape)
  function show(){
   const q=new URLSearchParams(location.search),old=q.get('scene')
   const s=old==='kitchen'||(old==='catalog'&&q.get('sku')?.startsWith('hot3d-'))?'kitchen':'retail'
-  const fallback=s==='kitchen'?'simulation':q.has('t')||q.has('view')?'replay':'execution'
+  const fallback=s==='kitchen'?'simulation':q.has('t')||q.has('view')?'replay':old==='retail'?'execution':'feasibility'
   const requested=['feasibility','catalog','upload','bottle'].includes(old)?old:q.get('mode')
   const m=Object.hasOwn(modes[s],requested)?requested:fallback
   scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
-  const core=s==='retail'?['execution','feasibility','catalog']:['simulation','catalog']
+  const core=s==='retail'?['feasibility','catalog','execution']:['simulation','catalog']
   const extra=!core.includes(m)
   tabs.replaceChildren(...core.map(k=>{
    const b=document.createElement('button')
-   b.textContent=k==='catalog'?modes[s][k]:k==='feasibility'?'Feasibility':'Simulator'
-   b.setAttribute('aria-pressed',k===m||extra&&k===core[0])
+   b.textContent=k==='catalog'?modes[s][k]:k==='feasibility'?'Trials':'Simulator'
+   b.setAttribute('aria-pressed',k===m||extra&&k==='execution')
    b.onclick=()=>change(s,k)
    return b
   }))
@@ -66,7 +66,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','26')
+  q.set('v','27')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
@@ -76,7 +76,7 @@
    if(!doc)return
    doc.addEventListener('keydown',escape)
    const css=doc.createElement('link')
-   css.rel='stylesheet';css.href=new URL('player.css?v=26',location.href).href
+   css.rel='stylesheet';css.href=new URL('player.css?v=27',location.href).href
    doc.documentElement.dataset.workspace=m
    doc.head.append(css)
   })
@@ -85,7 +85,7 @@
   requestAnimationFrame(slide)
   document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==({simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
  }
- scene.onchange=()=>change(scene.value,active==='catalog'?'catalog':Object.keys(modes[scene.value])[0])
+ scene.onchange=()=>change(scene.value,scene.value==='kitchen'?'simulation':'feasibility')
  mode.onchange=()=>change(scene.value,mode.value)
  grasp.onchange=()=>{
   const inner=frame.contentDocument?.getElementById('physics')

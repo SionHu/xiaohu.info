@@ -21,3 +21,14 @@ button,select,input[type=search]{font-family:inherit;border-radius:7px}
 }
 :root:not([data-workspace=feasibility]) button.active,[data-workspace=catalog] #list button[aria-pressed=true]{background:#08655f;border-color:#08655f;color:white}
 [data-workspace=catalog] #list button[aria-pressed=true] small{color:white}
+:root{accent-color:#303a45}
+body>header,body>footer{font-size:13px}
+:is([data-workspace=catalog],[data-workspace=feasibility]) body>header{background:#fafaf9;padding:8px 12px;border-color:#dedfdf}
+body>header strong,body>header h1{font-size:15px;letter-spacing:-.025em}
+body>header #ident{display:none}
+body>header #compareHands{color:white;background:#242a32}
+body button,body select{border-radius:5px;font-size:13px}
+#hands button.active,button#play,button#go,nav button[aria-pressed=true],:root:not([data-workspace=feasibility]) button.active,[data-workspace=catalog] #list button[aria-pressed=true]{background:#292e35;color:white;border-color:#292e35}
+#pair .current,#ablation{background:#f0f2f4;color:#273649}
+[data-workspace=feasibility] main>aside{padding:12px}
+[data-workspace=feasibility] main>aside h3{font-weight:550;font-size:13px}

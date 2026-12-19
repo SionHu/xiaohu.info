@@ -1,3 +1,4 @@
+import {comparison} from "./compare.js"
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
@@ -126,7 +127,7 @@ async function updateHand(){
 }
 ui.hand.onchange=updateHand
 async function choose(x){
- const ticket=++nonce;id=x.id;list()
+ const ticket=++nonce;id=x.id;list();ui.compareHands.hidden=!!x.scan;ui.compareHands.disabled=false
  updateHand()
  if(group){scene.remove(group);dispose(group)}object=points=group=null;render()
  ui.msg.textContent='Loading mesh…';ui.name.textContent=x.name;ui.files.replaceChildren();ui.geo.replaceChildren();ui.meta.replaceChildren();ui.notes.textContent=''
@@ -189,3 +190,4 @@ async function boot(){
  choose(items.find(x=>x.id===new URLSearchParams(location.search).get('sku'))||items[0])
 }
 boot().catch(e=>ui.msg.textContent=e.message)
+comparison(()=>({sku:id,name:items.find(x=>x.id===id).name,strategy:'vision',offset:0,frame:29}))

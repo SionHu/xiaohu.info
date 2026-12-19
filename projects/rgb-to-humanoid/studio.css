@@ -25,3 +25,13 @@
 body:has(#robotLab.expanded){overflow:hidden}
 @media(max-width:840px){#robotLab .tabs{order:4;width:100%}#robotLab .tabs button{flex:1;padding-inline:3px;font-size:13px}#robotLab .controls{gap:6px;padding:7px}#robotLab select{max-width:45vw;padding-inline:4px}#robotLab .tools>*{padding:6px;font-size:12px}#robotLab .labTitle svg{display:none}#robotLab iframe{height:86svh;min-height:695px}#robotLab #mode{max-width:42vw}}
 @media(prefers-reduced-motion:reduce){#robotLab .tabs:before{transition:none}}
+#robotLab{--ink:#20242a;--teal:#292e35;--line:#d7d9dc;--wash:#eff0f1;padding:12px clamp(6px,1.7vw,28px) 22px}
+#robotLab .labTitle{margin-bottom:10px}
+#robotLab .labTitle h1{font-size:22px;font-weight:600;letter-spacing:-.045em}
+#robotLab .labTitle svg{display:none}
+#robotLab .controls{border-radius:7px 7px 0 0;padding:7px 10px}
+#robotLab .tabs{border-radius:6px;padding:2px}
+#robotLab .tabs:before{border-radius:4px;top:2px;bottom:2px}
+#robotLab button,#robotLab select,#robotLab .open{font-size:13px;padding:6px 10px;min-height:32px;border-radius:5px}
+#robotLab iframe{border-radius:0 0 7px 7px;height:clamp(620px,calc(100dvh - 192px),1200px)}
+@media(max-width:840px){#robotLab .labTitle h1{font-size:17px}#robotLab .controls{padding:5px}#robotLab .tools>*{padding:5px 7px}#robotLab iframe{min-height:690px}}
