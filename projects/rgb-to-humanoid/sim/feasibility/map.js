@@ -1,0 +1,98 @@
+import * as T from 'three'
+import {OrbitControls} from '../OrbitControls.js'
+const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
+const video=$('video'),scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.002,4),renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+scene.background=new T.Color(0xe6ebf1)
+camera.up.set(0,0,1)
+const orbit=new OrbitControls(camera,renderer.domElement)
+orbit.minDistance=.16;orbit.maxDistance=1.3
+ui.reset.onclick=()=>{orbit.target.set(.107,0,.089);camera.position.set(.18,-.56,.36);orbit.update()}
+ui.reset.click()
+new ResizeObserver(()=>{const {clientWidth:w,clientHeight:h}=ui.stage;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(ui.stage)
+scene.add(new T.HemisphereLight(0xffffff,0xb9c4db,1.9))
+const light=new T.DirectionalLight(0xfff5df,2.2); light.position.set(-.2,-.35,.8);scene.add(light)
+renderer.shadowMap.enabled=true;light.castShadow=true;Object.assign(light.shadow.camera,{left:-.48,right:.48,top:.48,bottom:-.48,near:.01,far:2});light.shadow.camera.updateProjectionMatrix();light.shadow.mapSize.set(1024,1024);light.shadow.bias=-.0003
+function mesh(parent,geo,color){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide}));m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+const deck=mesh(scene,new T.BoxGeometry(.8,.5,.024),0xc0cddd);deck.position.set(.09,0,-.012)
+const grid=new T.GridHelper(.5,20,0x9baab9,0xa8b7c7);grid.rotation.x=Math.PI/2;grid.position.set(.09,0,.0001);scene.add(grid)
+const dots=Array.from({length:40},()=>{const m=new T.Mesh(new T.SphereGeometry(.0025),new T.MeshBasicMaterial({color:0x00ec91,depthTest:false}));m.renderOrder=9;m.visible=false;scene.add(m);return m})
+let data,hand,frames,chosen,models=[],region,playing=false,begin,rev=0,shown=-1
+const cache=new Map()
+async function read(path){if(!cache.has(path))cache.set(path,fetch(path).then(r=>{if(!r.ok)throw Error('Could not load '+path);return r.json()}));return cache.get(path)}
+function geometry(hulls,num){
+ for(const g of models){scene.remove(g);g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
+ models=Array.from({length:num},()=>new T.Group());scene.add(...models)
+ for(const [i,p,f] of hulls){
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));geo.setIndex(f)
+  const flat=geo.toNonIndexed();flat.computeVertexNormals();geo.dispose()
+  const part=mesh(models[i],flat,i<2?0x34465c:0xf4f7fb);part.material.wireframe=ui.wire.checked
+ }
+ const r=data.diameter_mm/2000,h=data.height_mm/1000
+ for(const g of models.slice(-2)){
+  function cyl(rad,height,color,z=0){const v=mesh(g,new T.CylinderGeometry(rad,rad,height,72),color);v.rotation.x=Math.PI/2;v.position.z=z;return v}
+  cyl(r,h,0xc59141);cyl(r+.00004,h*.86,0xb53032);cyl(r+.00008,h*.45,0xffefd2)
+  if(g===models.at(-1)){region=cyl(r+.0003,h*data.mask.heightFraction,0x00dba1);region.visible=ui.mask.checked}
+ }
+}
+ui.wire.onchange=()=>models.slice(0,-2).forEach(g=>g.children.forEach(o=>o.material.wireframe=ui.wire.checked))
+ui.mask.onchange=()=>{if(region)region.visible=ui.mask.checked}
+ui.rgb.onchange=()=>$('figure').hidden=!ui.rgb.checked
+const names={stack:'Stack',miss:'Miss',unsettled:'Off target',collision:'Collision',slip:'Slip'}
+function controls(){
+ ui.hands.replaceChildren();ui.matrix.replaceChildren()
+ for(const [id,h] of Object.entries(data.hands)){
+  const xs=data.cases.filter(x=>x.hand===id),btn=document.createElement('button')
+  btn.textContent=h.label;btn.append(Object.assign(document.createElement('b'),{textContent:xs.filter(x=>x.status==='stack').length+' / '+xs.length}))
+  btn.className=hand===id?'active':'';btn.onclick=()=>{hand=id;select(chosen.mass,chosen.mu)};ui.hands.append(btn)
+ }
+ const label=t=>ui.matrix.append(Object.assign(document.createElement('small'),{textContent:t}))
+ label('g / μ');data.friction.forEach(label)
+ for(const mass of data.masses_g){
+  label(mass+' g')
+  for(const mu of data.friction){
+   const c=find(mass,mu),b=document.createElement('button')
+   b.className=c.status+(chosen===c?' active':'');b.textContent=names[c.status];b.onclick=()=>select(mass,mu);b.setAttribute('aria-label',mass+' g, friction '+mu+', '+b.textContent);ui.matrix.append(b)
+  }
+ }
+}
+function find(mass,mu){return data.cases.find(c=>c.hand===hand&&c.mass===mass&&c.mu===mu&&c.offset===+ui.offset.value)}
+function stop(){playing=false;ui.play.textContent='Play'}
+function draw(i){
+ if(!frames||shown===i)return
+ shown=i;ui.time.value=i
+ const [poses,points,force]=frames[i],t=i*.04
+ poses.forEach(([x,y,z,w,a,b,c],k)=>{models[k].position.set(x,y,z);models[k].quaternion.set(a,b,c,w).normalize()})
+ dots.forEach((m,j)=>{m.visible=!!points[j];if(m.visible)m.position.set(...points[j])})
+ ui.phase.textContent=['Approach','Close','Lift','Transfer','Lower','Release','Withdraw','Settle'][[.45,.8,1.2,1.9,2.25,2.55,2.9,4].findIndex(end=>t<end)]
+ ui.force.textContent=force.toFixed(1)+' N · summed normal force';ui.clock.textContent=t.toFixed(2)+' s'
+ if(video.readyState>=1&&!video.seeking)video.currentTime=reference(t)
+}
+function reference(t){const e=data.event;return t<.8?e.start:t<2.55?e.start+(e.release-e.start)*(t-.8)/1.75:e.release+(e.evidenceFrame/60-e.release)*(t-2.55)/.93}
+video.onloadedmetadata=()=>{if(data)video.currentTime=reference(Math.max(shown,0)*.04)}
+video.onseeked=()=>{if(data&&shown>=0&&video.seekable.length&&video.seekable.end(0)>=reference(shown*.04)&&Math.abs(video.currentTime-reference(shown*.04))>.04)video.currentTime=reference(shown*.04)}
+function fail(e){ui.error.textContent=e.message}
+async function select(mass,mu){
+ const ticket=++rev;stop();shown=-1;frames=null;ui.play.disabled=ui.time.disabled=true;ui.title.textContent='Loading trial…';ui.error.textContent=''
+ const c=chosen=find(mass,mu);controls()
+ try{
+ const path=data.id+'/',[h,f]=await Promise.all([read(path+hand+'.json'),read(path+c.id+'.json')]);if(ticket!==rev)return
+ geometry(h,f[0][0].length);frames=f;ui.time.max=f.length-1
+ ui.title.textContent=data.hands[hand].label+' · '+mass+' g · μ '+mu+' · '+c.offset+' mm'
+ ui.metrics.innerHTML='<div><small>Peak lift</small><b>'+c.lift+' mm</b></div><div><small>Final offset</small><b>'+c.error+' mm</b></div><div><small>Overlap</small><b>'+c.penetration+' mm</b></div>'
+ ui.result.textContent={stack:'Pass · Lifted, transferred and settled within tolerance.',unsettled:'Fail · Carried the can but failed placement or settling checks.',miss:'Fail · Lift was at most 20 mm.',collision:'Rejected · Table contact or excessive overlap.',slip:'Fail · Lifted but lost the required hold.'}[c.status]
+ ui.play.disabled=ui.time.disabled=false;draw(0)
+ }catch(e){fail(e)}
+}
+ui.offset.onchange=()=>select(chosen.mass,chosen.mu)
+ui.time.oninput=()=>{stop();draw(+ui.time.value)}
+ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0);begin=performance.now()-shown*40;playing=true;ui.play.textContent='Pause'}
+renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}renderer.render(scene,camera)})
+async function boot(){
+ for(const id of await read('catalog.json')){const d=await read(id+'/map.json');ui.sku.add(new Option(d.name,id))}
+ ui.sku.onchange=async()=>{data=await read(ui.sku.value+'/map.json');hand=Object.keys(data.hands)[0];ui.offset.replaceChildren();data.offsets_mm.forEach(o=>ui.offset.add(new Option((o>0?'+':'')+o+' mm',o)));ui.offset.value='0';ui.download.href=data.id+'/map.json'
+ ui.spec.textContent='Ø '+data.diameter_mm+' × '+data.height_mm+' mm · Assumed dimensions, mass and friction. Scores apply to this grasp and test rig only.'
+ await select(data.masses_g[0],data.friction.at(-1))}
+ await ui.sku.onchange()
+}
+boot().catch(fail)

@@ -10,11 +10,11 @@
  }
  function show(){
   const q=new URLSearchParams(location.search)
-  scene.value=['kitchen','upload','bottle'].includes(q.get('scene'))?q.get('scene'):'retail'
+  scene.value=['kitchen','feasibility','upload','bottle'].includes(q.get('scene'))?q.get('scene'):'retail'
   grasp.disabled=true;grasp.value=modeFor(q)
   if(scene.value==='bottle')q.set('mode','bottle')
   const mode=q.get('mode')
-  let path=scene.value==='kitchen'?'player.html':scene.value==='upload'?'retail/import.html':
+  let path=scene.value==='feasibility'?'feasibility/index.html':scene.value==='kitchen'?'player.html':scene.value==='upload'?'retail/import.html':
    mode==='replay'||q.has('t')||q.has('view')?'retail/player.html':mode==='jaws'?'retail/grasp.html':'retail/dex.html'
   const player=new URL('./sim/'+path,location.href)
   q.delete('scene');q.set('v',scene.value==='kitchen'?'13':'7');player.search=q

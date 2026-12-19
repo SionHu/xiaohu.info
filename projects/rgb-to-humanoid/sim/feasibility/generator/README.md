@@ -1,0 +1,11 @@
+# Reproduce the hand sweep
+
+Run inside the website checkout, from this directory, with Python 3.12.
+Use a clean virtual environment and install requirements.txt. The generator reads the sibling simulator XML, mesh files, visual manifests and reviewed retail/task.json. tips.xml contains the five fixed BrainCo tip transforms from the original URDF.
+
+    python generate.py can.json
+    python verify.py ../cat-can
+
+For another cylindrical SKU copy can.json, set a unique lowercase ID, product URL, dimensions, provenance and test arrays. Include zero in offsets_mm. Change clip_event and the source recording in the viewer for another reference. The current trial expects a second-level stack. Tune each preset to the new size before freezing it. The wrist center is the intended can center in the local right wrist frame (meters), tilt is in degrees. The motion starts 70 mm above pickup. This is a fixed-orientation fixture, not a self-planning robot. Add the ID to ../catalog.json after validation. Each sweep writes the mesh, hand-independent mask, per-hand collision hulls, frame tracks and map.json. Do not substitute package mass for filled unit weight.
+
+To add a hand supply a right wrist subtree, local STL transforms and actuator limits. Register it in run.py and configure the corresponding hand preset, joint coupling, exclusions and orientation. Audit open and closed collision envelopes, joint directions and physical force limits. The UI enumerates manifest hands automatically. Validate against hardware before interpreting results as hardware feasibility.
