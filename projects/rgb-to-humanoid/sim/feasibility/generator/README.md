@@ -120,3 +120,20 @@ P123 uses net contents, 2.268 kg. The envelope is an estimate, including a taper
 P062 uses Target package metadata 7.56 x 3.08 x 13.59 inches and 0.51 lb, rounded to 231.33 g. Reference https://www.target.com/p/-/A-47085532 and front https://target.scene7.com/is/image/Target/GUEST_6cc1225c-3cb5-4183-822f-e8d1723a20c0 . Rear and side faces use a plain color.
 
 Every condition is run at 1 and 0.5 ms with 200 Hz control. Inspect result flags before aggregating. Speed ratios use driven joints sampled at 1 ms, force peaks and clearance at 5 ms. The inversion check covers 50 ms replay frames of the primary run only. A flag excludes the case from both counts. The replay stores link poses, deforming nodes, contact locations and normal load. support.csv gives the signed upward force applied by hand contacts in the default comparison condition only.
+
+## Matched alternative strategies
+
+Keep the published original files unchanged. For each package use the same environment as above and run
+
+    export OPENBLAS_NUM_THREADS=1 BAG_NEW=1
+    export BAG=p123   # then repeat with p062
+    python verify_bag_tools.py
+    python bag_sweep.py && python bag_check.py && python bag_forces.py && python bag_report.py
+
+The revised directory holds the frame data, checked results, hand metadata and matched comparison.csv. Join by hand, nominal grasp height in mm, hand friction and Y offset in mm. Each configuration gets one deterministic trajectory and a smaller-step repeat. Before comparing check flags on each side. A flagged result is excluded from lift and placement totals, but remains one of 27 trials. "held" counts primary samples with clearance above 20 mm and at least two loaded original links. "supportSamples" counts bilateral contact or pad contact during transfer regardless of clearance. Peak force is summed normal force. Signed vertical force traces are separate. The final clearance threshold is 5 mm and max absolute nodal velocity must be below 0.1 m/s. These thresholds are unchanged.
+
+P123 uses two position-controlled Cartesian wrist rigs. The additional hand reflects the reference hand across X, including collision vertices, body frames, inertia and joint axes, with equal speed and effort limits. The X center spacing is 114 mm for Dex1 and 104 mm for Dex3 and BrainCo. Finger target excursions from open are multiplied by 1.32, 1.8 and 1.0 respectively, before applying existing range and slew limits. Both hands can collide. No full torso, arm links, joint reach or balance controller is involved. Successful trials cannot establish G1 reachability.
+
+P062 keeps the original collision meshes and adds separate 6 mm thick shoes on 2, 3 or 5 distal links. See bag_tools.py for dimensions and mounting transforms. A 1,100 kg/m³ mass estimate, passive 1,800 N/m spring, 6 N·s/m damping and nominal 4 mm slide travel model the proposed hardware. The surfaces retain original contact properties. Shoes and parent links count as one link for the hold test. Finger target excursions are 0.61, 0.76 and 0.86 times the original. The wrist releases 10 mm higher. Neither deformation nor slip is inferred from real tactile sensors.
+
+Both revisions split the 240 mm transfer into two overlapping 120 mm smooth ramps starting at 1.16 and 1.50 seconds, lasting 0.73 seconds each. The scoring window, duration and 105 mm lift target are unchanged. Settings were piloted at 255 mm, μ 0.65 and zero offset. This is an in-sample comparison of complete strategies, not an isolated causal estimate of hardware changes. Mesh inversion checks cover saved frames only. No object actuator, weld, mocap or applied lift is used.

@@ -23,7 +23,7 @@ export async function loadSKU(data){
  sources.set(data.id,(await new GLTFLoader().loadAsync(data.id+'/'+file)).scene)
 }
 export function createRig(ui,canvas){
- let models=[],region,bag
+ let models=[],region,bag,padMeshes=[]
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.002,4),renderer=new T.WebGLRenderer({canvas:canvas,antialias:true})
 renderer.setPixelRatio(Math.min(2,devicePixelRatio))
 scene.background=new T.Color(0xf0f1f2)
@@ -58,6 +58,23 @@ function geometry(data,hulls,num,cacheMask,links){
   flat.dispose();part.renderOrder=5;part.visible=ui.wire.checked;models[i].add(part)
  }
  if(ui.bag){
+  if(data.tool){
+   const {links:count,pads}=data.tool
+   if(count!==num-2)throw Error('Hand topology mismatch')
+   if(data.id==='p123'){
+    for(let i=0;i<count;i++){
+     const left=models[i].clone()
+     left.scale.x=-1
+     scene.add(left);models.splice(models.length-2,0,left)
+    }
+   }else{
+    padMeshes=pads.map(size=>{
+     const pad=mesh(scene,new T.BoxGeometry(...size),0x168b91)
+     pad.add(new T.LineSegments(new T.EdgesGeometry(pad.geometry),new T.LineBasicMaterial({color:0x063d43})))
+     return pad
+    })
+   }
+  }
   if(!bag){
    const target=mesh(scene,new T.BoxGeometry(.215,.14,.0005),0x7eaa9b)
    target.position.set(.24,0,.0004);target.receiveShadow=true
@@ -84,7 +101,16 @@ function geometry(data,hulls,num,cacheMask,links){
 const wire=()=>models.slice(0,-2).forEach(g=>g.children.forEach(o=>{if(o.isLineSegments)o.visible=ui.wire.checked}))
 const mask=()=>{if(region)region.visible=ui.mask.checked}
 
- function pose([poses,points,contacts]){
+ function pose([poses,points,contacts,,shoes=[]]){
+ if(bag){
+  models.forEach((g,i)=>g.visible=i<poses.length)
+  padMeshes.forEach((pad,i)=>{
+   pad.visible=!!shoes[i]
+   if(!pad.visible)return
+   const [x,y,z,w,a,b,c]=shoes[i]
+   pad.position.set(x,y,z);pad.quaternion.set(a,b,c,w).normalize()
+  })
+ }
  if(bag){bag.userData.update(points);points=contacts}
  poses.forEach(([x,y,z,w,a,b,c],k)=>{models[k].position.set(x,y,z);models[k].quaternion.set(a,b,c,w).normalize()})
  dots.forEach((m,j)=>{m.visible=!!points[j];if(m.visible)m.position.set(...points[j])})

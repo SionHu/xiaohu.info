@@ -68,7 +68,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','28')
+  q.set('v','29')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
@@ -78,7 +78,7 @@
    if(!doc)return
    doc.addEventListener('keydown',escape)
    const css=doc.createElement('link')
-   css.rel='stylesheet';css.href=new URL('player.css?v=28',location.href).href
+   css.rel='stylesheet';css.href=new URL('player.css?v=29',location.href).href
    doc.documentElement.dataset.workspace=m
    doc.head.append(css)
   })

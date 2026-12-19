@@ -1,5 +1,5 @@
 import {bagMesh,bags} from './bags.js'
-import {comparison} from "./compare.js?v=28"
+import {comparison} from "./compare.js?v=29"
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
@@ -117,8 +117,9 @@ async function updateHand(){
  if(bags[id]){
   ui.action.textContent='Compare all hands'
   ui.score.textContent='Loading results…'
-  const trials=(await json(id+'/results.json')).filter(c=>c.hand===hand)
-  if(id===x.id&&ui.hand.value===hand)ui.score.textContent=label+' · '+trials.filter(c=>c.decision==='placed').length+'/27 placed · '+trials.filter(c=>c.decision==='review').length+' review'
+  const groups=await Promise.all([json(id+'/results.json'),json(id+'/revised/results.json')])
+  const metric=fn=>groups.map(rows=>rows.filter(c=>c.hand===hand&&fn(c)).length).join(' → ')
+  if(id===x.id&&ui.hand.value===hand)ui.score.textContent=label+' · Original → '+(id==='p123'?'dual support':'wide pads')+' · Lifted '+metric(c=>c.lifted)+' · Placed '+metric(c=>c.decision==='placed')+' / 27 · Review '+metric(c=>c.decision==='review')
   return
  }
  if(x.scan){ui.score.textContent='No hand trials for this scan.';return}
@@ -155,7 +156,7 @@ async function choose(x){
   rows(ui.geo,[['Envelope',x.dimensions],['Nodes',90],['Tetrahedra',240]])
   rows(ui.meta,[['Mass',x.mass+' g'],['Effective stiffness',x.young+' kPa'],['Friction μ','0.15, 0.35, 0.65']])
   ui.notes.textContent=x.note+' Elastic approximation with a front photo and plain reverse. Material parameters are unmeasured.'
-  link('Product',x.product);link('Video '+x.time,x.video);link('Results CSV',id+'/results.csv',true)
+  link('Product',x.product);link('Video '+x.time,x.video);link('Paired CSV',id+'/revised/comparison.csv',true)
   ui.msg.textContent='';toggle();reset();return
  }
  const tray=x.geometry==='tray',profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(tray?'/tray.glb':profile?'/can.glb?v=2':'/can.obj')

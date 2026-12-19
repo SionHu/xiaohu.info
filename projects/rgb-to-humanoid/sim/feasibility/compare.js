@@ -1,5 +1,5 @@
 import {bags} from './bags.js'
-import {createRig,read,visuals,loadSKU} from './rig.js?v=28'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=29'
 
 const hands={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const labels={stack:'Stack',slip:'Slip',miss:'Miss',collision:'Collision',unsettled:'Off target'}
@@ -26,14 +26,16 @@ export function comparison(current,bagID){
  const get=s=>modal.querySelector(s),panes=get('.panes'),scrub=get('.scrub'),start=get('.start'),plan=get('.plan')
  const cards=[],wire=get('.wire'),feedback=get('.feedback')
  if(bag){
-  get('.benchTop').innerHTML=`<select aria-label="SKU" class="package"><option value="p123">P123 · Supreme Source Chicken</option><option value="p062">P062 · Lay’s Classic</option><option value="beef-profile">P118 · Fancy Feast Beef</option></select><span class="item"></span><a target="_blank" rel="noopener" href="${bag.video}">Video ${bag.time} ↗</a><a href="${bag.product}" target="_blank" rel="noopener">Product ↗</a><a href="${bagID}/results.csv" download>Trials ↓</a><button class="order">Reset layout</button><button hidden class="exit"></button>`
+  get('.benchTop').innerHTML=`<select aria-label="SKU" class="package"><option value="p123">P123 · Supreme Source Chicken</option><option value="p062">P062 · Lay’s Classic</option><option value="beef-profile">P118 · Fancy Feast Beef</option></select><span class="item"></span><a target="_blank" rel="noopener" href="${bag.video}">Video ${bag.time} ↗</a><a href="${bag.product}" target="_blank" rel="noopener">Product ↗</a><a href="${bagID}/revised/comparison.csv" download>Paired CSV ↓</a><button class="order">Reset layout</button><button hidden class="exit"></button>`
   get('.package').value=bagID
   get('.package').onchange=e=>{window.top.location.href=new URL('../../?scene=feasibility&sku='+e.target.value,location.href)}
-  plan.parentElement.hidden=true
+  plan.replaceChildren(new Option('Original','fixed'),new Option(bagID==='p123'?'Dual support':'Wide pads','revised'))
+  plan.setAttribute('aria-label','Grasp strategy')
   get('.mass').parentElement.firstChild.textContent='Grasp height'
   scrub.max=last
-  get('.legend').innerHTML=`MuJoCo 4.1 · Single-hand transfer · Green marks the goal. Rows show grasp height in mm, columns show hand friction μ. Review flags joint speed, timestep disagreement or mesh inversion.
-  <details><summary>Model assumptions and pass criteria</summary>${bag.note} The 90-node elastic volume approximates the filled package. It does not simulate individual contents, trapped air, tears or crushing. Front image only. Other faces are illustrative. Assumed effective stiffness ${bag.young} kPa, Poisson ratio 0.30. No material measurements. A driven wrist attempts a 105 mm lift and 240 mm transfer. A pass requires at least two loaded links with over 20 mm clearance for 145 of 160 transfer samples, less than 2 mm penetration, under 25 mm final horizontal error and a settled bag over 240 mm tall. Placement must agree at 1 and 0.5 ms with no driven finger overspeed. Lifted means ≥ 20 mm clearance at both timesteps with no flag. Signed tetrahedral volumes checked at recorded frames. Force is summed normal contact, not upward support. <a href="${bagID}/support.csv" download>Vertical force CSV</a> for 255 mm, μ 0.65, zero offset. No attachment, pose correction or lift assistance. Results describe this grasp only.</details>`
+  get('.legend').innerHTML=`MuJoCo 4.1 · Original → ${bagID==='p123'?'dual support':'wide pads'} · 27 trials per hand. Rows show height in mm and columns show friction μ. Green marks the goal.
+  <details><summary>What changed?</summary>${bagID==='p123'?'Two independent Cartesian wrists pinch opposite parts of the bag top. The second hand mirrors the first in geometry, inertia, joint limits and collision shapes. This tests bilateral support, without elbows, shoulders or a balance controller.':'Teal pads attach to the finger links. Each pad adds mass, a passive spring (1,800 N/m), damping (6 N·s/m) and 4 mm of nominal travel. These are proposed attachments, not stock fingertips. We count each pad and its parent as a single link.'} Both strategies also retune finger closure and use two overlapping ramps for horizontal motion. The pad strategy releases 10 mm higher. These are combined hardware and control tests. The original and revised runs use identical bag properties and scoring. Switch strategy to replay the same instant. <a href="${bagID}/revised/results.csv" download>Revised trials</a> · <a href="${bagID}/results.csv" download>Original trials</a></details>
+  <details><summary>Model assumptions and pass criteria</summary>${bag.note} The 90-node elastic volume approximates the filled package. It does not simulate individual contents, trapped air, tears or crushing. Front image only. Other faces are illustrative. Assumed effective stiffness ${bag.young} kPa, Poisson ratio 0.30. No material measurements. The rig attempts a 105 mm lift and 240 mm transfer. A pass requires at least two loaded links with over 20 mm clearance for 145 of 160 transfer samples, less than 2 mm penetration, under 25 mm final horizontal error and a settled bag over 240 mm tall. Placement must agree at 1 and 0.5 ms with no driven finger overspeed. Lifted means ≥ 20 mm clearance at both timesteps with no flag. Signed tetrahedral volumes checked at recorded frames. Review excludes speed violations, timestep disagreement or inverted mesh elements. Force is summed normal contact, not upward support. <a href="${bagID}/support.csv" download>Original vertical force</a> · <a href="${bagID}/revised/support.csv" download>Revised vertical force</a> for 255 mm, μ 0.65, zero offset. No attachment, pose correction or lift assistance. Results describe this grasp only.</details>`
  }
  let order=Object.keys(hands),state,version=0,raf=0,focus,drag,linking=false
  try{
@@ -133,15 +135,23 @@ export function comparison(current,bagID){
    if(!c.el.hidden)c.rig.render()
   }
  }
- function describe(card,all,flags,trial){
+ function describe(card,all,flags,trial,pair){
   const q=card.q
   const result=c=>bag?({placed:'Placed',review:'Review',miss:'No lift',slip:'Lost hold',overlap:'Overlap',unsettled:'Unsettled'})[c.decision]:flags[c.id].conflict||c.status==='stack'&&flags[c.id].speed?'Review':labels[c.status]
   q('.score').textContent=all.filter(c=>result(c)===(bag?'Placed':'Stack')).length+' / '+all.length+(bag?' placed':' stacks')
   q('.measure').textContent=result(trial)+' · Lift '+trial.lift+' mm · Error '+trial.error+' mm'
   if(bag){
-   q('.score').textContent=all.filter(c=>c.lifted).length+' lifted · '+all.filter(c=>c.decision==='placed').length+' placed / 27'
-   const reason=trial.flag||(trial.rate>1||trial.repeatRate>1?'Joint speed above limit':trial.decision==='review'?'Placement varies with timestep':trial.status==='miss'?(trial.force?'Insufficient clearance':'No loaded contact'):trial.status==='slip'?'Insufficient sustained hold':trial.status==='unsettled'?'Placement or stability failed':trial.status==='overlap'?'Excessive penetration':'Stable at both timesteps')
-   q('.measure').append(document.createElement('br'),document.createTextNode(reason+' · '+trial.force+' N peak squeeze'))
+   const metric=predicate=>pair.map(group=>group.filter(c=>c.hand===card.hand&&predicate(c)).length).join(' → ')
+   q('.score').textContent='Lifts '+metric(c=>c.lifted)+'  ·  Placed '+metric(c=>c.decision==='placed')
+   const [orig,next]=pair.map(group=>group[trial.id])
+   const compare=document.createElement('div')
+   compare.className='paired'
+   compare.textContent='Lift '+orig.lift+' → '+next.lift+' mm    ·    Hold '+orig.held+' → '+next.held+' / 160'
+   q('.measure').textContent=result(trial)+' · Error '+trial.error+' mm'
+   compare.title='Original → revised. Hold counts 5 ms samples with 2+ loaded links and >20 mm clearance.'
+   q('.measure').prepend(compare)
+   const reason=trial.flag||(trial.rate>1||trial.repeatRate>1?'Joint speed above limit':trial.decision==='review'?'Placement varies with timestep':trial.status==='miss'?(trial.force?'Insufficient clearance':'No loaded contact'):trial.status==='slip'?trial.held+' of 145 required hold samples':trial.status==='unsettled'?trial.error>25?'Outside target':trial.settleSpeed>=.1?'Still moving':'Placement or stability failed':trial.status==='overlap'?'Excessive penetration':'Stable at both timesteps')
+   q('.measure').append(document.createElement('br'),document.createTextNode(reason+' · '+trial.force+' N peak normal'))
   }
   const grid=q('.cells');grid.replaceChildren()
   const axis=text=>grid.append(Object.assign(document.createElement('span'),{textContent:text}))
@@ -168,7 +178,9 @@ export function comparison(current,bagID){
   try{
    const mode=plan.value,rgb=mode==='vision',prefix=state.sku+'/',path=prefix+(rgb?'rgb/':mode==='adaptive'?'adaptive/':'')
    feedback.parentElement.hidden=!rgb
-   const [data,checks,report]=bag?[{id:bagID,cases:(await read(prefix+'results.json')).map(c=>({...c,mass:c.height})),masses_g:bagID==='p062'?[255,268,280]:[245,255,268],friction:[.15,.35,.65],offsets_mm:[-10,0,10]}]:await Promise.all([read(path+'map.json'),read('checks.json'),read('feedback.json')])
+   const revised=bag&&mode==='revised'
+   const pair=bag?await Promise.all([read(prefix+'results.json'),read(prefix+'revised/results.json'),read(prefix+'revised/rig.json')]):null
+   const [data,checks,report]=bag?[{id:bagID,cases:pair[revised?1:0].map(c=>({...c,mass:c.height})),masses_g:bagID==='p062'?[255,268,280]:[245,255,268],friction:[.15,.35,.65],offsets_mm:[-10,0,10]}]:await Promise.all([read(path+'map.json'),read('checks.json'),read('feedback.json')])
    if(ticket!==version)return
    for(const [k,values,unit] of [['mass',data.masses_g,bag?' mm':' g'],['mu',data.friction,''],['offset',data.offsets_mm,' mm']]){
     const input=get('.'+k)
@@ -180,18 +192,25 @@ export function comparison(current,bagID){
     const all=data.cases.filter(c=>c.hand===hand).map(c=>off?{...c,...c.control}:c).sort((a,b)=>a.mass-b.mass||a.mu-b.mu)
     const flags=bag?null:off?report[data.id].flags:checks[data.id][rgb?'rgb':mode==='fixed'?'fixed':'exact']
     const trial=all.find(c=>c.mass===state.mass&&c.offset===state.offset&&c.mu===state.mu)
-    const [frames,hulls,links]=await Promise.all([read(path+(off?'off-':'')+trial.id+'.json'),read((bag?'beef-profile/':prefix)+hand+'.json'),visuals(hand)])
+    const [frames,hulls,links]=await Promise.all([read(path+(revised?'revised/':'')+(off?'off-':'')+trial.id+'.json'),read((bag?'beef-profile/':prefix)+hand+'.json'),visuals(hand)])
     return {card,all,flags,trial,frames,hulls,links}
    }))
    const [mask]=await Promise.all([data.geometry==='tray'?read(prefix+'mask.json'):null,loadSKU(data)])
    if(ticket!==version)return
    for(const {card,all,flags,trial,frames,hulls,links} of results){
     if(card.sku!==data.id){
-     card.rig.geometry(data,hulls,frames[0][0].length+(bag?2:0),mask,links)
+     const tool=pair?.[2][card.hand]
+     card.rig.geometry({...data,tool},hulls,bag?tool.links+2:frames[0][0].length,mask,links)
      card.sku=data.id
     }
     card.frames=frames
-    describe(card,all,flags,trial)
+    describe(card,all,flags,trial,pair?.slice(0,2))
+   }
+   if(bag){
+    const url=new URL(location.href)
+    for(const [key,value] of Object.entries({sku:bagID,strategy:mode,height:state.mass,mu:state.mu,offset:state.offset}))url.searchParams.set(key,value)
+    history.replaceState(null,'',url)
+    if(parent!==window)parent.postMessage({type:'map-selection',url:url.href},location.origin)
    }
    draw(+scrub.value)
    panes.inert=false;panes.classList.remove('waiting')

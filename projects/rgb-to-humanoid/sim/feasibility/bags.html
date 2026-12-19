@@ -8,13 +8,23 @@
 .bench .benchTop .item{color:#343b47}.bench .settings{padding:7px 0}.bench .cells{padding-bottom:7px}
 .bench details{padding:4px 0;max-width:85ch}.bench summary{cursor:pointer;font-weight:600}.bench .score{font-size:12px}
 @media(min-width:901px){.bench .solo .pane{grid-template-rows:auto 1fr auto 1fr}.bench .solo .viewport{grid-row:2/5}}
+.bench .paired{color:#405a69;font-weight:500;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.bench .measure{padding-top:6px;line-height:1.35}
+.bench .settings{gap:8px 12px}
+.bench .settings .plan{background:#243942;color:white}
+.bench .legend details{display:inline-block;vertical-align:top;margin-right:15px}
+.bench .legend details[open]{display:block}
+.bench .legend{max-width:none}
+.bench .panes{min-height:435px}
+@media(max-width:900px){.bench .paneTop{gap:2px}.bench .score{font-size:11px}.bench .paneTop button{padding:5px}}
 </style>
 <body><button hidden id="compareHands"></button>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
 <script type="module">
-import {comparison} from './compare.js?v=28'
+import {comparison} from './compare.js?v=29'
 import {bags} from './bags.js'
-const id=new URLSearchParams(location.search).get('sku')==='p062'?'p062':'p123'
-comparison(()=>({sku:id,name:bags[id].name,strategy:'fixed',offset:0,mu:.65,mass:255,frame:17}),id)
+const params=new URLSearchParams(location.search)
+const id=params.get('sku')==='p062'?'p062':'p123'
+comparison(()=>({sku:id,name:bags[id].name,strategy:new URLSearchParams(location.search).get('strategy')==='fixed'?'fixed':'revised',offset:Number(params.get('offset')??0),mu:Number(params.get('mu')??.65),mass:Number(params.get('height')??255),frame:17}),id)
 document.querySelector('#compareHands').click()
 </script></body></html>

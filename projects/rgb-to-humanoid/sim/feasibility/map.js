@@ -1,5 +1,5 @@
-import {createRig,read,visuals,loadSKU} from './rig.js?v=28'
-import {comparison} from './compare.js?v=28'
+import {createRig,read,visuals,loadSKU} from './rig.js?v=29'
+import {comparison} from './compare.js?v=29'
 let report,otherMaps,drives,checks
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const video=$('video'),rig=createRig(ui,$('canvas'))
