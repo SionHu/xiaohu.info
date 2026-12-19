@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grasp editor · RGB to Humanoid</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193935;font:14px/1.45 system-ui;background:#fff;--ink:#08655f;--line:#dbe5e2}
+header,.row,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:12px 16px;border-bottom:1px solid var(--line)}h1{font-size:17px;margin:0 auto 0 0}
+button,select,input,a{font:inherit;color:inherit;border-radius:6px;border:1px solid #ccd9d6;padding:7px 10px;background:#fff;min-width:0}
+button,select,a{cursor:pointer}button:hover,a:hover{background:#edf6f2}button[aria-pressed=true],.primary{background:var(--ink);border-color:var(--ink);color:white}
+button:disabled{opacity:.48;cursor:default}a{text-decoration:none}main{display:grid;grid-template-columns:minmax(0,1fr) 365px;height:calc(100dvh - 65px);min-height:465px}
+section{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 44%,white,#ebf1ef);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}nav,footer{position:absolute;left:8px;right:8px;justify-content:center;font-size:13px}nav{top:14px}footer{bottom:14px;pointer-events:none}
+#hint{padding:6px 11px;background:#ffffffed;border-radius:6px;text-align:center}
+aside{overflow:auto;padding:14px 18px;border-left:1px solid var(--line)}h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:1px;color:#4b7069;margin:0 0 9px}
+label,small,p,summary{color:#526d69;font-size:12px}summary{cursor:pointer}label{display:grid;gap:4px;flex:1;min-width:0}input,select{width:100%;color:#153a33;font-size:14px}
+#sku{width:auto;max-width:100%}#sites{display:grid;gap:4px;margin-bottom:10px}#sites button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:5px}
+#sites span{font-size:12px;opacity:.85}#sites button[aria-pressed=true]{background:#e1f2ed;color:#07534e}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+#status{margin:8px 0 0;display:block}#status.draft{color:#974609}
+#grid{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:4px;align-items:center;text-align:center;font-size:12px;margin:10px 0}
+#grid button{padding:6px 0;font-size:12px}#grid button:not([aria-pressed=true]){background:#f4f7f6}
+#grid .ok:not([aria-pressed=true]){background:#d6efe5;color:#07534e}#grid .review:not([aria-pressed=true]){background:#fff2db;color:#85510c}
+#hands{display:flex;gap:5px}#hands button{flex:1;padding:6px 3px;font-weight:600}#hands span{display:block;font-size:12px;font-weight:400}
+#detail{font-size:13px;line-height:1.65;margin:8px 0}#data{display:inline-block;padding:0;border:none;text-decoration:underline;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:740px){main{display:block;height:auto}section{height:365px}aside{border:0}header{padding:8px}h1{font-size:15px}#sku{width:100%;order:3}button,a{font-size:13px}nav{gap:4px}nav button{padding:6px 8px}}
+dialog{color:inherit;width:min(660px,97vw);max-height:92dvh;border:1px solid var(--line);border-radius:12px;padding:18px}dialog::backdrop{background:#102b3266}dialog table{width:100%;border-collapse:collapse;font-size:13px}dialog th,dialog td{text-align:left;padding:5px;border-bottom:1px solid var(--line)}dialog td{text-align:center}dialog .group{background:#eff5f4}dialog button{font-size:13px}dialog td.good{background:#dcf2e8;color:#064e42}
+@media(max-width:740px){header{gap:5px}header button{font-size:12px;padding:6px}header h1{flex-basis:100%}dialog{padding:10px}dialog td,dialog th{padding:4px;font-size:12px}}
+</style>
+<header><h1>Grasp editor</h1><select id="sku" aria-label="Product"></select><button id="overview">All results</button><input type="file" id="file" hidden accept=".json"><button id="import">Load results</button><button id="download">Export JSON</button></header>
+<dialog id="summary"><div class="row"><h1>Reference grasps</h1><button id="close">Close</button></div>
+<p>Each cell shows passes out of nine, then trials under review. Only the original targets are included.</p>
+<table><thead><tr><th>Target</th><th>Dex1</th><th>Dex3</th><th>BrainCo</th></tr></thead><tbody id="totals"></tbody></table></dialog>
+<main>
+<section><canvas aria-label="Rotate product or place a grasp target"></canvas>
+<nav><button id="rotate" aria-pressed="true">Rotate</button><button id="place">Place</button><button id="preview">Hand at closure</button><button id="home">Reset view</button></nav>
+<footer><div id="hint" role="status">Loading model…</div></footer></section>
+<aside>
+<h2>Grasp primitives</h2>
+<div id="sites"></div>
+<div class="row">
+<label>Approach<select id="side"><option value="0">Top</option><option value="-1">Left</option><option value="1">Right</option></select></label>
+<label>X · mm<input id="x" type="number" step="any"></label><label>Height · mm<input id="z" type="number" step="any"></label>
+</div>
+<small id="status" aria-live="polite"></small>
+<div class="row" style="margin-top:9px"><button id="add">+ Duplicate</button><button id="reset">Restore</button><button id="remove">Delete</button></div>
+<hr>
+<h2 id="title">Hand comparison</h2>
+<div id="results">
+<div id="hands"></div>
+<small id="legend"></small>
+<div id="grid"></div>
+<div id="detail" aria-live="polite"></div>
+<a id="data" download>Download trial data</a>
+</div>
+<p id="draft" hidden>Untested target. Export the annotation and rerun the benchmark to generate new results. Drafts are saved in this browser.</p>
+<details><summary>Test conditions and limits</summary><p id="task"></p>
+<p>Each hand uses its existing finger closure. An annotation specifies its target and approach. The markers show intended opposition across the package depth, not measured contacts. Coordinates start at the bottom center. Orange dots in the closure view show simulated contacts.</p>
+<p>Three friction settings × three offsets. Every condition runs at 1 and 0.5 ms. Review excludes speed violations, disagreements and invalid deformation. Misses describe these configurations only. No attachment or grasp assist. Material parameters are estimates.</p>
+</details>
+</aside></main>
+<script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
+<script type="module" src="editor.js?v=35"></script></html>

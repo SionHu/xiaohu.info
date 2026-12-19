@@ -1,0 +1,278 @@
+import * as T from 'three'
+import {OrbitControls} from '../OrbitControls.js'
+import {GLTFLoader} from '../objects/GLTFLoader.js'
+import {inventory} from './inventory.js?v=34'
+import {visuals,read} from './rig.js?v=34'
+import {bagMesh} from './bags.js?v=34'
+import {packageMesh} from './packages.js?v=34'
+import {replayMesh} from './packageRig.js?v=34'
+import {flexSurface} from './flexSurface.js?v=34'
+
+const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
+const names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
+const q=new URLSearchParams(location.search)
+const definitions=await read('primitives/sites.json')
+const ids=inventory.map(i=>i.id)
+let id=ids.includes(q.get('sku'))?q.get('sku'):'p062'
+let hand=Object.hasOwn(names,q.get('hand'))?q.get('hand'):'dex3'
+let localReport,list,index,report,shots,object,scale,mode,revision=0,cell=4
+const canvas=document.querySelector('canvas')
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1,.001,8)
+cam.up.set(0,0,1)
+const controls=new OrbitControls(cam,canvas)
+controls.enablePan=false
+const draw=()=>renderer.render(scene,cam)
+controls.addEventListener('change',draw)
+const light=new T.DirectionalLight(0xfffaf0,2)
+light.position.set(1,-3,4)
+const markers=new T.Group(),pose=new T.Group()
+scene.add(new T.HemisphereLight(0xffffff,0xc4d0e2,1.9),light,markers,pose)
+function reset(){
+ if(!scale)return
+ const center=new T.Vector3(0,0,scale.z*.5)
+ let d=Math.max(scale.z,scale.x)*2.35/Math.min(cam.aspect,1)
+ if(mode==='preview'&&pose.children.length){
+  const box=new T.Box3().setFromObject(pose,true),span=box.getSize(new T.Vector3())
+  box.getCenter(center)
+  d=2.24*Math.max(span.z+.22*span.y,(span.x+span.y*.34)/cam.aspect)
+ }
+ controls.target.copy(center);controls.minDistance=d*.25;controls.maxDistance=d*5
+ cam.position.copy(center).addScaledVector(new T.Vector3(.34,-1,.22).normalize(),d)
+ controls.update();draw()
+}
+new ResizeObserver(([{contentRect:r}])=>{
+ if(!r.height)return
+ renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();reset()
+}).observe(canvas.parentElement)
+ui.home.onclick=reset
+function clear(group){
+ group.traverse(m=>{
+  if(!m.userData.shared)m.geometry?.dispose()
+  for(const a of [m.material].flat()){a?.map?.dispose();a?.dispose()}
+ })
+ group.clear()
+}
+function dot(group,v,r,color){
+ const m=new T.Mesh(new T.SphereGeometry(r,24,16),new T.MeshBasicMaterial({color}))
+ m.position.copy(v);group.add(m);return m
+}
+function mark(){
+ clear(markers)
+ const s=list[index],u=Math.max(scale.x,scale.z)
+ const xs=id==='p123'?[-1,1].map(i=>i*(hand==='dex1'?.057:.052)):[s.x/1000]
+ const z=s.z/1000
+ object.updateMatrixWorld(true)
+ for(const x of xs){
+  const ray=new T.Raycaster(new T.Vector3(x,-1,z),new T.Vector3(0,1,0))
+  const hits=ray.intersectObject(object,true)
+  if(!hits.length)continue
+  for(const h of [hits[0],hits.at(-1)]){
+   dot(markers,h.point,u*.021,0xffffff)
+   const v=h.point.clone();v.y+=Math.sign(v.y)*u*.012
+   dot(markers,v,u*.017,0x006c60)
+  }
+  const dir=new T.Vector3(s.side,0,s.side?0:1)
+  const origin=hits[0].point.clone().addScaledVector(dir,.24*u)
+  origin.y-=u*.071
+  const arrow=new T.ArrowHelper(dir.negate(),origin,.19*u,0x008b80,.052*u,.052*u)
+  markers.add(arrow)
+ }
+ draw()
+}
+function transform(m,[x,y,z,w,a,b,c]){
+ m.position.set(x,y,z);m.quaternion.set(a,b,c,w).normalize()
+}
+const can=()=>new GLTFLoader().loadAsync('beef-profile/can.glb?v=2').then(g=>{
+ g.scene.rotation.x=Math.PI/2
+ const root=new T.Group();root.add(g.scene);return root
+})
+async function closure(token){
+ const shot=shots.find(r=>r.hand===hand&&r.site===list[index].name)
+ const [links,meta]=await Promise.all([visuals(hand),id==='p062'?Promise.all([read('p062/surfaces.json'),read('p062/revised/rig.json')]):read('fidelity.json')])
+ if(token!==revision)return
+ const [bodies,shape,contacts,force,pads=[]]=shot.frame
+ let item
+ if(id==='beef-profile'){item=await can();transform(item,shape[0])}
+ else {
+  item=id==='p123'?bagMesh(id):id==='p062'?flexSurface(meta[0].pillow):replayMesh(id,meta[id])
+  item.userData.repaint=draw;item.userData.update(shape)
+ }
+ if(token!==revision)return
+ pose.add(item)
+ const count=id==='p123'?bodies.length/2:bodies.length
+ for(const [i,p] of bodies.entries()){
+  const g=new T.Group();transform(g,p);pose.add(g)
+  if(i>=count)g.scale.x=-1
+  for(const l of links.filter(l=>l.index===i%count)){
+   const m=new T.Mesh(l.geo,new T.MeshStandardMaterial({color:/base|wrist|distal|palm/.test(l.file)?0x344751:0xd7e0eb}))
+   m.userData.shared=true;m.applyMatrix4(new T.Matrix4().set(...l.pose.flat()));g.add(m)
+  }
+ }
+ pads.forEach((p,i)=>{
+  const pad=new T.Mesh(new T.BoxGeometry(...meta[1][hand].pads[i]),new T.MeshStandardMaterial({color:0x168b91}))
+  transform(pad,p);pose.add(pad)
+ })
+ for(const c of contacts)dot(pose,new T.Vector3(...c),.0025,0xf77720).material.depthTest=false
+ ui.hint.textContent=names[hand]+' · μ 0.35 · 0 mm · '+contacts.length+' contacts · '+force+' N'
+ reset()
+}
+function setMode(next){
+ const fit=mode==='preview'||next==='preview'
+ mode=next;const token=++revision
+ for(const k of ['place','rotate','preview'])ui[k].setAttribute('aria-pressed',k===mode)
+ controls.enabled=mode!=='place'
+ canvas.style.cursor=mode==='place'?'crosshair':'grab'
+ clear(pose);object.visible=markers.visible=mode!=='preview'
+ ui.hint.textContent=mode==='place'?'Tap the mesh to set the target':mode==='preview'?'Loading hand…':'Drag to orbit · Teal markers show planned contacts'
+ if(mode==='preview')closure(token).catch(e=>{ui.hint.textContent='Preview unavailable';console.error(e)})
+ if(fit)reset()
+ draw()
+}
+for(const k of ['place','rotate','preview'])ui[k].onclick=()=>setMode(k)
+const storage=()=> 'retail-grasps-v1-'+id
+function save(){
+ try{localStorage.setItem(storage(),JSON.stringify(list))}
+ catch{ui.status.textContent='Storage unavailable. Export your draft before leaving.'}
+}
+function replace(x,z,side){
+ const s=list[index]
+ if(!Number.isFinite(x+z)||z<0||z>scale.z*1000||Math.abs(x)>scale.x*500){
+  update();ui.status.textContent='Outside bounds. Restored previous target.';return
+ }
+ const ray=new T.Raycaster(new T.Vector3(x/1000,-1,z/1000),new T.Vector3(0,1,0))
+ if(!ray.intersectObject(object,true).length){update();ui.status.textContent='Outside silhouette. Restored previous target.';return}
+ Object.assign(s,{x,z,side});update();save()
+}
+canvas.addEventListener('click',e=>{
+ if(mode!=='place')return
+ const b=canvas.getBoundingClientRect(),ray=new T.Raycaster()
+ ray.setFromCamera(new T.Vector2(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height),cam)
+ const p=ray.intersectObject(object,true)[0]?.point
+ if(p)replace(id==='p123'?0:Math.round(p.x*10000)/10,Math.round(p.z*10000)/10,list[index].side)
+ else ui.hint.textContent='Tap directly on the product'
+})
+for(const k of ['x','z','side'])ui[k].onchange=()=>replace(ui.x.valueAsNumber,ui.z.valueAsNumber,+ui.side.value)
+ui.add.onclick=()=>{
+ const name=prompt('Name this grasp')
+ if(!name?.trim())return
+ if(list.some(s=>s.name===name.trim())){ui.status.textContent='Choose a unique name.';return}
+ list.push({...list[index],name:name.trim()});index=list.length-1;update();save()
+}
+ui.remove.onclick=()=>{list.splice(index,1);index=0;update();save()}
+ui.reset.onclick=()=>{list[index]={...definitions[id][index]};update();save()}
+ui.import.onclick=()=>ui.file.click()
+ui.file.onchange=async()=>{
+ try{
+  const r=JSON.parse(await ui.file.files[0].text())
+  if(r.sku!==id||r.mesh!==report.mesh||r.engine!==report.engine||r.cases.length!==r.sites.length*27)throw Error()
+  for(const s of r.sites){
+   if(!list.some(t=>['name','x','z','side'].every(k=>t[k]===s[k])))throw Error()
+   for(const key of Object.keys(names)){
+    const rows=r.cases.filter(c=>c.site===s.name&&c.hand===key)
+    if(rows.length!==9||rows.some((c,i)=>c.offset!==i%3*10-10||c.mu!==[.15,.35,.65][Math.floor(i/3)]||
+       c.runs.length!==2||c.runs.some(v=>!Number.isFinite(v.lift+v.rate))))throw Error()
+   }
+  }
+  localReport=r;update()
+ }catch{ui.status.textContent='Select a matching MuJoCo results file for this product and draft.'}
+ ui.file.value=''
+}
+ui.download.onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({[id]:list},null,2)],{type:'application/json'}))
+ a.download=id+'-grasps.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function button(parent,text,on,fn,extra){
+ const b=document.createElement('button');b.textContent=text
+ if(extra){const span=document.createElement('span');span.textContent=extra;b.append(span)}
+ b.onclick=fn;b.setAttribute('aria-pressed',on);parent.append(b);return b
+}
+const success=c=>['stack','placed'].includes(c.decision)
+function results(source=report){
+ const rows=source.cases.filter(c=>c.site===list[index].name)
+ ui.hands.replaceChildren()
+ for(const [n,label] of Object.entries(names)){
+  const r=rows.filter(c=>c.hand===n)
+  button(ui.hands,label,n===hand,()=>{hand=n;update(mode)},r.filter(success).length+'/9 · '+r.filter(c=>c.reason).length+' review')
+ }
+ const r=rows.filter(c=>c.hand===hand)
+ ui.grid.replaceChildren()
+ function label(text){const el=document.createElement('span');el.textContent=text;ui.grid.append(el)}
+ ;['μ / mm','−10','0','+10'].forEach(label)
+ r.forEach((c,i)=>{
+  if(i%3===0)label(c.mu)
+  const b=button(ui.grid,success(c)?'Pass':c.decision,i===cell,()=>{cell=i;results(source)})
+  b.className=success(c)?'ok':c.reason?'review':''
+  b.setAttribute('aria-label',c.mu+' friction, '+c.offset+' mm, '+(c.reason||c.decision))
+ })
+ const c=r[cell],a=c.runs[0]
+ ui.detail.textContent=names[hand]+' · '+(c.reason||c.decision)+' · μ '+c.mu+' · '+c.offset+' mm. Lift '+a.lift+' mm. Peak speed '+Math.round(100*Math.max(...c.runs.map(r=>r.rate)))+'% of limit. Outcomes at 1 and 0.5 ms: '+c.runs.map(r=>r.status).join(' / ')+'.'
+}
+function update(next='rotate'){
+ const s=list[index],base=definitions[id][index],tested=base&&['name','x','z','side'].every(k=>base[k]===s[k])
+ ui.sites.replaceChildren()
+ list.forEach((t,i)=>button(ui.sites,t.name,i===index,()=>{index=i;update()},['Left','Top','Right'][t.side+1]))
+ ui.x.value=s.x;ui.z.value=s.z;ui.side.value=s.side
+ ui.x.disabled=id==='p123';ui.side.disabled=['p123','beef-profile'].includes(id)
+ ui.remove.hidden=!!base;ui.reset.hidden=!base;ui.reset.disabled=!!tested
+ const custom=!tested&&localReport?.sites.some(t=>['name','x','z','side'].every(k=>t[k]===s[k]))
+ ui.status.textContent=(tested?'Tested':custom?'Local results · unverified':'Local draft')+(id==='p123'?' · Paired at ±'+(hand==='dex1'?57:52)+' mm':id==='beef-profile'?' · Top approach only':' · Opposed across depth')
+ ui.status.className=tested?'':'draft'
+ ui.preview.disabled=!tested;ui.results.hidden=!tested&&!custom;ui.draft.hidden=!!tested||!!custom;ui.data.hidden=!!custom
+ if(tested||custom)results(custom?localReport:report)
+ if(!tested&&next==='preview')next='rotate'
+ mark();setMode(next)
+ const url=new URL(location.href)
+ url.searchParams.set('sku',id);url.searchParams.set('hand',hand);url.searchParams.set('site',index)
+ history.replaceState(null,'',url)
+ if(parent!==window)parent.postMessage({type:'grasp-selection',url:url.href},location.origin)
+}
+async function load(){
+ ui.sku.value=id
+ const path='primitives/'+id
+ ;[report,shots,object]=await Promise.all([read(path+'.json'),read(path+'-closure.json'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
+ if(JSON.stringify(report.sites)!==JSON.stringify(definitions[id]))throw Error('Stale results')
+ object.userData.repaint=draw
+ if(id==='p046')object.rotation.x=Math.PI/2
+ const bb=new T.Box3().setFromObject(object,true)
+ scale=bb.getSize(new T.Vector3());object.position.z-=bb.min.z;scene.add(object)
+ list=structuredClone(definitions[id])
+ try{list=JSON.parse(localStorage.getItem(storage()))||list}catch{}
+ index=list[+q.get('site')]?+q.get('site'):0
+ ui.data.href=path+'.json'
+ ui.legend.textContent='Passes per 9 trials · Review cases excluded from passes'
+ ui.task.textContent=({
+ p123:'Two mirrored hands, 2.268 kg elastic pouch. Symmetric top grips vary by height.',
+ p062:'Compliant pads, reinforced 105-node flex bag. 231.33 g.',
+ p010:'140.61 g rigid stack and passive wrapper joint.',
+ p046:'483.59 g rigid box including an estimated 30 g carton.',
+ 'beef-profile':'95.25 g profiled can. Top approach at three closure heights. Offset along X.'
+ })[id]+(id==='beef-profile'?' Stack on another can 180 mm away.':' Transfer 240 mm. Offset along depth.')
+ update();reset()
+}
+for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
+ui.sku.onchange=()=>{const url=new URL(location.href);url.searchParams.set('sku',ui.sku.value);url.searchParams.delete('site');location.replace(url)}
+load().catch(e=>{ui.hint.textContent='Cannot verify model or trial data.';console.error(e)})
+ui.close.onclick=()=>ui.summary.close()
+ui.overview.onclick=async()=>{
+ ui.summary.showModal()
+ if(ui.totals.children.length)return
+ const reports=await Promise.all(ids.map(k=>read('primitives/'+k+'.json')))
+ for(const r of reports){
+  const group=ui.totals.insertRow().insertCell()
+  group.colSpan=4;group.className='group';group.style.textAlign='left'
+  group.textContent=inventory.find(i=>i.id===r.sku).name
+  for(const t of r.sites){
+   const row=ui.totals.insertRow()
+   row.insertCell().textContent=t.name
+   for(const n of Object.keys(names)){
+    const trials=r.cases.filter(c=>c.site===t.name&&c.hand===n)
+    const el=row.insertCell(),passes=trials.filter(success).length
+    el.textContent=passes+'/9 · '+trials.filter(c=>c.reason).length
+    if(passes)el.className='good'
+   }
+  }
+ }
+}
