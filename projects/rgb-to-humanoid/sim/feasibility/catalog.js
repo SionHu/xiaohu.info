@@ -38,7 +38,7 @@ ui.box.onclick=()=>{box=!box;toggle()}
 ui.grasp.onclick=()=>{mask=!mask;toggle()}
 ui.wire.onclick=()=>{wire=true;toggle()}
 ui.surface.onclick=()=>{wire=false;toggle()}
-async function read(path){const r=await fetch(path+(path.endsWith('map.json')?'?rig=2':''));if(!r.ok)throw Error('Could not load '+path);return r}
+async function read(path){const r=await fetch(path+(path.endsWith('map.json')?'?rig=3':''));if(!r.ok)throw Error('Could not load '+path);return r}
 async function json(path){return (await read(path)).json()}
 function canMesh(text,baseline){
  const vertices=[],indices=[]
@@ -102,7 +102,7 @@ const query=new URLSearchParams(location.search)
 const collection=query.get('collection')
 ui.hand.value=['dex1','dex3','brainco'].includes(query.get('hand'))?query.get('hand'):'dex3'
 const scores=new Map()
-const checks=json('checks.json?rig=2')
+const checks=json('checks.json?rig=3')
 async function updateHand(){
  const x=items.find(item=>item.id===id),hand=ui.hand.value
  if(!x)return

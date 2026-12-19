@@ -1,0 +1,27 @@
+#robotLab{--ink:#132f35;--teal:#08655f;--line:#ccd9d8;--paper:#fff;--wash:#edf3f2;max-width:1600px;margin:auto;padding:18px clamp(10px,2.6vw,44px) 32px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#robotLab *{box-sizing:border-box}
+#robotLab [hidden]{display:none!important}
+#robotLab .labTitle,#robotLab .controls,#robotLab .tools,#robotLab .tabs,#robotLab .labTitle h1{display:flex;align-items:center;gap:10px}
+#robotLab .labTitle{justify-content:space-between;margin:0 0 15px}
+#robotLab .labTitle h1{font-size:clamp(19px,2.2vw,29px);letter-spacing:-.045em;line-height:1.15;font-weight:650;margin:0}
+#robotLab .labTitle svg{width:32px;color:#13978b}
+#robotLab .controls{background:var(--paper);color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:14px 14px 0 0;flex-wrap:wrap}
+#robotLab .tools{gap:6px}
+#robotLab button,#robotLab select,#robotLab .open{font-family:inherit;font-size:14px;font-weight:550;line-height:1.3;color:inherit;border:1px solid transparent;background:none;border-radius:8px;padding:9px 12px;cursor:pointer;min-height:38px;margin:0;text-decoration:none}
+#robotLab select,#robotLab .tools>*{border-color:var(--line)}
+#robotLab label{margin:0;font-size:13px}
+#robotLab .tabs{position:relative;isolation:isolate;gap:0;background:var(--wash);border-radius:10px;padding:3px}
+#robotLab .tabs:before{content:"";position:absolute;left:0;top:3px;bottom:3px;transform:translateX(var(--x));width:var(--w);background:var(--teal);z-index:-1;border-radius:8px;transition:transform .2s ease-out,width .2s ease-out}
+#robotLab .tabs [aria-pressed=true]{color:white}
+#robotLab button:hover,#robotLab .open:hover{box-shadow:inset 0 0 0 1px #43998e}
+#robotLab :focus-visible{outline:3px solid #1eaca4;outline-offset:2px}
+#robotLab #mode{margin-left:auto;max-width:190px}
+#robotLab iframe{display:block;width:100%;height:clamp(620px,calc(100dvh - 230px),1040px);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--wash)}
+#robotLab details{padding:16px 0;max-width:80ch}
+#robotLab summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+#robotLab.expanded{position:fixed;inset:0;z-index:99999;background:var(--paper);color:var(--ink);max-width:none;padding:10px;display:flex;flex-direction:column;overflow:auto}
+#robotLab.expanded iframe{flex:1;min-height:440px}
+#robotLab.expanded details{display:none}
+body:has(#robotLab.expanded){overflow:hidden}
+@media(max-width:840px){#robotLab .tabs{order:4;width:100%}#robotLab .tabs button{flex:1;padding-inline:3px;font-size:13px}#robotLab .controls{gap:6px;padding:7px}#robotLab select{max-width:45vw;padding-inline:4px}#robotLab .tools>*{padding:6px;font-size:12px}#robotLab .labTitle svg{display:none}#robotLab iframe{height:86svh;min-height:695px}#robotLab #mode{max-width:42vw}}
+@media(prefers-reduced-motion:reduce){#robotLab .tabs:before{transition:none}}

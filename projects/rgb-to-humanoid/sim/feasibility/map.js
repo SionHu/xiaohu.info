@@ -1,7 +1,7 @@
 import {STLLoader} from '../STLLoader.js'
 import {GLTFLoader} from '../objects/GLTFLoader.js'
 const sources=new Map()
-let otherMaps,drives,checks
+let report,otherMaps,drives,checks
 import * as T from 'three'
 import {OrbitControls} from '../OrbitControls.js'
 const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
@@ -23,7 +23,7 @@ const grid=new T.GridHelper(.5,20,0x9baab9,0xa8b7c7);grid.rotation.x=Math.PI/2;g
 const dots=Array.from({length:40},()=>{const m=new T.Mesh(new T.SphereGeometry(.0025),new T.MeshBasicMaterial({color:0x00ec91,depthTest:false}));m.renderOrder=9;m.visible=false;scene.add(m);return m})
 let fixed,adaptive,vision,data,hand,frames,chosen,models=[],region,playing=false,begin,rev=0,shown=-1
 const cache=new Map()
-async function read(path){if(!cache.has(path))cache.set(path,fetch(path+(path.includes('?')?'&':'?')+'rig=2').then(r=>{if(!r.ok)throw Error('Could not load '+path);return r.json()}));return cache.get(path)}
+async function read(path){if(!cache.has(path))cache.set(path,fetch(path+(path.includes('?')?'&':'?')+'rig=3').then(r=>{if(!r.ok)throw Error('Could not load '+path);return r.json()}));return cache.get(path)}
 const stls=new Map(),loader=new STLLoader()
 async function visuals(key){
  const links=(await read('visual-links.json'))[key]
@@ -76,10 +76,15 @@ ui.hand.onchange=()=>{
  hand=ui.hand.value
  select(chosen.mass,chosen.mu,Math.max(0,shown))
 }
+function effective(c){
+ return data===vision&&hand==='brainco'&&ui.reflex.value==='off'&&c.control?{...c,...c.control,off:true,trigger:null,feedback:[]}:c
+}
 function check(d,c){
+ if(c.off)return report[d.id].flags[c.id]
  return checks[d.id][c.seed!==undefined?'rgb':d.strategy?'exact':'fixed'][c.id]
 }
 function qualified(d,c){
+ c=effective(c)
  const note=check(d,c)
  return c.status==='stack'&&!note.speed&&!note.conflict
 }
@@ -87,6 +92,12 @@ function controls(){
  ui.hand.disabled=false;ui.hand.value=hand
  const url=new URL(location.href)
  url.searchParams.set('sku',data.id);url.searchParams.set('hand',hand);url.searchParams.set('strategy',ui.strategy.value)
+ ui.ablation.hidden=!(data===vision&&hand==='brainco')
+ if(!ui.ablation.hidden){
+  const r=report[data.id]
+  ui.paired.textContent='Stacks / 27 · Prior '+r.prior+' · Off '+r.off+' · On '+r.on
+  url.searchParams.set('feedback',ui.reflex.value)
+ }else url.searchParams.delete('feedback')
  history.replaceState(null,'',url)
  ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(data.id)+'&hand='+hand
  if(parent!==window)parent.postMessage({type:'map-selection',url:url.href},location.origin)
@@ -105,7 +116,7 @@ function controls(){
   for(const [i,[label,d]] of [['Fixed',fixed],['Exact',adaptive],['RGB',vision]].entries()){
    const c=d.cases[chosen.id],row=ui.pair.insertRow()
    const other=otherMaps?.[i],cols=other?[d,other].sort((a,b)=>Number(a.geometry==='profile')-Number(b.geometry==='profile')):[d]
-   for(const text of [label,...cols.map(source=>{const v=source.cases[c.id],audit=check(source,v);return (audit.conflict||v.status==='stack'&&audit.speed?'Review':names[v.status])+' · '+v.error+' mm'})])row.insertCell().textContent=text
+   for(const text of [label,...cols.map(source=>{const v=effective(source.cases[c.id]),audit=check(source,v);return (audit.conflict||v.status==='stack'&&audit.speed?'Review':names[v.status])+' · '+v.error+' mm'})])row.insertCell().textContent=text
    if(d===data)row.className='current'
   }
  }
@@ -113,7 +124,7 @@ function controls(){
  $('figcaption').textContent=rgb?'Planner input · simulated RGB':data.transfer?'Task reference · beef can':'Retail clip · retimed'
  if(rgb)ui.sensor.src=data.id+'/rgb/view-'+chosen.seed+'.png'
  ui.slip.textContent=''
- ui.diagnosis.textContent=rgb?'RGB error · pickup '+chosen.pickError+' mm, target '+chosen.targetError+' mm. '+(hand==='brainco'?(chosen.trigger===null?'No reflex triggered.':'Reflex at '+chosen.trigger+' ms. Without feedback: '+names[chosen.withoutFeedback]+'.'):'Position correction only.'):data===adaptive?'Reads exact simulated item positions before pickup.':'Repeats the original wrist path at every offset.'
+ ui.diagnosis.textContent=rgb?'RGB error · pickup '+chosen.pickError+' mm, target '+chosen.targetError+' mm. '+(hand==='brainco'?(chosen.off?'Feedback disabled.':chosen.trigger===null?'No reflex triggered.':'Reflex at '+chosen.trigger+' ms. Without feedback: '+names[chosen.withoutFeedback]+'.'):'Position correction only.'):data===adaptive?'Reads exact simulated item positions before pickup.':'Repeats the original wrist path at every offset.'
  const rate=chosen.peakRate.map((v,i)=>v/drives[hand][i].velocity)
  const effort=chosen.peakEffort.map((v,i)=>v/drives[hand][i].effort)
  const fastest=rate.indexOf(Math.max(...rate)),limit=drives[hand][fastest]
@@ -134,11 +145,11 @@ function controls(){
   for(const mu of data.friction){
    const c=find(mass,mu),b=document.createElement('button')
    const audit=check(data,c),review=audit.conflict||c.status==='stack'&&audit.speed
-   b.className=(review?'review':c.status)+(chosen===c?' active':'');b.textContent=review?'Review':names[c.status];b.onclick=()=>select(mass,mu);b.setAttribute('aria-label',mass+' g, friction '+mu+', '+b.textContent);ui.matrix.append(b)
+   b.className=(review?'review':c.status)+(chosen.id===c.id?' active':'');b.textContent=review?'Review':names[c.status];b.onclick=()=>select(mass,mu);b.setAttribute('aria-label',mass+' g, friction '+mu+', '+b.textContent);ui.matrix.append(b)
   }
  }
 }
-function find(mass,mu){return data.cases.find(c=>c.hand===hand&&c.mass===mass&&c.mu===mu&&c.offset===+ui.offset.value)}
+function find(mass,mu){return effective(data.cases.find(c=>c.hand===hand&&c.mass===mass&&c.mu===mu&&c.offset===+ui.offset.value))}
 function stop(){playing=false;ui.play.textContent='Play'}
 function draw(i){
  if(!frames||shown===i)return
@@ -162,22 +173,24 @@ async function select(mass,mu,frame=0){
  const ticket=++rev;stop();shown=-1;frames=null;ui.play.disabled=ui.time.disabled=true;ui.title.textContent='Loading trial…';ui.error.textContent=''
  const c=chosen=find(mass,mu);controls()
  try{
- const path=data.id+'/',[links,h,f]=await Promise.all([visuals(hand),read(path+hand+'.json'),read(path+(data===vision?'rgb/':data===adaptive?'adaptive/':'')+c.id+'.json')]);if(ticket!==rev)return
+ const path=data.id+'/',[links,h,f]=await Promise.all([visuals(hand),read(path+hand+'.json'),read(path+(data===vision?'rgb/':data===adaptive?'adaptive/':'')+(c.off?'off-':'')+c.id+'.json')]);if(ticket!==rev)return
  const tray=data.geometry==='tray',key=data.id
  if((data.geometry==='profile'||tray)&&!sources.has(key))sources.set(key,(await new GLTFLoader().loadAsync(path+(tray?'tray.glb':'can.glb?v=2'))).scene)
  const mask=tray?await read(path+'mask.json'):null
  if(ticket!==rev)return
  geometry(h,f[0][0].length,mask,links);frames=f;ui.time.max=f.length-1
- ui.title.textContent=(data===vision?'RGB · ':data===adaptive?'Adaptive · ':'Fixed · ')+data.hands[hand].label+' · '+mass+' g · μ '+mu+' · '+c.offset+' mm'
+ ui.title.textContent=(data===vision?(c.off?'RGB off · ':'RGB · '):data===adaptive?'Adaptive · ':'Fixed · ')+data.hands[hand].label+' · '+mass+' g · μ '+mu+' · '+c.offset+' mm'
  ui.metrics.innerHTML='<div><small>Peak lift</small><b>'+c.lift+' mm</b></div><div><small>Final offset</small><b>'+c.error+' mm</b></div><div><small>Overlap</small><b>'+c.penetration+' mm</b></div>'
  ui.result.textContent={stack:'Pass · Lifted, transferred and settled within tolerance.',unsettled:'Fail · Carried the item but failed placement or settling checks.',miss:'Fail · Lift was at most 20 mm.',collision:'Rejected · Table contact or excessive overlap.',slip:'Fail · Lifted but lost the required hold.'}[c.status]
  if(data===vision&&c.trigger!==null&&c.lastContact<1200)ui.result.textContent+=' Contact ended at '+c.lastContact+' ms, before transfer.'
  const note=check(data,c)
  if(note.conflict)ui.result.textContent='Review · 1 ms outcome was '+names[c.status]+'. At 0.5 ms it was '+names[note.repeat]+'.'
  else if(note.speed&&c.status==='stack')ui.result.textContent='Review · Stacked with a joint overspeed. Excluded from the pass count.'
- ui.play.disabled=ui.time.disabled=false;draw(frame)
+ ui.play.disabled=ui.time.disabled=ui.reflex.disabled=false;draw(frame)
  }catch(e){if(ticket===rev)fail(e)}
 }
+ui.reflex.value=new URLSearchParams(location.search).get('feedback')==='off'?'off':'on'
+ui.reflex.onchange=()=>select(chosen.mass,chosen.mu,Math.max(0,shown))
 ui.strategy.onchange=()=>{
  data=ui.strategy.value==='vision'?vision:ui.strategy.value==='adaptive'?adaptive:fixed
  select(chosen.mass,chosen.mu,Math.max(0,shown))
@@ -185,7 +198,7 @@ ui.strategy.onchange=()=>{
 ui.example.onclick=async()=>{
  const example=['slip','miss'].map(status=>vision.cases.find(c=>c.status===status&&c.hand==='brainco')||vision.cases.find(c=>c.status===status)).find(Boolean)
  if(!example)return
- stop();hand=example.hand;ui.strategy.value='vision';data=vision;ui.offset.value=String(example.offset)
+ stop();ui.reflex.value="on";hand=example.hand;ui.strategy.value='vision';data=vision;ui.offset.value=String(example.offset)
  ui.rgb.checked=true;ui.rgb.onchange()
  const ticket=rev+1
  await select(example.mass,example.mu)
@@ -196,11 +209,11 @@ ui.time.oninput=()=>{stop();draw(+ui.time.value)}
 ui.play.onclick=()=>{if(playing)return stop();if(shown===frames.length-1)draw(0);begin=performance.now()-shown*40;playing=true;ui.play.textContent='Pause'}
 renderer.setAnimationLoop(now=>{if(playing){const i=Math.min(frames.length-1,Math.max(0,Math.floor((now-begin)/40)));draw(i);if(i===frames.length-1)stop()}renderer.render(scene,camera)})
 async function boot(){
- ;[drives,checks]=await Promise.all([read('drives.json'),read('checks.json')])
+ ;[report,drives,checks]=await Promise.all([read("feedback.json"),read('drives.json'),read('checks.json')])
  for(const id of await read('catalog.json?v=5')){const d=await read(id+'/map.json');ui.sku.add(new Option(id==='cat-can'?'Original can · baseline':id==='beef-profile'?'Fancy Feast · Beef Pâté':id==='beef-pate'?'Beef · Cylinder':d.name,id))}
  const requested=new URLSearchParams(location.search).get('sku')
  if([...ui.sku.options].some(o=>o.value===requested))ui.sku.value=requested
- ui.sku.onchange=async()=>{const sku=ui.sku.value
+ ui.sku.onchange=async()=>{const sku=ui.sku.value; ++rev;ui.play.disabled=ui.time.disabled=ui.reflex.disabled=true
  ui.catalogLink.href='../../?scene=catalog&sku='+encodeURIComponent(sku)
  const multi=sku!=='cat-can',keep=multi&&adaptive&&chosen
  stop()

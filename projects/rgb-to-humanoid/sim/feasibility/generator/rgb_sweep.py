@@ -44,11 +44,14 @@ for hand,v in cfg['hands'].items():
     result,frames=trial(*args,save=True,observed=xy,feedback=reflex,audit=audit)
     assert not any(np.any(a) for a in [m.jnt_actfrclimited[-2:]])
     if reflex:
-     nofb=trial(*args,observed=xy)[0]
+     control=Audit()
+     nofb,offframes=trial(*args,save=True,observed=xy,audit=control)
+     (out/f'off-{i}.json').write_text(json.dumps(offframes,separators=(',',':'),allow_nan=False))
+     nofb.update(speed=control.trace,peakLoad=round(float(max(control.loads)),2),lastContact=control.last)
     else:nofb=result
     errors=np.linalg.norm(xy*1000-[[0,offset],[180,0]],axis=1)
     stats=dict(seed=seed,pickError=round(float(errors[0]),3),targetError=round(float(errors[1]),3),peakSlip=round(float(audit.peak*1000),2),peakLoad=round(float(max(audit.loads)),2),lastContact=audit.last,trigger=reflex.events[0] if reflex and reflex.events else None,withoutFeedback=nofb['status'],uncorrectedLift=nofb['lift'])
-    cases.append(dict(**key,**result,**stats,xy_mm=(xy*1000).round(3).tolist(),speed=audit.trace,feedback=reflex.trace if reflex else []))
+    cases.append(dict(**key,**result,**stats,xy_mm=(xy*1000).round(3).tolist(),control=nofb if reflex else None,speed=audit.trace,feedback=reflex.trace if reflex else []))
     (out/f'{i}.json').write_text(json.dumps(frames,separators=(',',':'),allow_nan=False))
     rows.append({**key,'fixed':fixed['status'],'exact':exact['status'],**result,**stats})
  print(hand,sum(c['status']=='stack' for c in cases if c['hand']==hand),flush=True)

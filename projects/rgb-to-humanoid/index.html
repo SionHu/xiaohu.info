@@ -3,28 +3,16 @@ layout: default
 title: RGB to Humanoid | Xiao Hu
 description: Explore first-person video and robot manipulation in a single G1 simulator.
 ---
-<style>
-#robotLab{max-width:1460px;margin:auto;padding:12px 2vw 30px}
-#robotLab h1{font-size:clamp(24px,3vw,38px);font-weight:650;margin:0 0 6px}
-#robotLab .controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
-#robotLab select{font:inherit;font-weight:600;border:1px solid #8091a6;border-radius:7px;padding:8px 30px 8px 12px;color:inherit;background:transparent}
-#robotLab option{color:#182736;background:white}
-#robotLab label{display:grid;gap:4px;margin:0;font-size:.9rem}
-#robotLab iframe{display:block;width:100%;height:75vh;min-height:610px;border:1px solid #909ba855;border-radius:10px;background:#eef3f7}
-#robotLab details{padding:14px 0;max-width:1000px}
-#robotLab summary{cursor:pointer;font-weight:600;margin-bottom:12px}
-#robotLab [hidden]{display:none!important}
-#robotLab .open{margin-left:auto;align-self:flex-end;padding-bottom:8px}
-@media(max-width:680px){#robotLab{padding:8px 0}#robotLab .controls{display:grid;grid-template-columns:42% 1fr;gap:8px}#robotLab label{min-width:0}#robotLab .open{font-size:13px}#robotLab iframe{height:85svh;min-height:690px}#robotLab select{max-width:100%}}
-</style>
+<link rel="stylesheet" href="./studio.css?v=26">
 <main id="robotLab">
-<h1>RGB to Humanoid</h1>
-<p>Explore first-person video, move objects and test the Unitree G1 in MuJoCo.</p>
+<div class="labTitle"><h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 27h20M7 26l5-12m5-5 8-4 4 3m-6 5-4 1-3-2M10 24l4-8"/><circle cx="13" cy="11" r="4"/><path d="M23 6l2 5 5 2"/></svg>RGB to Humanoid</h1>
+<div class="tools"><button id="expand" aria-pressed="false">Expand</button><a class="open" id="openPlayer" target="_blank" rel="noopener">Player ↗</a></div></div>
 <div class="controls">
-<label>Scene <select id="scene"><option value="retail">Cat food</option><option value="kitchen">HOT3D kitchen</option></select></label>
-<label>Mode <select id="mode"></select></label>
+<select aria-label="Scene" id="scene"><option value="retail">Cat food</option><option value="kitchen">HOT3D kitchen</option></select>
+<div class="tabs" role="group" aria-label="Workspace"></div>
+<select aria-label="Mode" id="mode"></select>
 <label data-scene="kitchen" hidden>Grasp <select id="grasp"><option value="raw">Contact only</option><option value="assist">Guided replay</option><option value="reference">Pose replay</option></select></label>
-<a class="open" id="openPlayer" target="_blank" rel="noopener">Open full screen ↗</a></div>
+</div>
 <iframe title="Interactive G1 simulator" id="simulator" allow="autoplay; fullscreen" allowfullscreen></iframe>
 <details id="notes"><summary>Controls, methods and sources</summary>
 <div data-scene="catalog" hidden><p>The Petites tray uses a Kroger product photo and five rigid collision pieces. The profiled Fancy Feast can uses a product photo for the front label, reconstructed side and rear panels from Chewy artwork and estimated geometry for the rim and foot. The HOT3D scans appear at original scale. The kitchen simulator resizes those scans to its collision proxies. The cylinder baselines use illustrative labels. <a href="./sim/objects/CREDITS.txt">Model credits</a> · <a href="./sim/objects/HOT3D-LICENSE.txt">HOT3D terms</a></p></div>
@@ -60,4 +48,4 @@ description: Explore first-person video and robot manipulation in a single G1 si
 <div data-scene="upload" hidden><p>Video stays in this browser. Automatic tracks are 2D estimates. The G1 uses the retail simulator’s standardized objects and workspace. Review detections before using the output for training.</p></div>
 </details>
 </main>
-<script src="./dashboard.js?v=25"></script>
+<script src="./dashboard.js?v=26"></script>

@@ -4,6 +4,11 @@ from itertools import product
 seed=json.loads(Path('can-seed.json').read_text())
 report={}
 for n,v in seed['hands'].items():
+ if n=='brainco':
+  finalists=json.loads(Path('../brainco-profile.json').read_text())
+  v.update(finalists[0]['plan'])
+  report[n]=finalists
+  continue
  models=[build(n,.03302,.03683,.09525,v['tilt'],profile=p) for p in (True,False)]
  rows=[]
  for dx,dz,fraction in product([0,-.003,.003] if n!='dex1' else [0],[0,-.003,.003],[1,.85]):

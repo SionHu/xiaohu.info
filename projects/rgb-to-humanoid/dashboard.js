@@ -27,6 +27,21 @@
   for(const [k,v] of Object.entries(options))q.set(k,v)
   history.pushState(null,'','?'+q);show()
  }
+ const tabs=document.querySelector('#robotLab .tabs'),lab=$('robotLab')
+ function slide(){
+  const b=tabs.querySelector('[aria-pressed=true]')
+  if(!b)return
+  tabs.style.setProperty('--x',b.offsetLeft+'px')
+  tabs.style.setProperty('--w',b.offsetWidth+'px')
+ }
+ new ResizeObserver(slide).observe(tabs)
+ $('expand').onclick=()=>{
+  const on=lab.classList.toggle('expanded')
+  $('expand').textContent=on?'Restore':'Expand'
+  $('expand').setAttribute('aria-pressed',on)
+ }
+ function escape(e){if(e.key==='Escape'&&lab.classList.contains('expanded'))$('expand').click()}
+ addEventListener('keydown',escape)
  function show(){
   const q=new URLSearchParams(location.search),old=q.get('scene')
   const s=old==='kitchen'||(old==='catalog'&&q.get('sku')?.startsWith('hot3d-'))?'kitchen':'retail'
@@ -34,19 +49,40 @@
   const requested=['feasibility','catalog','upload','bottle'].includes(old)?old:q.get('mode')
   const m=Object.hasOwn(modes[s],requested)?requested:fallback
   scene.value=s;mode.replaceChildren(...Object.entries(modes[s]).map(([k,v])=>new Option(v,k)));mode.value=m
+  const core=s==='retail'?['execution','feasibility','catalog']:['simulation','catalog']
+  const extra=!core.includes(m)
+  tabs.replaceChildren(...core.map(k=>{
+   const b=document.createElement('button')
+   b.textContent=k==='catalog'?modes[s][k]:k==='feasibility'?'Feasibility':'Simulator'
+   b.setAttribute('aria-pressed',k===m||extra&&k===core[0])
+   b.onclick=()=>change(s,k)
+   return b
+  }))
+  if(!extra){const label=new Option('All modes','',true,true);label.disabled=true;label.hidden=true;mode.prepend(label);mode.value=''}
+  mode.hidden=s==='kitchen'
   active=m
   store(q)
   const player=new URL('./sim/'+(pages[m]||'retail/dex.html'),location.href)
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','25')
+  q.set('v','26')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)
   open.href=next.src=player.href
+  next.addEventListener('load',()=>{
+   const doc=next.contentDocument
+   if(!doc)return
+   doc.addEventListener('keydown',escape)
+   const css=doc.createElement('link')
+   css.rel='stylesheet';css.href=new URL('player.css?v=26',location.href).href
+   doc.documentElement.dataset.workspace=m
+   doc.head.append(css)
+  })
   frame.replaceWith(next);frame=next
   grasp.disabled=true;$('notes').open=false
+  requestAnimationFrame(slide)
   document.querySelectorAll('[data-scene]').forEach(el=>el.hidden=el.dataset.scene!==({simulation:'kitchen',catalog:'catalog',feasibility:'feasibility',bottle:'bottle',upload:'upload'}[m]||'retail'))
  }
  scene.onchange=()=>change(scene.value,active==='catalog'?'catalog':Object.keys(modes[scene.value])[0])

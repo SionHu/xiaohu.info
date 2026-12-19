@@ -1,0 +1,23 @@
+:root{accent-color:#08655f}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input[type=search]{font-family:inherit;border-radius:7px}
+:focus-visible{outline:3px solid #169487;outline-offset:2px}
+:is([data-workspace=execution],[data-workspace=generalize],[data-workspace=reference],[data-workspace=bottle]) body{grid-template-rows:1fr auto}
+:is([data-workspace=execution],[data-workspace=generalize],[data-workspace=reference],[data-workspace=bottle]) header{display:none}
+:is([data-workspace=catalog],[data-workspace=feasibility]) body{color:#173439;background:#f4f8f7}
+:is([data-workspace=catalog],[data-workspace=feasibility]) header{padding:10px 14px;background:#f4f8f7;border-color:#d3dfde}
+:is([data-workspace=catalog],[data-workspace=feasibility]) a{color:#076760}
+#hands button.active,button#play,button#go,nav button[aria-pressed=true]{background:#08655f;color:white;border-color:#08655f}
+#hands button{padding:8px 3px}
+#pair .current,#ablation{background:#e7f4f1;color:#124741}
+#ablation{padding:7px 10px;margin:6px 0;border-radius:8px;font-size:13px}
+#matrix .stack{background:#d5f1e7;color:#105541;border-color:#abdbcd}
+#matrix button.active{outline:2px solid #18383b;outline-offset:0}
+@media(prefers-reduced-motion:no-preference){
+ button,select{transition:background-color .15s,border-color .15s}
+ [data-workspace=feasibility] aside>*:nth-child(-n+4),[data-workspace=catalog] #list{animation:arrive .18s ease-out both}
+ [data-workspace=feasibility] aside>:nth-child(3){animation-delay:50ms}
+ @keyframes arrive{from{opacity:.35;transform:translateY(3px)}}
+}
+:root:not([data-workspace=feasibility]) button.active,[data-workspace=catalog] #list button[aria-pressed=true]{background:#08655f;border-color:#08655f;color:white}
+[data-workspace=catalog] #list button[aria-pressed=true] small{color:white}
