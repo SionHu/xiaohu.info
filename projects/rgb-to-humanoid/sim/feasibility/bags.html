@@ -21,10 +21,10 @@
 <body><button hidden id="compareHands"></button>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
 <script type="module">
-import {comparison} from './compare.js?v=34'
+import {comparison} from './compare.js?v=48'
 import {bags} from './bags.js?v=34'
 const params=new URLSearchParams(location.search)
 const id=params.get('sku')==='p062'?'p062':'p123'
-comparison(()=>({sku:id,name:bags[id].name,strategy:new URLSearchParams(location.search).get('strategy')==='fixed'?'fixed':'revised',offset:Number(params.get('offset')??0),mu:Number(params.get('mu')??.65),mass:Number(params.get('height')??255),frame:17}),id)
+comparison(()=>({sku:id,name:bags[id].name,strategy:id==='p062'?'fixed':new URLSearchParams(location.search).get('strategy')==='fixed'?'fixed':'revised',offset:Number(params.get('offset')??0),mu:Number(params.get('mu')??.65),mass:Number(params.get('height')??255),frame:17}),id)
 document.querySelector('#compareHands').click()
 </script></body></html>

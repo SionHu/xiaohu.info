@@ -9,6 +9,12 @@ try{
  page.on('console',e=>{if(e.type()==='error'&&!e.text().includes('favicon'))console.log(e.text().slice(0,200))})
  const f=s=>page.frameLocator('#simulator').locator(s)
  for(const id of process.argv.length>3?process.argv.slice(3):['p123','p062','p010','p046','beef-profile']){
+  if(id==='p062'){
+   await page.goto(base+'?scene=retail&sku=p062&mode=editor')
+   await f('.start:enabled').waitFor()
+   assert.equal(await f('.plan').inputValue(),'fixed')
+   continue
+  }
   await page.goto(base+'?scene=retail&mode=editor&sku='+id)
   await f('#grid button').first().waitFor({timeout:15000})
   assert.equal(await f('#sku').inputValue(),id)
@@ -49,7 +55,7 @@ try{
    await f('#remove').click()
    await f('#overview').click()
    await f('#totals tr').last().waitFor()
-   assert.equal(await f('#totals tr').count(),20)
+   assert.equal(await f('#totals tr').count(),16)
    await f('#close').click()
   }
   console.log(id,'verified')

@@ -26,6 +26,7 @@
   if(m==='feasibility'&&state.strategy)q.set('strategy',state.strategy)
   if(m==='generalize')q.set('seed',state.seed||42)
   for(const [k,v] of Object.entries(options))q.set(k,v)
+  if(['editor','canonical'].includes(m)&&q.get('sku')==='p062')q.set('sku','beef-profile')
   history.pushState(null,'','?'+q);show()
  }
  const tabs=document.querySelector('#robotLab .tabs'),lab=$('robotLab')
@@ -70,7 +71,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','47')
+  q.set('v','48')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)

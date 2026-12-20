@@ -33,7 +33,7 @@ const published={}
 function reportPath(k,m){return m==='fixed'?'primitives/'+k+'.json':'strategies/'+k+'-'+m+'.json'}
 const definitions=await read('primitives/sites.json')
 const ids=inventory.map(i=>i.id)
-let id=ids.includes(q.get('sku'))?q.get('sku'):'p062'
+let id=ids.includes(q.get('sku'))?q.get('sku'):'beef-profile'
 let hand=Object.hasOwn(names,q.get('hand'))?q.get('hand'):'dex3'
 let localReport,list,index,report,shots,object,scale,mode,revision=0,cell=4
 const canvas=document.querySelector('canvas')
@@ -456,7 +456,7 @@ ui.summary.onclose=()=>{
 }
 let allReports
 async function overview(){
- allReports??=Promise.all(ids.map(k=>Promise.all(Object.keys(methods).map(m=>read(reportPath(k,m))))))
+ allReports??=Promise.all(ids.filter(k=>k!=='p062').map(k=>Promise.all(Object.keys(methods).map(m=>read(reportPath(k,m))))))
  const all=await allReports
  ui.totals.replaceChildren()
  const metric=ui.overviewMode.value

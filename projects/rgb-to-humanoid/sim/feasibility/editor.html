@@ -110,4 +110,11 @@ dialog{width:min(770px,97vw)}#totals{font-variant-numeric:tabular-nums}
 </details>
 </aside></main>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
-<script type="module" src="editor.js?v=41"></script></html>
+<script type="module">
+const query=new URLSearchParams(location.search)
+if((query.get('sku')||'beef-profile')==='p062'){
+ const url=new URL('../../',location.href)
+ url.search=new URLSearchParams({scene:'retail',mode:'feasibility',sku:'p062',strategy:'fixed',mu:query.get('mu')||'.65',offset:query.get('offset')||'0'})
+ window.top.location.replace(url.href)
+}else await import('./editor.js?v=48')
+</script></html>

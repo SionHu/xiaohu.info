@@ -6,10 +6,10 @@ import {flexSurface} from './flexSurface.js'
 import {createRig,read,visuals} from './rig.js?v=34'
 const $=id=>document.getElementById(id)
 const params=new URLSearchParams(location.search)
-const model=params.get('physics')==='discovery'?'discovery':'pillow'
+const model='discovery'
 const sku=['p010','p046'].includes(params.get('sku'))?params.get('sku'):'p062'
 const stock=sku!=='p062',last=stock?104:74
-const dir=stock?sku+'/trials/':'p062/'+model+'/',names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
+const dir=stock?sku+'/trials/':'p062/',names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
 const colors={placed:'#008267',lift:'#dc930a',fail:'#c85849',review:'#8064bc',overlap:'#993344'}
 const labels={placed:'Placed',lift:'Lift only',fail:'No lift',review:'Review',overlap:'Overlap'}
 const placed=c=>c.decision==='placed'
@@ -46,9 +46,9 @@ function surface(mesh,sites,select){
   part.material=new T.ShaderMaterial({
    side:T.DoubleSide, uniforms:{heat:{value:values},targets:{value:sites.flatMap(s=>s.pair.map(p=>new T.Vector3(...p))) }},
    vertexShader:'varying vec3 pos,n;void main(){pos=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);}',
-   fragmentShader:`uniform vec3 heat[10],targets[20];varying vec3 pos,n;
+   fragmentShader:`uniform vec3 heat[${sites.length}],targets[${2*sites.length}];varying vec3 pos,n;
     void main(){vec3 col=vec3(.62,.65,.67);float best=.031;
-    for(int i=0;i<10;i++){
+    for(int i=0;i<${sites.length};i++){
      float d=min(distance(pos,targets[2*i]),distance(pos,targets[2*i+1]));
      if(d<best){best=d;col=mix(heat[i],vec3(.62,.65,.67),smoothstep(.012,.031,d));}
     }
@@ -92,11 +92,17 @@ async function init(){
  for(const item of inventory.filter(r=>['p010','p046','p062'].includes(r.id)))$('package').add(new Option(item.name,item.id))
  $('package').value=sku
  $('package').onchange=()=>{const url=new URL(location.href);url.search='?sku='+$('package').value+'&hand='+hand;location.replace(url)}
- const [original,rounded,tools,surfaces]=stock?
-  [null,await read(dir+'map.json'),null,await read('fidelity.json')]:
- await Promise.all([read('p062/discovery/map.json'),read('p062/pillow/map.json'),read('p062/revised/rig.json'),read('p062/surfaces.json')])
- const {cases,sites,engine}=stock||model==='pillow'?rounded:original
- const mesh=stock?surfaces[sku]:surfaces[model]
+ const data=await read(dir+(stock?'map.json':'results.json'))
+ const mesh=stock?(await read('fidelity.json'))[sku]:(await read('p062/surfaces.json')).discovery
+ const heights=[255,268,280]
+ const sites=stock?data.sites:heights.map(z=>{
+  const a=mesh.points.slice(36,42),i=a.findIndex(v=>v[2]>=z/1000)
+  const [lo,hi]=[a[i-1],a[i]]
+  const y=lo[1]+(hi[1]-lo[1])*(z/1000-lo[2])/(hi[2]-lo[2])
+  return {x:0,z,name:z+' mm',side:0,pair:[[0,y,z/1000],[0,-y,z/1000]]}
+ })
+ const cases=stock?data.cases:data.map(c=>({...c,site:heights.indexOf(c.height)}))
+ const engine=stock?data.engine:'4.1'
  $('time').max=last
  if(stock){
   $('model').parentElement.hidden=true
@@ -109,30 +115,16 @@ async function init(){
   const notes=document.querySelector('footer details:last-child')
   notes.innerHTML='<summary>Sampling, scoring and limits</summary><p>'+ (sku==='p010'?'Rigid cake stack and passive two-axis wrapper joint. The listed shipping envelope includes loose packaging. The 96 mm stack is estimated from the front view. No crush or tear model.':'Rigid 132 × 79 × 183 mm carton. The mass includes 453.59 g of pasta and an estimated 30 g carton. No internal shifting or cardboard buckling.')+'</p><p>Ten targets, three friction values and three offsets. Wrist rigs use stock collision meshes and no attachment. A blocked approach triggers withdrawal. Placement requires two loaded links with over 20 mm clearance for 145 of 160 samples during a 240 mm transfer, under 2 mm penetration, less than 25 mm final error, upright alignment above 0.97, release within 5 mm of the deck and final object speeds below 0.1 m/s or rad/s. Review excludes joint overspeed and disagreements at 1 and 0.5 ms. Video is for context. These trials do not certify hardware.</p>'
  }else{
- sites.forEach((s,i)=>s.pair=mesh.targets[i].map(v=>v.p))
- $('model').value=model
- $('model').onchange=()=>{
-  const url=new URL(location.href)
-  url.searchParams.set('physics',$('model').value)
-  url.searchParams.set('frame',$('time').value)
-  location.replace(url)
- }
-
- if(sites.length!==10||cases.length!==270||original.cases.length!==rounded.cases.length)throw Error('Incomplete sweep')
- const key=['id','hand','site','mu','offset','side','height','x']
- if(original.cases.some((c,i)=>key.some(k=>c[k]!==rounded.cases[i][k])))throw Error('Unpaired test conditions')
- const common=c=>c.minSignedVolumeRatio<=0||Math.max(c.rate,c.repeatRate)>1||c.status!==c.repeat
- for(const [key,name] of Object.entries(names)){
-  const row=$('paired').insertRow()
-  row.insertCell().textContent=name
-  for(const predicate of [lifted,placed,c=>c.flag,common]){
-   row.insertCell().textContent=[original,rounded].map(d=>d.cases.filter(c=>c.hand===key&&predicate(c)).length).join(' → ')
-  }
- }
- $('sideStats').textContent='Side approaches requiring review · '+[original,rounded].map(d=>d.cases.filter(c=>c.side&&c.flag).length).join(' → ')+' of 108. Review cases do not establish hardware failure.'
+  $('model').parentElement.hidden=true
+  $('paired').closest('details').hidden=true
+  const csv=document.querySelector('header [download]')
+  csv.href='p062/results.csv';csv.textContent='Trials CSV ↓'
+  const link=document.querySelector('header a[target]')
+  link.href='../../?scene=catalog&sku=p062';link.textContent='View SKU ↗'
+  document.querySelector('footer details:last-child').innerHTML='<summary>Original hands</summary>Three commanded heights on the 90-node proxy. Markers indicate nominal heights, not measured contacts. No added fingertip hardware. The Lay’s proxy differs from Chips Oman shown in the video.'
  }
  $('time').value=params.get('frame')??(stock?37:17)
- if(sites.length!==10||cases.length!==270)throw Error('Incomplete sweep')
+ if(sites.length!==(stock?10:3)||cases.length!==sites.length*27)throw Error('Incomplete sweep')
  const query=new URLSearchParams(location.search)
  let hand=Object.hasOwn(names,query.get('hand'))?query.get('hand'):'brainco'
  function best(key){
@@ -147,7 +139,7 @@ async function init(){
  }
  const preferred=best(hand)
  let site=Number(query.get('site')??preferred.site)
- if(!Number.isInteger(site)||!sites[site])site=4
+ if(!Number.isInteger(site)||!sites[site])site=preferred.site
  let mu=Number(query.get('mu')??preferred.mu),offset=Number(query.get('offset')??preferred.offset)
  if(![.15,.35,.65].includes(mu))mu=.65
  if(![-10,0,10].includes(offset))offset=0
@@ -156,11 +148,6 @@ async function init(){
   site=c.site;mu=c.mu;offset=c.offset;update()
  }
  const paint=surface(mesh,sites,i=>{site=i;update()})
- const edges=stock?null:mesh.targets.map(pair=>pair.map(({face,w})=>vertices=>{
-  const p=new T.Vector3()
-  face.forEach((j,i)=>p.addScaledVector(new T.Vector3(...vertices[j]),w[i]))
-  return p
- }))
  const overview=$('overview')
  overview.innerHTML='<tr><th>Target</th><th>Dex1</th><th>Dex3</th><th>BrainCo</th></tr>'
  sites.forEach((s,i)=>{
@@ -184,7 +171,7 @@ async function init(){
    const count=Math.max(...links.map(v=>v.index))+1
    rig.geometry({id:sku,surface:replayMesh(sku,mesh)},hulls,count+2,null,links)
    rig.orbit.target.set(.115,0,sku==='p046'?.19:.24);rig.camera.position.set(.35,-.85,.46);rig.orbit.update()
-  }else rig.geometry({id:'p062',surface:flexSurface(mesh),tool:tools[h]},hulls,tools[h].links+2,null,links)
+  }else rig.geometry({id:'p062',surface:flexSurface(mesh)},hulls,Math.max(...links.map(v=>v.index))+3,null,links)
   rig.orbit.addEventListener('change',rig.render)
   return {rig,canvas}
  }
@@ -194,9 +181,7 @@ async function init(){
   const i=+$('time').value,f=frames[i]
   current.rig.pose(f);current.rig.render()
   $('clock').textContent=(i*.05).toFixed(2)+' s'
-  if(stock){$('force').textContent=f[3].toFixed(1)+' N normal · '+f[2].length+' contacts';return}
-  const [a,b]=edges[site].map(fn=>fn(f[1]))
-  $('force').textContent=f[3].toFixed(1)+' N normal · '+(a.distanceTo(b)*1000).toFixed(1)+' mm span'
+  $('force').textContent=f[3].toFixed(1)+' N normal · '+f[2].length+' contacts'
  }
  function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
  $('play').onclick=()=>{
@@ -225,10 +210,7 @@ async function init(){
   if(stock){
    $('change').textContent=names[hand]+' · '+all.filter(x=>x.decision==='blocked').length+' blocked · '+all.filter(x=>x.decision==='overlap').length+' overlap · '+all.filter(x=>x.flag==='Joint speed above limit').length+' overspeed · '+all.filter(x=>x.flag==='Timestep disagreement').length+' timestep disagreements'
   }else{
-  const comparison=[original,rounded].map(data=>data.cases.filter(c=>c.hand===hand))
-  const metric=fn=>comparison.map(rows=>rows.filter(fn).length).join(' → ')
-  const outcomes=comparison.map(rows=>rows.find(c=>c.id===trial.id)).map(c=>c.flag||c.decision)
-  $('change').textContent=names[hand]+' · Original → rounded · Lifted '+metric(lifted)+' · Placed '+metric(placed)+' · Review '+metric(c=>c.flag)+' / 90 · Selected trial · '+outcomes.join(' → ')
+   $('change').textContent=names[hand]+' · Original hands · 27 conditions'
   }
   paint(sites.map((_,i)=>grade(all.filter(c=>c.site===i))),site)
   $('site').value=site
@@ -251,7 +233,7 @@ async function init(){
    b.title=c.flag||c.status;b.setAttribute('aria-label',c.mu+' friction, '+c.offset+' mm, '+labels[k])
    b.onclick=()=>{mu=c.mu;offset=c.offset;update()};matrix.append(b)
   })
-  $('summary').innerHTML='<b>Here · '+rows.filter(lifted).length+' lifted · '+rows.filter(c=>c.flag).length+' review / 9</b><br>'+names[hand]+' across all targets · '+all.filter(lifted).length+' lifted · '+all.filter(placed).length+' placed · '+all.filter(c=>c.flag).length+' review / 90'
+  $('summary').innerHTML='<b>Here · '+rows.filter(lifted).length+' lifted · '+rows.filter(c=>c.flag).length+' review / 9</b><br>'+names[hand]+' across all targets · '+all.filter(lifted).length+' lifted · '+all.filter(placed).length+' placed · '+all.filter(c=>c.flag).length+' review / '+all.length
   $('trial').textContent=names[hand]+' · '+s.name
   const reason={blocked:'Approach obstructed',unsettled:'Placement criteria missed',miss:'Insufficient clearance',slip:'Lost hold',overlap:'Overlap ≥ 2 mm',placed:'Stable placement'}
   $('metrics').innerHTML='<b>'+(trial.flag||reason[trial.status])+'</b> · Peak '+trial.force+' N<br>Lift '+trial.lift+' mm · Hold '+trial.held+'/160 · Error '+trial.error+' mm'

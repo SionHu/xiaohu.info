@@ -9,6 +9,12 @@ try{
  page.on('response',r=>{if(r.status()>=400&&r.url().includes('/sim/'))errors.push(r.url())})
  const f=s=>page.frameLocator('#simulator').locator(s)
  for(const sku of (process.argv.length>3?process.argv.slice(3):['p123','p062','beef-profile','p010','p046'])){
+  if(sku==='p062'){
+   await page.goto(base+'?scene=retail&sku=p062&mode=canonical')
+   await f('.start:enabled').waitFor()
+   assert.equal(await f('.plan').inputValue(),'fixed')
+   continue
+  }
   await page.goto(base+'?scene=retail&mode=canonical&phase=grasp&sku='+sku)
   await f('#pins button').last().waitFor()
   assert.equal(await f('#pins button').count(),10)

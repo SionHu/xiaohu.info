@@ -128,9 +128,9 @@ async function updateHand(){
  if(bags[id]){
   ui.action.textContent='Compare all hands'
   ui.score.textContent='Loading results…'
-  const groups=await Promise.all([json(id+'/results.json'),json(id+'/revised/results.json')])
+  const groups=id==='p062'?[await json(id+'/results.json')]:await Promise.all([json(id+'/results.json'),json(id+'/revised/results.json')])
   const metric=fn=>groups.map(rows=>rows.filter(c=>c.hand===hand&&fn(c)).length).join(' → ')
-  if(id===x.id&&ui.hand.value===hand)ui.score.textContent=label+' · Original → '+(id==='p123'?'dual support':'wide pads')+' · Lifted '+metric(c=>c.lifted)+' · Placed '+metric(c=>c.decision==='placed')+' / 27 · Review '+metric(c=>c.decision==='review')
+  if(id===x.id&&ui.hand.value===hand)ui.score.textContent=label+(id==='p123'?' · Original → dual support':' · Original hands')+' · Lifted '+metric(c=>c.lifted)+' · Placed '+metric(c=>c.decision==='placed')+' / 27 · Review '+metric(c=>c.decision==='review')
   return
  }
  if(x.scan){ui.score.textContent='No hand trials for this scan.';return}
@@ -190,7 +190,7 @@ async function choose(x){
    ui.notes.textContent=x.note+' Front and rear photos wrap an estimated curved surface. Trials uses 90 nodes. Heatmap also tests 105 nodes with reinforced ends. Both are uncalibrated. Film and trapped air are unresolved.'
    link('Source record','inventory.json');link('Front',id+'/label.jpg');link('Rear',id+'/back.jpg');link('Heatmap','../../?scene=retail&mode=affordance&sku=p062')
   }
-  link('Product',x.product);link('Video '+x.time,x.video);link('Paired CSV',id+'/revised/comparison.csv',true)
+  link('Product',x.product);link('Video '+x.time,x.video);if(id==='p062')link('Original CSV','p062/results.csv',true);else link('Paired CSV',id+'/revised/comparison.csv',true)
   ui.msg.textContent='';toggle();reset();if(query.has('audit'))window.catalogForAudit={id,model:object};return
  }
  const tray=x.geometry==='tray',profile=x.geometry==='profile',scan=!!x.scan,path=scan?'../objects/'+x.scan+'.glb':id+(tray?'/tray.glb':profile?'/can.glb?v=2':'/can.obj')

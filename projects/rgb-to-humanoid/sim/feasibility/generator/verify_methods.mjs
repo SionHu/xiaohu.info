@@ -10,6 +10,12 @@ try{
  page.on('response',r=>{if(!r.ok()&&r.status()!==304&&r.url().includes('/strategies/'))errors.push(r.url())})
  const f=s=>page.frameLocator('#simulator').locator(s)
  for(const sku of ['p123','p062','beef-profile','p010','p046']){
+  if(sku==='p062'){
+   await page.goto(base+'?scene=retail&sku=p062&mode=editor')
+   await f('.start:enabled').waitFor()
+   assert.equal(await f('.plan').inputValue(),'fixed')
+   continue
+  }
   await page.goto(base+'?scene=retail&mode=editor&method=huro&hand=brainco&site=1&sku='+sku)
   await f('#run:enabled').waitFor()
   assert.equal(await f('#methods button[aria-pressed=true]').innerText(),'HuRo + IK')
@@ -41,7 +47,7 @@ try{
  }
  await f('#overview').click()
  await f('#totals tr').first().waitFor()
- assert.equal(await f('#totals tr').count(),20)
+ assert.equal(await f('#totals tr').count(),16)
  for(const v of ['review','hold','pass'])await f('#overviewMode').selectOption(v)
  await f('#close').click()
  await f('#z').fill('146');await f('#z').press('Tab')

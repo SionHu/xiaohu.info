@@ -6,6 +6,9 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 try{
  const page=await browser.newPage({viewport:{width:1400,height:960}})
  const errors=[]
+ page.on('request',r=>{
+  if(/p062\/(revised|pillow|discovery)\//.test(r.url()))errors.push('Retired hand attachment '+r.url())
+ })
  page.on('pageerror',e=>errors.push(e.message))
  page.on('response',r=>{if(r.status()>=400&&r.url().includes('/sim/'))errors.push(r.status()+' '+r.url())})
  const f=s=>page.frameLocator('#simulator').locator(s)
@@ -34,22 +37,22 @@ try{
   await options(selector)
  }
  await page.goto(base+'?scene=retail&mode=affordance&sku=p062&hand=dex1&site=4&offset=0&mu=0.65')
- const ready=()=>f('#play:enabled').waitFor()
- await ready()
- await f('#time').fill('31')
- for(const physics of ['discovery','pillow']){
-  await f('#model').selectOption(physics)
-  await page.waitForURL(url=>url.searchParams.get('physics')===physics)
-  await ready()
-  assert.equal(await f('#time').inputValue(),'31')
-  assert.equal(await f('#site').inputValue(),'4')
-  assert.equal(await f('#matrix .chosen').getAttribute('aria-label'),'0.65 friction, 0 mm, '+(physics==='pillow'?'Placed':'Lift only'))
-  await f('#wire').click()
-  assert.equal(await f('#problem').innerText(),'')
-  console.log(physics,await f('#change').innerText())
- }
+ await f('#play:enabled').waitFor({timeout:10000}).catch(async e=>{console.log(errors,await f('#problem').innerText());throw e})
+ assert.equal(await f('#site option').count(),3)
+ await f('#site').selectOption('2')
+ await f('#play:enabled').waitFor()
+ assert.equal(await f('#matrix button').count(),9)
+ await page.goto(base+'?scene=feasibility&sku=p062&strategy=revised')
+ await f('.start:enabled').waitFor()
+ assert.equal(await f('.plan option').count(),1)
+ assert.equal(await f('.plan').inputValue(),'fixed')
+ assert.equal(await f('.panes canvas').count(),3)
+ assert.equal(await f('.notice').innerText(),'')
+ await f('.wire').click()
+ await f('.scrub').fill('31')
+ assert.equal(await f('.scrub').inputValue(),'31')
  await page.setViewportSize({width:390,height:840})
  assert.ok(await f('body').evaluate(body=>body.scrollWidth<=body.clientWidth))
  assert.deepEqual(errors,[])
- console.log(items.length+' SKUs verified across catalog and trial menus. Physics switch preserved condition and frame.')
+ console.log(items.length+' SKUs verified across catalog and trial menus. P062 uses stock hands.')
 }finally{await browser.close()}
