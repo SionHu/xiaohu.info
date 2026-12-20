@@ -6,7 +6,7 @@ from unittest.mock import patch
 mj=c.mj
 sku='beef-profile'
 cfg=json.load(open(sku+'.json'))
-def trial(job):
+def trial(job,shelf=None):
  h,twist,g,mu,y,sub=job
  yaw,x,yshift,z,gain,thumb,pitch=twist if isinstance(twist,(tuple,list)) else (twist,0,0,0,1,1,0)
  p,a=c.pose(sku,h,'Top',yaw)
@@ -14,7 +14,11 @@ def trial(job):
   tilt=c.Rotation.from_euler('y',pitch,degrees=True)
   a=tuple((tilt*c.Rotation.from_euler('xyz',a,degrees=True)).as_euler('xyz',degrees=True))
   p['entry']=(tilt.apply([0,0,.07])-[0,0,.07]).tolist()
- (m,rot),_=c.model(sku,h,0,a)
+ if shelf:
+  from can_shelf import fixture
+  m,rot,p['entry']=fixture(h,a,*shelf)
+ else:
+  (m,rot),_=c.model(sku,h,0,a)
  j=m.body('item').id
  assert j==m.nbody-1 and m.actuator_forcelimited.all() and not m.nmocap
  assert np.allclose(m.opt.gravity,[0,0,-9.81])
@@ -39,10 +43,26 @@ def trial(job):
  trace=[]
  rate=pen=held=deck=peak=share=tilt=drop=high=0
  class Done(Exception):pass
+ class Blocked(Exception):pass
+ if shelf:
+  lid=m.geom('ceiling').id
+  def guard(d):
+   if any(lid in ct.geom for ct in d.contact):raise Blocked('shelf')
+   if any(4 in m.geom_contype[ct.geom] and 2 in m.geom_contype[ct.geom] for ct in d.contact):raise Blocked('deck')
+   if d.time==0:
+    for i in np.where(m.geom_contype==2)[0]:
+     a=m.geom_dataid[i]
+     start=m.mesh_vertadr[a]
+     pts=m.mesh_vert[start:start+m.mesh_vertnum[a]]@d.geom_xmat[i].reshape(3,3).T+d.geom_xpos[i]
+     if pts[:,2].min()<0:raise Blocked('deck')
+     if pts[pts[:,1]>=-.06,2].max(initial=0)>=shelf[0]/1000:raise Blocked('shelf')
+
  def step(m,d,nstep):
   nonlocal rate,pen,held,deck,peak,share,tilt,drop,high
+  if shelf and not d.time:guard(d)
   for _ in range(nstep):
    raw(m,d)
+   if shelf:guard(d)
    rate=max(rate,float(max(abs(d.qvel[m.jnt_dofadr[m.actuator_trnid[3:,0]]])/speed)))
    assert np.all(abs(d.actuator_force[3:])<=effort*1.000001)
    for ct in d.contact:
@@ -83,6 +103,7 @@ def trial(job):
   with patch.object(mj,'mj_step',stop):
    run.trial(h,(m,rot),plan,mu,y/1000,substeps=sub,entry=p['entry'],audit=audit)
  except Done:pass
+ except Blocked as e:return dict(reason=str(e))
  except ValueError as e:
   if str(e)!='Initial overlap':raise
   return dict(reason='overlap')

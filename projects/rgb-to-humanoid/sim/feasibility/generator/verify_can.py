@@ -51,3 +51,14 @@ if __name__=='__main__':
    assert [tuple(x[3:-1]) for x in trials]==(full if i in (1,2) else extra)
    for x in trials:check(x[-1])
    print(h,i,passed([x[-1] for x in trials]))
+ shelf=load('shelf')
+ assert len(shelf)==624
+ for h in hands:
+  for gap in (160,220,300,380):
+   for angle in (0,45,90,'slide'):
+    rows=[r for k,g,a,p,r in shelf if (k,g,a)==(h,gap,angle)]
+    assert len(rows)==(17 if angle else 1)
+    for pair in rows:
+     assert len(pair)==2
+     for r in pair:
+      if r['reason'] not in ('deck','shelf'):check(r)

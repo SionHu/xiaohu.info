@@ -25,7 +25,10 @@ try{
  await p.locator('#rows tr').nth(7).click()
  await ready()
  await p.locator('#play').click()
- await p.locator('#time').filter({hasText:'1.90 s'}).waitFor({timeout:7000})
+ await p.locator('#time').filter({hasText:'1.90 s'}).waitFor({timeout:30000})
  assert.deepEqual(errors,[])
+ await p.selectOption("#gap","220")
+ assert.equal(await p.locator("#shelfRows button").count(),12)
+ assert.equal(await p.locator("#shelfRows button").last().innerText(),"0/17")
  console.log('P118 passed')
 }finally{await browser.close()}

@@ -23,7 +23,12 @@ play.onclick=()=>{
  if(timer)return pause()
  if(+seek.value===38||+seek.value===24)seek.value=0
  draw();play.textContent='Pause'
- timer=setInterval(()=>{seek.stepUp();draw();if(+seek.value===38)pause()},50)
+ const origin=performance.now()-50*Number(seek.value)
+ timer=setInterval(()=>{
+  const next=Math.min(38,Math.floor((performance.now()-origin)/50))
+  if(+seek.value!==next){seek.value=next;draw()}
+  if(next===38)pause()
+ },25)
 }
 const extra=[]
 for(const [h,label] of Object.entries(names)){
@@ -75,3 +80,29 @@ async function render(){
 }
 el('mass').onchange=render
 await render()
+const shelf=await read('canonical/can-shelf.json')
+let choice=['brainco',90]
+function shelfTable(){
+ el('shelfRows').replaceChildren()
+ for(const [h,label] of Object.entries(names)){
+  const tr=el('shelfRows').insertRow()
+  tr.insertCell().textContent=label
+  for(const [angle,mode] of [[0,'Top'],[45,'Diagonal'],[90,'Side'],['slide','Slide in']]){
+   const cases=shelf.filter(([k,g,t])=>k===h&&g===+el('gap').value&&angle===t)
+   const scores={}
+   for(const [,,,,pair] of cases){
+    const reason=pair[0].reason===pair[1].reason?pair[0].reason:'split'
+    scores[reason]=(scores[reason]||0)+1
+   }
+   const b=document.createElement('button')
+   b.textContent=(scores.held||0)+'/'+cases.length
+   b.onclick=()=>{choice=[h,angle];shelfTable()}
+   const on=h===choice[0]&&angle===choice[1]
+   b.setAttribute('aria-pressed',on)
+   if(on)el('failure').textContent=[label,mode,...Object.entries(scores).map(([k,v])=>v+' '+k)].join(' · ')
+   tr.insertCell().append(b)
+  }
+ }
+}
+el('gap').onchange=shelfTable
+shelfTable()
