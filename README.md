@@ -1,4 +1,3 @@
-[P123 grasp experiment and portable setup](P123.md)
 
 ### devlopr-jekyll - A Beautiful Jekyll Theme Built for Developers
 

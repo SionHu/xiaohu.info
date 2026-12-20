@@ -1,0 +1,68 @@
+name: Kitchen release
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master, retail-release-checks]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: Catalog, physics and browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the same Pages site for testing and deployment
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Test the built website
+        run: |
+          cd _site
+          project=projects/rgb-to-humanoid
+          test -s "$project/RGB.mp4"
+          test -s "$project/sim/mujoco.wasm"
+          test -s "$project/sim/scene.xml"
+          test -s "$project/sim/brainco-contact.bin"
+          test -s "$project/sim/dex1-contact.bin"
+          test -s "$project/sim/dex3-contact.bin"
+          if find . -type d | grep -Ei '/(retail|feasibility|rgb_lab)(/|$)'; then exit 1; fi
+          if grep -riEl 'sim/(retail|feasibility)|feasibility map' --include='*.html' --include='*.js' .; then exit 1; fi
+          python3 -m http.server 8954 --bind 127.0.0.1 >"$RUNNER_TEMP/http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8954/$project/ > "$RUNNER_TEMP/lab.html"
+          grep -q 'HOT3D' "$RUNNER_TEMP/lab.html"
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --dump-dom --virtual-time-budget=3000 "http://127.0.0.1:8954/$project/" > "$RUNNER_TEMP/dom"
+          grep -E '<iframe[^>]+src="[^"]*sim/' "$RUNNER_TEMP/dom"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        with:
+          path: ./_site
+  publish:
+    name: Publish verified site
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Confirm checked commit is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$GITHUB_SHA"
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

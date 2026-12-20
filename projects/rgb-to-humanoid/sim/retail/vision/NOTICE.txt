@@ -1,6 +1,0 @@
-MediaPipe Tasks Vision 0.10.22-rc.20250304, Google LLC, Apache License 2.0.
-https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304
-Hand Landmarker (float16 v1) and EfficientDet Lite0 (int8 v1), Google MediaPipe models.
-https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
-https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
-See LICENSE.txt for the Apache License. Video decoding and inference run in this browser.

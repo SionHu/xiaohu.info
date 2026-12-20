@@ -1,26 +1,18 @@
 ---
 layout: default
-title: RGB to Humanoid | Xiao Hu
+title: HOT3D kitchen | Xiao Hu
 description: Explore first-person video and robot manipulation in a single G1 simulator.
 ---
 <link rel="stylesheet" href="./studio.css?v=42">
 <main id="robotLab">
-<div class="labTitle"><h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 27h20M7 26l5-12m5-5 8-4 4 3m-6 5-4 1-3-2M10 24l4-8"/><circle cx="13" cy="11" r="4"/><path d="M23 6l2 5 5 2"/></svg>RGB to Humanoid</h1>
+<div class="labTitle"><h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 27h20M7 26l5-12m5-5 8-4 4 3m-6 5-4 1-3-2M10 24l4-8"/><circle cx="13" cy="11" r="4"/><path d="M23 6l2 5 5 2"/></svg>HOT3D kitchen</h1>
 <div class="tools"><button id="expand" aria-pressed="false">Expand</button><a class="open" id="openPlayer" target="_blank" rel="noopener">Player ↗</a></div></div>
 <div class="controls">
-<select aria-label="Scene" id="scene"><option value="retail">Feasibility map</option><option value="kitchen">HOT3D kitchen</option></select>
-<div class="tabs" role="group" aria-label="Workspace"></div>
-<select aria-label="Mode" id="mode"></select>
-<label data-scene="kitchen" hidden>Grasp <select id="grasp"><option value="raw">Contact only</option><option value="assist">Guided replay</option><option value="reference">Pose replay</option></select></label>
+<label>Grasp <select id="grasp"><option value="raw">Contact only</option><option value="assist">Guided replay</option><option value="reference">Pose replay</option></select></label>
 </div>
 <iframe title="Interactive G1 simulator" id="simulator" allow="autoplay; fullscreen" allowfullscreen></iframe>
 <details id="notes"><summary>Controls, methods and sources</summary>
-<div data-scene="canonical" hidden><p>On P123, select any hand and strategy to inspect recorded stationary holds. Choose Lift + carry to rotate the directional map. Select a wrist angle to compare hands at the same target. Hand pose shows the center condition. Open Method for scoring and limitations.</p></div>
-<div data-scene="editor" hidden><p>Choose a reference grasp to compare all three hands. The teal arrow indicates the wrist approach. Use Place to set a new target. Edits stay in this browser. Select Fixed, Contact IK, HuRo + IK, Path search or Wrist search. Wrist search adds seven orientations around the selected grasp center. Path search compares three entry directions and two finger configurations per hand. Run all three hands evaluates that strategy on the selected target. All results compares published native trials across strategies. Keep the tab open until the comparison is ready. Bag tests can take several minutes. <a href="./sim/feasibility/generator/PRIMITIVES.md">Benchmark instructions</a></p></div>
-<div data-scene="catalog" hidden><p>P062 uses front and rear photographs over an estimated curved surface. P123 uses 5 lb front and rear references. P010 uses a passive wrapper joint and P046 uses a rigid carton. All five products have hand trials. Shape and stiffness are estimates. The profiled Fancy Feast can uses a product photo for the front label, reconstructed side and rear panels from Chewy artwork and estimated geometry for the rim and foot. The HOT3D scans appear at original scale. The kitchen simulator resizes those scans to its collision proxies. The cylinder baselines use illustrative labels. <a href="./sim/objects/CREDITS.txt">Model credits</a> · <a href="./sim/objects/HOT3D-LICENSE.txt">HOT3D terms</a></p></div>
-<div data-scene="bags" hidden><p>P062 shows original hands only. The Lay’s model is a proxy for Chips Oman. The P123 chicken bag is a proxy for the red bag in the video. Both shapes and material parameters are estimates. Neither test certifies package damage limits. The chip heatmap compares three stock grasp heights.</p></div>
-<div data-scene="feasibility" hidden><p>These hand-only tests use the second placement in the <a href="./?scene=retail">stocking clip</a> as the goal. The wrist path and grasp commands are designed for each hand. Both objects move freely under MuJoCo contact and gravity. The shelf is a flat test surface. The replay shows recorded simulation states.</p><p>The P118 can uses catalog dimensions. Sealed weight, friction and actuator settings remain estimates. Passing a trial does not establish a hardware rating. <a href="./sim/feasibility/method.html">See test criteria and SKU workflow</a>.</p></div>
-<div data-scene="kitchen" hidden>  <p><strong><a href="./astra/">How we built the simulation with Astra</a></strong> · Follow the RGB reconstruction, whole-body motion fit and MuJoCo grasp tests. Explore the measured lift heights for all three hands.</p>
+<div>  <p><strong><a href="./astra/">How we built the simulation with Astra</a></strong> · Follow the RGB reconstruction, whole-body motion fit and MuJoCo grasp tests. Explore the measured lift heights for all three hands.</p>
   <p class="mt-3">The RGB video control opens the synchronized source. Recording credit: Meta Platforms Technologies, HOT3D, Aria sequence P0002_2ea9af5b. The original video is shared under <a href="https://creativecommons.org/licenses/by-sa/">CC BY-SA</a> (<a href="https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/main/hot3d_dataset_license_agreement.pdf">HOT3D terms</a>). <a href="./workflow/">Read the reconstruction workflow</a>.</p>
   <h4>Which mode should I try?</h4>
   <p><a href="./sim/?assist=on">Guided replay</a> shows the full task. Fingertip contact activates an extra force to help hold the object. Guidance stops after 60 ms without contact.</p>
@@ -40,15 +32,6 @@ description: Explore first-person video and robot manipulation in a single G1 si
   <p><a href="./benchmark/">Kitchen benchmark</a> · Test the tomato can lift and return with a Cartesian gantry using HOT3D tracking data.</p>
 
 </div>
-<div data-scene="retail" hidden>  <p><a href="./sim/retail/?mode=reference">Human reference</a> shows the <a href="https://www.youtube.com/watch?v=_ryycjlQ6cU&amp;t=354s">46-second recording by DRXCO!</a> Choose a placement to inspect the red label bands. We marked the action times and stack regions by hand. The extractor counts bands to determine each placement height. A new single can starts the next stack. <a href="./sim/retail/task.json">View the task data</a> · <a href="./sim/retail/extract.py">View the extractor</a></p>
-  <p><a href="./sim/retail/">Robot execution</a> maps stack order and levels to shelf coordinates. The G1 reads pickup positions from MuJoCo and approaches from above. Its steps and arm are kinematic. Seven actuated Dex3 joints close the hand, and three fingertip pads grip the can through friction. The controller adjusts finger closure and placement as the can shifts. The supply bench, shelf spacing and timing differ from the recording. The controller places cans at their final locations directly, including those the worker slid into place.</p>
-  <p><a href="./sim/retail/?mode=generalize&amp;seed=42">Generalization</a> varies the eight supply positions, can mass, fingertip friction and shelf height. Reopen a seed to recover the same initial parameters. Use Low friction test for a deliberately slippery grip. This tests a controller with simulator state. It does not measure visual perception accuracy or walking balance.</p>
-  <h4>Episode export</h4>
-  <p>Successful trials export JSON with per-can instructions, task and scene parameters, MuJoCo positions and velocities, arm targets, Dex3 commands and torques, contact forces and simulated head-camera images. State samples are taken at 20 Hz and phase changes. The 216 images cover nine key moments per can. Use their sample indices to align them. These are simulated demonstrations for experimentation. No robot policy has been trained or deployed.</p>
-  <p><a href="./sim/retail/?mode=replay">Fitted replay</a> preserves the original timing for comparison. Carried cans follow prescribed paths in that view only.</p>
-<p>Use the <a href="./sim/retail/grasp.html">parallel jaw test</a> to compare a simpler gripper.</p></div>
-<div data-scene="bottle" hidden><p>The detector found one candidate transfer in a <a href="https://www.youtube.com/watch?v=b1IhdfmMsgs&amp;t=88s">34-second supermarket clip</a> starting at 1:28. The worker wears gloves and the bottle leaves view before release. The detector tracked a bottle, but hand contact could not be confirmed. The path is in image coordinates. The controller uses an assumed 68 mm wide, 118 mm tall bottle shape and maps the motion to a reachable shelf slot. <a href="./sim/retail/bottle.json" download>Download the automatic track</a>.</p></div>
-<div data-scene="upload" hidden><p>Video stays in this browser. Automatic tracks are 2D estimates. The G1 uses the retail simulator’s standardized objects and workspace. Review detections before using the output for training.</p></div>
 </details>
 </main>
-<script src="./dashboard.js?v=48"></script>
+<script src="./dashboard.js?v=kitchen1"></script>
