@@ -91,3 +91,4 @@ try{
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
 await import('./verify_stationary.mjs')
+await import('./verify_p118.mjs')

@@ -70,7 +70,7 @@
   q.delete('scene');q.delete('mode')
   if(['reference','generalize','bottle'].includes(m))q.set('mode',m)
   if(m==='catalog')q.set('collection',s)
-  q.set('v','46')
+  q.set('v','47')
   player.search=q
   // A new browsing context keeps one Back entry per dashboard change.
   const next=frame.cloneNode(false)

@@ -228,6 +228,7 @@ async function closure(token){
 }
 function fail(error){ui.hint.textContent='Unavailable · '+error.message;console.error(error)}
 async function start(){
+ document.getElementById("canStudy").hidden=id!=="beef-profile"
  for(const i of inventory)ui.sku.add(new Option(i.name,i.id))
  ui.sku.value=id
  for(const [k,v] of Object.entries(names))ui.hand.add(new Option(v,k))

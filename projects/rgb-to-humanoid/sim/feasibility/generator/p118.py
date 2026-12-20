@@ -1,0 +1,90 @@
+"""Run from generator using the P123 Python environment. CPU only."""
+import canonical as c, run, json, itertools
+import numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from unittest.mock import patch
+mj=c.mj
+sku='beef-profile'
+cfg=json.load(open(sku+'.json'))
+def trial(job):
+ h,twist,g,mu,y,sub=job
+ p,a=c.pose(sku,h,'Top',twist)
+ (m,rot),_=c.model(sku,h,0,a)
+ j=m.body('item').id
+ assert j==m.nbody-1 and m.actuator_forcelimited.all() and not m.nmocap
+ assert np.allclose(m.opt.gravity,[0,0,-9.81])
+ ratio=g/1000/m.body_mass[j]
+ m.body_mass[j]=g/1000
+ m.body_inertia[j]*=ratio
+ m.opt.timestep=.001/sub
+ mj.mj_setConst(m,mj.MjData(m))
+ shift=p['shift'] if h=='dex1' else c.Rotation.from_euler('z',-90,degrees=True).apply(p['shift'])
+ plan=(p['open'],p['close'],np.array(cfg['hands'][h]['center'])-rot.inv().apply(shift))
+ limits=[run.specs[h]['limits'][m.joint(i).name] for i in m.actuator_trnid[3:,0]]
+ speed=np.array([x['velocity'] for x in limits])
+ effort=np.array([x['effort'] for x in limits])
+ raw=mj.mj_step
+ rate=pen=held=deck=peak=share=tilt=drop=high=0
+ class Done(Exception):pass
+ def step(m,d,nstep):
+  nonlocal rate,pen,held,deck,peak,share,tilt,drop,high
+  for _ in range(nstep):
+   raw(m,d)
+   rate=max(rate,float(max(abs(d.qvel[m.jnt_dofadr[m.actuator_trnid[3:,0]]])/speed)))
+   assert np.all(abs(d.actuator_force[3:])<=effort*1.000001)
+   for ct in d.contact:
+    bits=m.geom_contype[ct.geom]
+    if 2 in bits:
+     pen=max(pen,-1000*float(ct.dist))
+     if 4 in bits or m.body('base').id in m.geom_bodyid[ct.geom]:deck=1
+ def audit(k,m,d,signals):
+  nonlocal held,peak,share,tilt,drop,high,last
+  loads={}
+  f=np.zeros(6)
+  for i,ct in enumerate(d.contact):
+   if j not in m.geom_bodyid[ct.geom]:continue
+   for u in ct.geom:
+    if m.geom_contype[u]!=2:continue
+    mj.mj_contactForce(m,d,i,f)
+    if f[0]>.01:
+     link=m.geom_bodyid[u]
+     loads[link]=loads.get(link,0)+float(f[0])
+  peak=max(peak,sum(loads.values()))
+  if k>=1200:
+   z=float(d.xpos[j,2])
+   last=len(loads)>=2 and z>.08
+   held+=int(last)
+   high=max(high,z)
+   drop=max(drop,1000*(high-z))
+   tilt=max(tilt,float(np.rad2deg(np.arccos(np.clip(d.xmat[j,8],-1,1)))))
+   share+=(max(loads.values())/sum(loads.values()) if loads else 1)/140
+  if k==1895:
+   assert not d.warning.number.any() and not d.xfrc_applied.any() and not d.qfrc_applied.any() and not d.qfrc_actuator[-6:].any()
+ def stop(m,d,nstep):
+  step(m,d,nstep)
+  if d.time>1.89999:raise Done
+ last=False
+ try:
+  with patch.object(mj,'mj_step',stop):
+   run.trial(h,(m,rot),plan,mu,y/1000,substeps=sub,entry=p['entry'],audit=audit)
+ except Done:pass
+ except ValueError as e:
+  if str(e)!='Initial overlap':raise
+  return dict(reason='overlap')
+ reason='collision' if pen>=2 or deck else 'speed' if rate>1 else 'lost' if held<130 or not last else 'held'
+ return dict(reason=reason,held=held,last=last,rate=rate,pen=pen,deck=deck,peak=peak,share=share,tilt=tilt,drop=drop)
+if __name__=='__main__':
+ c.approved(sku)
+ with ProcessPoolExecutor(6) as pool:
+  jobs=list(itertools.product(c.hands,c.twists,cfg['masses_g'],[(.25,-6),(.25,6),(.55,-6),(.55,6)], [1]))
+  def batch(jobs):
+   return [[*job,r] for job,r in zip(jobs,pool.map(trial,jobs),strict=True)]
+  search=batch([(h,t,g,u,y,s) for h,t,g,(u,y),s in jobs])
+  def rank(h,t):
+   rows=[r for n,a,*_,r in search if n==h and a==t]
+   costs=[r['peak']+10*r['share']+r['tilt']+r['drop'] if 'peak' in r else 1000 for r in rows]
+   return (sum(r['reason']=='held' for r in rows),-max(costs)-np.mean(costs))
+  selected={h:max(c.twists,key=lambda t:rank(h,t)) for h in c.hands}
+  print(selected,flush=True)
+  tests=batch([(h,t,g,u,y,s) for h in c.hands for t in sorted({0,selected[h]}) for g,u,y,s in itertools.product(cfg['masses_g'],c.mus,c.offsets,[1,2])])
+  c.save(c.folder/'p118.json',dict(search=search,selected=selected,tests=tests))
