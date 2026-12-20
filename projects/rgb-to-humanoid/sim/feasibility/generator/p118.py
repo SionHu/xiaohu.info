@@ -8,22 +8,35 @@ sku='beef-profile'
 cfg=json.load(open(sku+'.json'))
 def trial(job):
  h,twist,g,mu,y,sub=job
- p,a=c.pose(sku,h,'Top',twist)
+ yaw,x,yshift,z,gain,thumb,pitch=twist if isinstance(twist,(tuple,list)) else (twist,0,0,0,1,1,0)
+ p,a=c.pose(sku,h,'Top',yaw)
+ if pitch:
+  tilt=c.Rotation.from_euler('y',pitch,degrees=True)
+  a=tuple((tilt*c.Rotation.from_euler('xyz',a,degrees=True)).as_euler('xyz',degrees=True))
+  p['entry']=(tilt.apply([0,0,.07])-[0,0,.07]).tolist()
  (m,rot),_=c.model(sku,h,0,a)
  j=m.body('item').id
  assert j==m.nbody-1 and m.actuator_forcelimited.all() and not m.nmocap
  assert np.allclose(m.opt.gravity,[0,0,-9.81])
+ # Do not accumulate floating point error across cached mass scenarios.
+ import copy
+ m=copy.copy(m)
  ratio=g/1000/m.body_mass[j]
  m.body_mass[j]=g/1000
  m.body_inertia[j]*=ratio
  m.opt.timestep=.001/sub
  mj.mj_setConst(m,mj.MjData(m))
  shift=p['shift'] if h=='dex1' else c.Rotation.from_euler('z',-90,degrees=True).apply(p['shift'])
- plan=(p['open'],p['close'],np.array(cfg['hands'][h]['center'])-rot.inv().apply(shift))
+ shift=np.asarray(shift)+np.array([x,yshift,z])*.001
+ delta=np.subtract(p['close'],p['open'])*gain
+ if h!='dex1':delta[:(2 if h=='brainco' else 3)]*=thumb
+ close=np.array(p['open'])+delta if gain!=1 or thumb!=1 else p['close']
+ plan=(p['open'],close,np.array(cfg['hands'][h]['center'])-rot.inv().apply(shift))
  limits=[run.specs[h]['limits'][m.joint(i).name] for i in m.actuator_trnid[3:,0]]
  speed=np.array([x['velocity'] for x in limits])
  effort=np.array([x['effort'] for x in limits])
  raw=mj.mj_step
+ trace=[]
  rate=pen=held=deck=peak=share=tilt=drop=high=0
  class Done(Exception):pass
  def step(m,d,nstep):
@@ -50,6 +63,8 @@ def trial(job):
      link=m.geom_bodyid[u]
      loads[link]=loads.get(link,0)+float(f[0])
   peak=max(peak,sum(loads.values()))
+  if k in (800,1000,1200,1500,1895):
+   trace.append([k,round(float(d.xpos[j,2]*1000),2),len(loads),round(sum(loads.values()),3)])
   if k>=1200:
    z=float(d.xpos[j,2])
    last=len(loads)>=2 and z>.08
@@ -72,7 +87,7 @@ def trial(job):
   if str(e)!='Initial overlap':raise
   return dict(reason='overlap')
  reason='collision' if pen>=2 or deck else 'speed' if rate>1 else 'lost' if held<130 or not last else 'held'
- return dict(reason=reason,held=held,last=last,rate=rate,pen=pen,deck=deck,peak=peak,share=share,tilt=tilt,drop=drop)
+ return dict(trace=trace,reason=reason,held=held,last=last,rate=rate,pen=pen,deck=deck,peak=peak,share=share,tilt=tilt,drop=drop)
 if __name__=='__main__':
  c.approved(sku)
  with ProcessPoolExecutor(6) as pool:

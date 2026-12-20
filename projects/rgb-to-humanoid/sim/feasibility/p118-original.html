@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P118 · Can grasp</title>
+<style>
+body{max-width:850px;margin:5vh auto;padding:0 5vw;font:15px/1.55 system-ui;color:#213230;font-variant-numeric:tabular-nums}a{color:#096653}header{display:flex;justify-content:space-between}h1{letter-spacing:-.04em;line-height:1.1}h2{font-size:18px}select{font:inherit;padding:5px;background:white;border:1px solid #abb;border-radius:5px}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #dce6df;padding:10px 3px}small{color:#556665}section{background:#eff6f3;padding:16px;margin:24px 0;border-radius:8px}section div{overflow:auto}section table{white-space:nowrap;font-size:13px}section td{padding-right:12px}summary{cursor:pointer}
+</style>
+<header><a href="../../?scene=retail&amp;mode=canonical&amp;sku=beef-profile">← Direction map</a><a download href="canonical/p118.json">Trial data ↓</a></header>
+<h1>P118 · Fancy Feast Beef</h1>
+<p>One hand lifts the profiled can and carries it 180 mm. Compare a straight top grasp with a wrist angle selected for sustained contact. No placement or release is scored.</p>
+<label>Can mass <select id="mass"><option>95.25</option><option>85.05</option><option>100</option></select> g</label>
+<table><thead><tr><th>Hand</th><th>0°</th><th>Selected</th><th>Wrist</th></tr></thead><tbody id="summary"></tbody></table>
+<small>Holds out of nine friction and position settings. Select a wrist angle to see its nominal pose on the original transfer map.</small>
+<section>
+<label>Inspect <select id="hand"><option value="dex1">Dex1</option><option value="dex3">Dex3</option><option value="brainco">BrainCo</option></select></label>
+<select id="mode" aria-label="Strategy"><option>Selected</option><option>0°</option></select>
+<div><table><thead><tr><th>μ</th><th>Y mm</th><th>Result</th><th>Peak N</th><th>Top link</th><th>Tilt</th><th>Drop mm</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Worst of two timesteps per metric. Peak N sums normal loads. Top link is the mean share on the most loaded link during carry, counting missing contact as 100%. Tilt and downward drift use the can axis and center.</small>
+</section>
+<h2>What changes with the SKU?</h2>
+<p>The rigid can model includes the rim and measures 66.04 × 36.83 mm. The three masses are catalog scenarios. The exact product match, gross mass, friction and dent limit remain unverified. A successful hold does not certify package safety.</p>
+<details><summary>Search and pass criteria</summary>
+<p>Five top wrist angles per hand from −90° to 90° were screened at 1 ms across all masses, friction 0.25 and 0.55 and ±6 mm offsets. The highest pass count wins. Ties minimize the worst plus mean cost, adding peak normal load in N, ten times dominant link share, tilt in degrees and drop in mm. These weights are heuristics.</p>
+<p>Both 1 and 0.5 ms tests require two loaded links and can center above 80 mm for at least 130 of 140 samples including the last. Joint speed violations, penetration ≥2 mm and hand contact with the deck or second can fail. These are offline MuJoCo runs with a driven wrist.</p></details>
+<script type="module">
+const el=id=>document.getElementById(id)
+const {selected,tests}=await (await fetch('canonical/p118.json')).json()
+function render(){
+ const name=el('hand').value
+ el('summary').replaceChildren()
+ for(const [h,label] of Object.entries({dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'})){
+  function cases(t){return tests.filter(([n,w,g])=>n===h&&w===t&&g===+el('mass').value)}
+  function count(t){const a=cases(t);return a.filter((v,i)=>i%2===0&&v[6].reason==='held'&&a[i+1][6].reason==='held').length}
+  const tr=el('summary').insertRow()
+  for(const v of [label,count(0)+'/9',count(selected[h])+'/9'])tr.insertCell().textContent=v
+  const a=document.createElement('a')
+  a.href='../../?scene=retail&mode=canonical&sku=beef-profile&direction=Top&hand='+h+'&twist='+selected[h]
+  a.textContent=selected[h]+'° ↗';tr.insertCell().append(a)
+  if(h!==name)continue
+  el('rows').replaceChildren()
+  const list=cases(el('mode').selectedIndex?0:selected[h])
+  for(let i=0;i<list.length;i+=2){
+   const [,,,mu,y,,r]=list[i],s=list[i+1][6],row=el('rows').insertRow()
+   const max=k=>Math.max(r[k],s[k])
+   for(const v of [mu,y,r.reason===s.reason?r.reason:r.reason+' / '+s.reason,max('peak').toFixed(1),Math.round(max('share')*100)+'%',max('tilt').toFixed(1)+'°',max('drop').toFixed(1)])row.insertCell().textContent=v
+  }
+ }
+}
+document.onchange=render;render()
+</script></html>

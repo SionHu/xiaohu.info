@@ -2,47 +2,37 @@
 <title>P118 · Can grasp</title>
 <style>
 body{max-width:850px;margin:5vh auto;padding:0 5vw;font:15px/1.55 system-ui;color:#213230;font-variant-numeric:tabular-nums}a{color:#096653}header{display:flex;justify-content:space-between}h1{letter-spacing:-.04em;line-height:1.1}h2{font-size:18px}select{font:inherit;padding:5px;background:white;border:1px solid #abb;border-radius:5px}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #dce6df;padding:10px 3px}small{color:#556665}section{background:#eff6f3;padding:16px;margin:24px 0;border-radius:8px}section div{overflow:auto}section table{white-space:nowrap;font-size:13px}section td{padding-right:12px}summary{cursor:pointer}
+#stage{height:clamp(270px,38vw,370px);margin:12px 0;border-radius:6px;overflow:hidden}canvas{display:block;touch-action:none}
+button{font:inherit;color:inherit;background:#fff;border:1px solid #c7d5cf;border-radius:5px;cursor:pointer;padding:5px 10px}
+button[aria-pressed=true],#play{background:#115f50;color:white}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#seek{flex:1;accent-color:#115f50}#time{width:60px}#rows tr{cursor:pointer}#rows tr:hover,#rows tr.active{background:#cfe6dd}
+section{padding:12px}#summary td{padding:5px 2px}summary{margin:16px 0}
+@media(max-width:500px){body{font-size:14px;margin:16px auto}button{padding:4px 6px}th{font-size:12px}}
 </style>
-<header><a href="../../?scene=retail&amp;mode=canonical&amp;sku=beef-profile">← Direction map</a><a download href="canonical/p118.json">Trial data ↓</a></header>
+<script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
+<header><a href="../../?scene=retail&amp;mode=canonical&amp;sku=beef-profile">← Direction map</a><a href="p118-original.html">Original study ↗</a></header>
 <h1>P118 · Fancy Feast Beef</h1>
-<p>One hand lifts the profiled can and carries it 180 mm. Compare a straight top grasp with a wrist angle selected for sustained contact. No placement or release is scored.</p>
+<p>One stock hand lifts the can and carries it 180 mm. Select a score to compare the previous wrist fit with the new grasp at the same instant. No placement is scored.</p>
 <label>Can mass <select id="mass"><option>95.25</option><option>85.05</option><option>100</option></select> g</label>
-<table><thead><tr><th>Hand</th><th>0°</th><th>Selected</th><th>Wrist</th></tr></thead><tbody id="summary"></tbody></table>
-<small>Holds out of nine friction and position settings. Select a wrist angle to see its nominal pose on the original transfer map.</small>
+<table><thead><tr><th>Hand</th><th>Previous</th><th>New pose</th><th>All masses</th></tr></thead><tbody id="summary"></tbody></table>
 <section>
-<label>Inspect <select id="hand"><option value="dex1">Dex1</option><option value="dex3">Dex3</option><option value="brainco">BrainCo</option></select></label>
-<select id="mode" aria-label="Strategy"><option>Selected</option><option>0°</option></select>
-<div><table><thead><tr><th>μ</th><th>Y mm</th><th>Result</th><th>Peak N</th><th>Top link</th><th>Tilt</th><th>Drop mm</th></tr></thead><tbody id="rows"></tbody></table></div>
-<small>Worst of two timesteps per metric. Peak N sums normal loads. Top link is the mean share on the most loaded link during carry, counting missing contact as 100%. Tilt and downward drift use the can axis and center.</small>
+<div class="bar"><strong id="title">Loading trials…</strong><label><input type="checkbox" id="wire"> Hulls</label><button id="reset">Reset view</button></div>
+<div id="stage"><canvas></canvas></div>
+<div class="bar"><button id="play" disabled>Play</button><input type="range" id="seek" min="0" max="38" value="24" aria-label="Replay time"><output id="time"></output></div>
+<p id="plan"></p><small>Recorded MuJoCo · 1 ms run · Green dots mark loaded contacts. Drag to orbit. The stationary can is the destination.</small>
+<h2>Friction × offset</h2>
+<small>Select a row to replay. Measurements show the worse of the two integration steps.</small>
+<div><table><thead><tr><th>μ</th><th>Y mm</th><th>Result</th><th>Hold /140</th><th>Peak N</th><th>Tilt</th><th>Drop mm</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
-<h2>What changes with the SKU?</h2>
-<p>The rigid can model includes the rim and measures 66.04 × 36.83 mm. The three masses are catalog scenarios. The exact product match, gross mass, friction and dent limit remain unverified. A successful hold does not certify package safety.</p>
-<details><summary>Search and pass criteria</summary>
-<p>Five top wrist angles per hand from −90° to 90° were screened at 1 ms across all masses, friction 0.25 and 0.55 and ±6 mm offsets. The highest pass count wins. Ties minimize the worst plus mean cost, adding peak normal load in N, ten times dominant link share, tilt in degrees and drop in mm. These weights are heuristics.</p>
-<p>Both 1 and 0.5 ms tests require two loaded links and can center above 80 mm for at least 130 of 140 samples including the last. Joint speed violations, penetration ≥2 mm and hand contact with the deck or second can fail. These are offline MuJoCo runs with a driven wrist.</p></details>
-<script type="module">
-const el=id=>document.getElementById(id)
-const {selected,tests}=await (await fetch('canonical/p118.json')).json()
-function render(){
- const name=el('hand').value
- el('summary').replaceChildren()
- for(const [h,label] of Object.entries({dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'})){
-  function cases(t){return tests.filter(([n,w,g])=>n===h&&w===t&&g===+el('mass').value)}
-  function count(t){const a=cases(t);return a.filter((v,i)=>i%2===0&&v[6].reason==='held'&&a[i+1][6].reason==='held').length}
-  const tr=el('summary').insertRow()
-  for(const v of [label,count(0)+'/9',count(selected[h])+'/9'])tr.insertCell().textContent=v
-  const a=document.createElement('a')
-  a.href='../../?scene=retail&mode=canonical&sku=beef-profile&direction=Top&hand='+h+'&twist='+selected[h]
-  a.textContent=selected[h]+'° ↗';tr.insertCell().append(a)
-  if(h!==name)continue
-  el('rows').replaceChildren()
-  const list=cases(el('mode').selectedIndex?0:selected[h])
-  for(let i=0;i<list.length;i+=2){
-   const [,,,mu,y,,r]=list[i],s=list[i+1][6],row=el('rows').insertRow()
-   const max=k=>Math.max(r[k],s[k])
-   for(const v of [mu,y,r.reason===s.reason?r.reason:r.reason+' / '+s.reason,max('peak').toFixed(1),Math.round(max('share')*100)+'%',max('tilt').toFixed(1)+'°',max('drop').toFixed(1)])row.insertCell().textContent=v
-  }
- }
-}
-document.onchange=render;render()
-</script></html>
+<h2>Where BrainCo lost the can</h2>
+<p>In six previous trials at −10 mm and friction 0.15 or 0.35, contact disappeared by 1.0 s in the 1 ms replay. In three centered trials at 0.15, the can started rising but lost contact by 1.2 s. The remaining 100 g trial at +10 mm and 0.35 kept only 124 qualifying samples. Switch to Previous and scrub through lift to inspect.</p>
+<p>The new BrainCo pose brings the grip center about 3 mm lower, pitches the approach 4.9° and increases closure, especially at the thumb. Across 54 integrations its median peak summed normal force rose from 17.4 to 22.3 N and median maximum tilt from 9.7° to 11.7°. The simulation uses a rigid can. Dent resistance, product identity and gross mass are unverified.</p>
+<h2>Which changes helped?</h2>
+<table><thead><tr><th>Hand</th><th>Wrist only</th><th>Closure only</th><th>Both</th></tr></thead><tbody id="ablation"></tbody></table>
+<p id="extra"></p>
+<details><summary>Protocol and data</summary>
+<p>Each original hand gets 97 initial poses and 30 local refinements. We vary yaw, pitch, center and joint targets. We screen at three settings and compare nine finalists at 18 other settings. Pass count comes first. Ties favor longer holds, lower peak load, less concentration on one link, smaller tilt and less downward drift. One fixed pose per hand is used across all masses, frictions and offsets. The controller has no input for the true offset.</p>
+<p>Both 1 and 0.5 ms integrations require at least two loaded links and a can center above 80 mm for 130 of 140 carry samples including the last. Overspeed, penetration ≥2 mm or hand contact with the deck or destination can fails. The main grid was known during development. These are simulated wrist rigs. No powered assistance acts on the can.</p>
+<a href="canonical/can-search.json" download>Search</a> · <a href="canonical/can-results.json" download>Paired trials</a> · <a href="canonical/can-checks.json" download>Additional checks</a></details>
+<script type="module" src="p118.js?v=50"></script></html>
