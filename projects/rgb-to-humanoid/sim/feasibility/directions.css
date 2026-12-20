@@ -61,3 +61,12 @@ dialog::backdrop{background:#13282866}dialog p{font-size:13px;line-height:1.55;c
 #fits:has(#releaseStudy[aria-pressed=true]) :is(#fitRows button,#fitCases){grid-template-columns:1fr repeat(3,1fr)}
 #fits:has(#releaseStudy[aria-pressed=true]) #fitCases span{overflow-wrap:anywhere}
 #variants{margin-top:10px}
+header{flex-wrap:wrap}
+#validation{max-width:min(94vw,685px)}
+#counts,#press{display:grid;font-size:12px;margin:9px 0;overflow:auto}
+#counts{grid-template-columns:repeat(6,max-content);justify-content:space-between}
+#press{grid-template-columns:repeat(4,max-content);justify-content:space-between}
+#counts span,#press span{padding:6px 4px;border-bottom:1px solid var(--line)}
+#validation a{display:inline-block;font-size:12px}
+@media(max-width:1150px){header{padding:8px}header select,header button,header a{font-size:12px;padding-inline:5px}}
+@media(max-width:550px){header h1{width:100%}header #material{order:4}#counts,#press{font-size:11px}}

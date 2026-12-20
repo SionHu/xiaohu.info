@@ -134,3 +134,5 @@ if '--record' in sys.argv:(dest/'manifest.json').write_text(json.dumps(hashes,in
 require(hashes==read(dest/'manifest.json'),'Regenerate and revalidate the strategy grid')
 subprocess.run([sys.executable,'verify_canonical.py'],check=True)
 subprocess.run([sys.executable,'verify_refit.py'],check=True)
+subprocess.run([sys.executable,'verify_strain.py'],check=True)
+subprocess.run([sys.executable,'verify_hold.py'],check=True)

@@ -22,13 +22,26 @@ const axes={Top:[0,0,1],Front:[0,-1,0],Back:[0,1,0],Left:[-1,0,0],Right:[1,0,0],
  'Top-front':[0,-1,1],'Top-back':[0,1,1],'Top-left':[-1,0,1],'Top-right':[1,0,1],Bottom:[0,0,-1]}
 const angles=[-90,-45,0,45,90]
 const id=inventory.some(i=>i.id===q.get('sku'))?q.get('sku'):'beef-profile'
+const bag=['p062','p123'].includes(id)
+const grasp=id==='p123'&&q.get('phase')!=='transfer'
+let scores,measurements
+function applyPhase(rows,stage){
+ if(!grasp)return
+ rows.forEach((r,j)=>r.cases.forEach((a,i)=>{
+  const k=9*j+i
+  const [decision,reason]=scores[stage][k]
+  a.decision=decision;a.reason=reason;a.checks=measurements[stage][k]
+ }))
+}
+const hardened=bag&&q.get('material')!=='original'
+const materialPath=hardened?'canonical/strain/':'canonical/'
 let hand=Object.hasOwn(names,q.get('hand'))?q.get('hand'):'dex1'
 let direction=Object.hasOwn(axes,q.get('direction'))?q.get('direction'):'Top'
 let twist=angles.includes(+q.get('twist'))?+q.get('twist'):0
 let data,index=4,revision=0
 const angle=t=>(t>0?'+':'')+t+'°'
 const row=(d=direction,t=twist,h=hand)=>data.rows.find(r=>r.hand===h&&r.direction===d&&r.twist===t)
-const accepted=c=>['placed','stack'].includes(c.decision)
+const accepted=c=>['placed','stack','held'].includes(c.decision)
 function stats(r){
  const clear=r.cases.filter(c=>c.decision!=='obstructed').length
  const n=ui.metric.value==='clear'?9:clear
@@ -103,9 +116,18 @@ function detail(i){
  const c=row().cases[i]
  for(const b of ui.conditions.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.i===String(i))
  const reasons={self:'hand overlap',deck:'support plane',object:'product overlap'}
+ if(grasp&&c.runs.length){
+  const run=c.runs.map((x,k)=>{
+   const a=c.checks?.[k]
+   return (k?'0.5':'1')+' ms · '+x.held+'/160 held'+(a?' · '+a.bilateral+' bilateral · '+a.rate.toFixed(2)+'× speed · '+a.penetration.toFixed(2)+' mm penetration':'')
+  })
+  ui.detail.textContent=(c.reason||'Grasp held')+' · '+run.join(' / ')
+  return
+ }
  ui.detail.textContent='μ '+c.mu+' · '+c.offset+' mm · '+c.decision+' · '+(c.runs.length?
   (c.reason?c.reason+' · ':'')+c.runs.map((r,j)=>(j?'0.5':'1')+' ms '+r.status+' · lift '+r.lift+' mm · error '+r.error+' mm · speed '+r.rate.toFixed(3)+'× limit').join(' / '):
   reasons[c.reason]+', no rollout')
+ if(bag&&c.runs.length)ui.detail.textContent+=' · Min volume ratio '+Math.min(...c.runs.map(r=>r.volume)).toFixed(3)
 }
 function cell(parent,label,style,action,pressed){
  const el=document.createElement(action?'button':'span')
@@ -154,7 +176,7 @@ function select(d,t,h){
   b.dataset.i=i;b.title=c.reason||c.decision
  })
  detail(index)
- ui.scope.textContent='Hand pose always shows μ 0.35 and 0 mm. Review counts as a non-pass. × excludes an obstructed start.'
+ ui.scope.textContent=grasp?'Both hands loaded above 20 mm for 145/160 samples and at the last sample. Lowering and release excluded. Hand pose shows μ 0.35 and 0 mm.':'Hand pose always shows μ 0.35 and 0 mm. Review counts as a non-pass. × excludes an obstructed start.'
  update()
 }
 function clearPose(){
@@ -210,14 +232,33 @@ async function start(){
  ui.sku.value=id
  for(const [k,v] of Object.entries(names))ui.hand.add(new Option(v,k))
  ui.hand.value=hand
+ if(bag){
+  ui.material.hidden=ui.checks.hidden=false
+  ui.material.value=hardened?'strain':'original'
+  ui.material.onchange=()=>{q.set('material',ui.material.value);location.replace('?'+q)}
+  if(hardened)ui.download.href=materialPath+'comparison.csv?v=44'
+  ui.fits.querySelector('a').href='canonical/strain/comparison.csv?v=44'
+  ui.checks.onclick=()=>showChecks().catch(fail)
+  ui.dismissChecks.onclick=()=>ui.validation.close()
+ }
+ if(id==='p123'){
+  ui.phase.hidden=false;ui.phase.value=grasp?'grasp':'transfer'
+  ui.phase.onchange=()=>{q.set('phase',ui.phase.value);location.replace('?'+q)}
+ }
+ if(grasp){
+  ui.measure.textContent='Grasp only'
+  ui.download.href=ui.fits.querySelector('a').href='canonical/strain/grasp.csv?v=44'
+  const prefix='canonical/strain/p123-'+(hardened?'new':'old')
+  ;[scores,measurements]=await Promise.all(['-scores','-hold'].map(k=>read(prefix+k+'.json?v=44')))
+ }
  ui.sku.onchange=()=>{q.set('sku',ui.sku.value);location.replace('?'+q)}
  ui.about.onclick=()=>ui.method.showModal()
  ui.close.onclick=()=>ui.method.close()
  ui.home.onclick=()=>controls.reset()
  ui.hand.disabled=ui.grip.disabled=ui.sphere.disabled=true
- const [report,item]=await Promise.all([read('canonical/'+id+'.json?v=42'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
+ const [report,item]=await Promise.all([read(materialPath+id+'.json?v=44'),id==='beef-profile'?can():id==='p123'?bagMesh(id):packageMesh(id)])
  if(report.sku!==id||report.rows.length!==150)throw Error('Incomplete grid')
- data=report;map(item);pose.visible=false;ui.compareFit.disabled=false
+ applyPhase(report.rows,'grid');data=report;map(item);pose.visible=false;ui.compareFit.disabled=false
  ui.metric.onchange=()=>select(direction,twist,hand)
  ui.hand.onchange=()=>select(direction,twist,ui.hand.value)
  ui.sphere.onclick=ui.grip.onclick=e=>{
@@ -228,7 +269,10 @@ async function start(){
 }
 start().catch(fail)
 
-async function compareFits(release=['p010','p046'].includes(id)){
+async function compareFits(release=['p010','p046'].includes(id),fresh=hardened){
+ ui.bagFits.hidden=!hardened
+ ui.selectedFit.setAttribute('aria-pressed',fresh)
+ ui.frozenFit.setAttribute('aria-pressed',!fresh)
  ui.variants.hidden=!['p010','p046'].includes(id)
  ui.fitNote.hidden=release
  ui.releaseStudy.setAttribute('aria-pressed',release)
@@ -259,13 +303,18 @@ async function compareFits(release=['p010','p046'].includes(id)){
   ui.fits.showModal()
   return
  }
- const report=await read('canonical/refit/'+id+'-summary.json?v=43')
+ const report=await read((hardened?materialPath:'canonical/refit/')+id+'-summary.json?v=44')
+ applyPhase(report.rows,'refit')
+ if(report.selected)applyPhase(report.selected,'selected')
  const count=r=>r.cases.filter(accepted).length
  const outcome=c=>c.decision==='review'?c.reason:c.decision
  ui.fitIntro.textContent=inventory.find(i=>i.id===id).name+' · Original → refit. '+(report.validation?'200 candidates per hand, eight finalists tested at four extra settings.':'40 candidates per hand, one calibration setting.')+' Selection used separate friction and offset settings. This pilot reuses known products and directions.'
- if(id==='p123')ui.fitIntro.textContent+=' No candidate passed calibration. All 60 side probes inverted the mesh. All three displayed finalists triggered review. These are failed probes, not recommended grasps.'
+ if(bag)ui.fitIntro.textContent=inventory.find(i=>i.id===id).name+' · Directional fit → frozen refit. '+(hardened?'Both use strain hardening. The refit was selected on the original material and replayed without a new search.':'Original material. Selection used 40 proposals per hand.')
+ if(fresh)ui.fitIntro.textContent=inventory.find(i=>i.id===id).name+' · Directional fit → new refit. Both use strain hardening. Each hand selected a fit from 40 probes at μ 0.60 and +3 mm. Review, overlap and obstructed probes were ineligible.'
+ if(!hardened&&id==='p123')ui.fitIntro.textContent+=' No candidate passed calibration. All 60 side probes inverted the mesh. All three displayed finalists triggered review. These are failed probes, not recommended grasps.'
+ if(grasp)ui.fitIntro.textContent+=' Counts score grasp only. Fits were chosen by the earlier transfer experiment.'
  ui.fitRows.replaceChildren()
- for(const fit of report.rows){
+ for(const fit of (fresh?report.selected:report.rows)){
   const original=row(fit.direction,fit.twist,fit.hand)
   const button=cell(ui.fitRows,'','',()=>{
    for(const b of ui.fitRows.children)b.setAttribute('aria-pressed',b===button)
@@ -275,7 +324,7 @@ async function compareFits(release=['p010','p046'].includes(id)){
     cell(ui.fitCases,c.mu+' / '+c.offset)
     for(const test of [original.cases[i],c]){
      const el=cell(ui.fitCases,outcome(test),accepted(test)?'some':'')
-     el.title=test.runs.map(r=>r.status+' · '+r.lift+' mm lift · '+r.rate.toFixed(3)+'× limit').join(' / ')
+     el.title=grasp?test.runs.map(r=>r.held+'/160 held').join(' / '):test.runs.map(r=>r.status+' · '+r.lift+' mm lift · '+r.rate.toFixed(3)+'× limit').join(' / ')
     }
    })
    ui.fitSummary.textContent='Wrist center adjustment from the original fit in XYZ (mm) '+fit.delta.map(v=>v.toFixed(1)).join(', ')+'. Joint speed, inversion and timestep flags still reject a placement.'
@@ -286,10 +335,31 @@ async function compareFits(release=['p010','p046'].includes(id)){
  ui.fits.showModal()
 }
 if(id!=='beef-profile'){
+ ui.selectedFit.onclick=()=>compareFits(false,true).catch(fail)
+ ui.frozenFit.onclick=()=>compareFits(false,false).catch(fail)
  ui.releaseStudy.onclick=()=>compareFits(true).catch(fail)
  ui.fingerStudy.onclick=()=>compareFits(false).catch(fail)
  ui.compareFit.disabled=true
  ui.compareFit.hidden=false
  ui.compareFit.onclick=()=>compareFits().catch(fail)
  ui.dismiss.onclick=()=>ui.fits.close()
+}
+
+async function showChecks(){
+ const report=await read('canonical/strain/'+id+'-checks.json?v=44')
+ ui.product.textContent=inventory.find(i=>i.id===id).name+' · Full transfer diagnostics across all 50 poses. Includes the release phase.'
+ ui.counts.replaceChildren();ui.press.replaceChildren()
+ for(const title of ['Hand','Tested','Pass','Inverted','Review','Min ratio'])cell(ui.counts,title)
+ for(const [h,[before,after]] of Object.entries(report.hands)){
+  cell(ui.counts,names[h]);cell(ui.counts,after.tested)
+  for(const k of ['passed','inverted','review','minJ']){
+   const fmt=v=>k==='minJ'?v.toFixed(2):String(v)
+   cell(ui.counts,fmt(before[k])+' → '+fmt(after[k]),k==='inverted'&&!after[k]?'some':'')
+  }
+ }
+ for(const title of ['Step','Load','Compression','Recovery error'])cell(ui.press,title)
+ for(const b of report.press){
+  for(const v of [b.dt_ms+' ms',b.load_N.toFixed(2)+' N',b.compression_mm.toFixed(2)+' mm',b.recovery_error_mm.toFixed(3)+' mm'])cell(ui.press,v)
+ }
+ ui.validation.showModal()
 }

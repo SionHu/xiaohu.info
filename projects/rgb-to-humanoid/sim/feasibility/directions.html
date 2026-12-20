@@ -4,16 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Directional feasibility · RGB to Humanoid</title>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
-<link rel="stylesheet" href="directions.css?v=43">
+<link rel="stylesheet" href="directions.css?v=44">
 </head>
 <body>
 <header>
  <h1>Directional feasibility</h1>
  <select id="sku" aria-label="Product"></select>
  <select id="hand" aria-label="Hand"></select>
+ <select id="phase" aria-label="Evaluation phase" hidden><option value="grasp">Grasp only</option><option value="transfer">Full transfer</option></select>
+ <select id="material" aria-label="Bag material model" hidden><option value="strain">Strain hardening</option><option value="original">Original material</option></select>
+ <button id="checks" hidden>Validation</button>
  <button id="compareFit" hidden>Grasp refit</button>
  <button id="about">Method</button>
- <a download href="canonical/trials.csv?v=43">CSV ↓</a>
+ <a id="download" download href="canonical/trials.csv?v=44">CSV ↓</a>
 </header>
 <main>
  <section class="stage">
@@ -29,7 +32,7 @@
   </div>
  </section>
  <aside>
-  <div class="line"><h2>Wrist rotation</h2><select id="metric" aria-label="Map metric"><option value="pass">Accepted / tested</option><option value="clear">Clear starts / 9</option><option value="valid">No review / tested</option></select></div>
+  <div class="line"><h2 id="measure">Full transfer</h2><select id="metric" aria-label="Map metric"><option value="pass">Accepted / tested</option><option value="clear">Clear starts / 9</option><option value="valid">No review / tested</option></select></div>
   <div id="matrix" aria-label="Direction by wrist angle"></div>
   <div class="legend"><span><i class="none"></i>Zero</span><span><i class="some"></i>Partial</span><span><i class="all"></i>All</span><span>× Start blocked</span></div>
   <hr>
@@ -39,15 +42,29 @@
   <p id="scope"></p>
  </aside>
 </main>
+<dialog id="validation">
+ <div class="line"><h1>Bag physics validation</h1><button id="dismissChecks">Close</button></div>
+ <p id="product"></p>
+ <h2>Original → strain hardening</h2>
+ <div id="counts"></div>
+ <p>Each hand has 450 starts. Tested excludes initial obstructions. Inversion counts a condition once if either timestep flips any tetrahedron. Review includes inversions, joint speed violations, inconsistent outcomes and insufficient bilateral contact.</p>
+ <h2>Compression and recovery</h2>
+ <div id="press"></div>
+ <p>A simulated platen presses the upright bag and withdraws. Recovery error is the difference from its settled height. These are numerical checks. Real compression curves, seam strength and fill behavior have not been measured.</p>
+ <h2>What changed</h2>
+ <p>Each tetrahedron stiffens as it strains. The updated solver checks signed volume at every step. A ratio of 1 means rest volume, zero means collapse, and a negative value indicates inversion. The original checks sampled at 5 ms intervals and included rounded frames. Commands, geometry, mass, friction settings, actuator limits and pass criteria are unchanged.</p>
+ <a href="canonical/strain/comparison.csv?v=44" download>Download paired trials ↓</a>
+</dialog>
 <dialog id="fits">
  <div class="line"><h1>Grasp refit</h1><button id="dismiss">Close</button></div>
  <div id="variants"><button id="releaseStudy">Release height</button> <button id="fingerStudy">Finger fit</button></div>
+ <div id="bagFits" hidden><button id="selectedFit">New selection</button> <button id="frozenFit">Frozen selection</button></div>
  <p id="fitIntro"></p>
  <div id="fitRows"></div>
  <p id="fitNote">Each row compares the same approach, twist and nine conditions with the original and refitted fingers and wrist center. Each hand can select a different pose. Counts include all nine starts. Select a row to inspect paired outcomes.</p>
  <div id="fitCases"></div>
  <p id="fitSummary"></p>
- <a href="canonical/refit/comparison.csv?v=43" download>Download paired results ↓</a>
+ <a href="canonical/refit/comparison.csv?v=44" download>Download paired results ↓</a>
 </dialog>
 <dialog id="method">
  <div class="line"><h1>How to read this map</h1><button id="close">Close</button></div>
@@ -56,11 +73,13 @@
  <h2>Object frame</h2>
  <p>Front is −Y, right is +X and top is +Z. Arrows point inward from the hand’s starting side. Diagonal entries are 45° above horizontal. Zero twist takes the top grip to that direction by the shortest rotation, using the X axis for bottom. Positive twist follows the right-hand rule about the outward direction.</p>
  <p>Each product uses one shared target across hands. Finger commands and the center adjustment come from that hand’s Path search fit. Wrist orientation is fixed throughout each trial. P123 mirrors the second hand across X. Direction labels describe the primary hand. The can stacks on a second can. The four other products transfer 240 mm.</p>
+ <h2>P123 grasp-only pilot</h2>
+ <p>Grasp only ends before lowering at 2.1 s. Both timesteps must hold the bag over 20 mm above the deck with loaded links from both hands for at least 145 of 160 samples and at the last sample. Short means insufficient hold. Speed above limit, inversion or 2 mm penetration during the grasp prevents acceptance. Release and placement have no effect. Full transfer retains the original metric.</p>
  <h2>Physics and scoring</h2>
  <p>Three hand friction settings × three Y offsets. A start below the support plane or overlapping the deck, hand or product beyond the initial tolerance is marked × and never stepped. Counts exclude those starts from the tested denominator. A blocked approach during motion counts as a failed test. Review cases also count as non-passes.</p>
- <p>MuJoCo 4.1.0 runs each clear start at 1 and 0.5 ms. Acceptance requires the existing hold, placement, collision and stability checks. Timestep disagreement, excessive joint speed, flex inversion and insufficient required bilateral contact trigger review. No grasp assist.</p>
+ <p>Full transfer runs each clear start in MuJoCo 4.1.0 at 1 and 0.5 ms. Acceptance requires the existing hold, placement, collision and stability checks. Timestep disagreement, excessive joint speed, flex inversion and insufficient required bilateral contact trigger review. No grasp assist.</p>
  <p>Hand pose shows the center condition at μ 0.35 and zero offset. Orange dots mark measured contacts. For an obstructed start, the initial pose is shown instead. Selecting a friction cell changes the numerical detail only.</p>
  <p>Results apply to these simulated wrist rigs, fits and estimated package properties. A single failed fit cannot establish a hardware limit. No arm reach, surrounding shelf or alternative grasp targets are modeled here.</p>
 </dialog>
-<script type="module" src="directions.js?v=43"></script>
+<script type="module" src="directions.js?v=44"></script>
 </body></html>

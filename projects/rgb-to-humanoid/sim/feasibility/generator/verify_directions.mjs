@@ -13,12 +13,27 @@ try{
   await f('#pins button').last().waitFor()
   assert.equal(await f('#pins button').count(),10)
   assert.equal(await f('#conditions button').count(),9)
-  const report=await (await page.request.get(base+'sim/feasibility/canonical/'+sku+'.json?v=42')).json()
+  const bag=['p062','p123'].includes(sku)
+  const report=await (await page.request.get(base+'sim/feasibility/canonical/'+(bag?'strain/':'')+sku+'.json?v=44')).json()
+  if(sku==='p123'){
+   assert.equal(await f('#phase').inputValue(),'grasp')
+   const scores=await (await page.request.get(base+'sim/feasibility/canonical/strain/p123-new-scores.json?v=44')).json()
+   report.rows.forEach((r,i)=>r.cases.forEach((a,j)=>a.decision=scores.grid[i*9+j][0]))
+  }
+  if(bag){
+   assert.equal(await f('#material').inputValue(),'strain')
+   await f('#checks').click()
+   await f('#validation[open]').waitFor()
+   assert.equal(await f('#counts span').count(),24)
+   assert.equal(await f('#press span').count(),12)
+   await page.screenshot({path:'/tmp/'+sku+'-checks44.jpg'})
+   await f('#dismissChecks').click()
+  }
   for(const hand of ['dex1','dex3','brainco']){
    await f('#hand').selectOption(hand)
    const expected=report.rows.filter(r=>r.hand===hand).map(r=>{
     const clear=r.cases.filter(c=>c.decision!=='obstructed')
-    return clear.length?clear.filter(c=>['placed','stack'].includes(c.decision)).length+'/'+clear.length:'×'
+    return clear.length?clear.filter(c=>['placed','stack','held'].includes(c.decision)).length+'/'+clear.length:'×'
    })
    assert.equal(expected.length,50)
    assert.deepEqual(await f('#matrix button:not(.label)').allTextContents(),expected)
@@ -43,6 +58,7 @@ try{
    if(['p010','p046'].includes(sku)){
     assert.equal(await f('#fitCases span').count(),40)
     await f('#fingerStudy').click()
+    await f('#fitCases span').nth(30).waitFor({state:'detached'})
    }
    await f('#fitCases span').nth(29).waitFor()
    await f('#fitRows button').last().click()
@@ -51,6 +67,21 @@ try{
    await f('#dismiss').click()
   }
   await page.screenshot({path:'/tmp/'+sku+'42.jpg'})
+  if(bag){
+   await f('#material').selectOption('original')
+   await page.waitForURL(u=>u.searchParams.get('material')==='original')
+   await f('#pins button').last().waitFor()
+   assert.equal(await f('#material').inputValue(),'original')
+   await f('#material').selectOption('strain')
+   await page.waitForURL(u=>u.searchParams.get('material')==='strain')
+   await f('#pins button').last().waitFor()
+  }
+  if(sku==='p123'){
+   await f('#phase').selectOption('transfer')
+   await page.waitForURL(u=>u.searchParams.get('phase')==='transfer')
+   await f('#pins button').last().waitFor()
+   assert.equal(await f('#measure').innerText(),'Full transfer')
+  }
   console.log(sku,errors)
  }
  await page.setViewportSize({width:390,height:844})
