@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P123 · Stationary grasp</title>
 <script type="importmap">{"imports":{"three":"../three.module.js"}}</script>
-<link rel="stylesheet" href="stationary.css?v=45">
+<link rel="stylesheet" href="stationary.css?v=46">
 </head>
 <body>
 <header>
@@ -13,7 +13,7 @@
  <select id="hand" aria-label="Hand"></select>
  <span class="space"></span>
  <button id="about">Method</button><a href="p123-research.html" target="_blank" rel="noopener">Research ↗</a>
- <a download href="canonical/strain/stationary/trials.csv?v=45">CSV ↓</a>
+ <a download href="canonical/strain/stationary/trials.csv?v=46">CSV ↓</a>
 </header>
 <main>
  <section>
@@ -42,9 +42,10 @@
  <div class="line"><h1>How a grasp passes</h1><button id="close">Close</button></div>
  <p>Two mirrored wrist rigs lift the 2.268 kg model by commanding a 105 mm rise. The wrists hold still from 1.3 to 2.1 s. No lateral transfer, lowering, release or attachments. Select Lift + carry for the older directional experiment.</p>
  <p><b>Previous fit</b> uses the last P123 selection with the new stationary path. <b>Pose</b> uses 48 physics probes per hand, then scores nine finalists across four calibration settings. <b>+ Contact</b> uses that same pose and the best of five braking settings. The first threshold crossing on either hand slows both wrists or delays finger closure if they are already at the target. A smooth return preserves the closing deadline.</p>
+ <p><b>Velocity</b> keeps the contact trigger and adds 200 Hz joint velocity feedback throughout lift and hold. Each finger actuator target opposes its measured motion around the original closing target. The correction uses a 6 ms gain and is capped at 5 ms of rated travel. Actuator limits, wrist motion and scoring stay fixed.</p>
  <p>Both hands need loaded contact above 20 mm of bag clearance for 145 of 160 samples and the final sample. Both timesteps must pass. A joint speed above its limit, 2 mm penetration, hand–deck contact or inverted element fails the trial. A short hold can still show orange contacts.</p>
  <p>These are offline simulations of free wrists with an estimated bag model. Feedback uses simulated contact forces. Real sensors and material properties need calibration. The visual surface follows the deforming mesh and can differ from the collision surface.</p>
  <p>All nine comparison conditions use fixed poses per method and hand. Four extra checks use friction 0.23 and 0.49 with ±7 mm offsets. The test sets are small and the product is known. Results describe these fits and controllers.</p>
 </dialog>
-<script type="module" src="stationary.js?v=45"></script>
+<script type="module" src="stationary.js?v=46"></script>
 </body></html>

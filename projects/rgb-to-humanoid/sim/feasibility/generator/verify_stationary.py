@@ -16,6 +16,9 @@ def check_run(r,ctl):
  if 'blocked' in r:
   assert r=={'blocked':True}
   return
+ if ctl and 'damping' in ctl:
+  assert r['updates']==250 and 0<r['trimMs']<=5.000000001
+ else:assert 'updates' not in r
  assert np.isfinite([r[k] for k in ('minJ','speed','pen','lift','shear','peakN','delayMm')]).all()
  assert 0<r['minJ']<=1 and 0<=r['held']<=160
  assert 0<=r['peakMs']<2100 and min(r['loads'])>=0
@@ -59,7 +62,7 @@ def verify(folder,record=False):
  assert not set(lab.screen+lab.tune)&set(lab.grid+lab.extra)
  buf=io.StringIO()
  w=csv.writer(buf,lineterminator='\n')
- fields=['held','last','speed','peakMs','pen','minJ','trigger','delayMm','lift','shear','peakN','deck']
+ fields=['held','last','speed','peakMs','pen','minJ','trigger','delayMm','lift','shear','peakN','deck','updates','trimMs']
  w.writerow(['sku','hand','method','direction','twist_deg','mu','offset_mm','set','pair_pass','step_ms','outcome']+fields+['mean_R_N','mean_L_N'])
  for row,(h,name,p,ctl) in zip(report['rows'],lab.experiments(s),strict=True):
   assert (row['hand'],row['method'],row['control'])==(h,name,ctl)

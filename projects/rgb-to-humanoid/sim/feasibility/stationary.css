@@ -22,7 +22,7 @@ small,p{display:block}small,.muted,p{color:#5a6868;font-size:12px}.muted{margin-
 #compare,#grid,#audit{display:grid;gap:4px;align-items:center;margin:9px 0}
 #compare,#grid{grid-template-columns:68px repeat(3,minmax(0,1fr))}
 #compare span,#grid span{font-size:11px;color:#596461;text-align:center}
-#compare span:nth-child(4n+1),#grid span:nth-child(4n+1){text-align:left}
+#compare span:nth-child(5n+1),#grid span:nth-child(4n+1){text-align:left}
 #compare button,#grid button{border:1px solid transparent;padding:6px 2px;font-size:12px;font-weight:580}
 #compare button[aria-pressed=true],#grid button[aria-pressed=true]{outline:2px solid #243133;outline-offset:0}
 #compare button:hover,#grid button:hover{border-color:#48625a}
@@ -34,3 +34,4 @@ small,p{display:block}small,.muted,p{color:#5a6868;font-size:12px}.muted{margin-
 dialog{width:min(94vw,580px);border:1px solid #dde2df;border-radius:9px;padding:18px;color:inherit}
 dialog p{margin-top:12px;font-size:14px}dialog::backdrop{background:#18262866}
 @media(max-width:840px){header{padding:8px;gap:5px}.space{display:none}header select{flex:auto;max-width:100%}main{display:block;height:auto}.stage{height:clamp(360px,65vw,520px)}aside{border-left:0;border-top:1px solid #dee3e0}.foot,.muted{font-size:10px}#compare,#grid{grid-template-columns:59px repeat(3,minmax(0,1fr))}}
+#compare{grid-template-columns:58px repeat(4,minmax(0,1fr))}

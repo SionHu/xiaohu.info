@@ -102,7 +102,7 @@ def fit(pool):
  print('controller',picked,flush=True)
  return search
 def experiments(search):
- return [(h,name,p,ctl) for h in c.hands for name,p,ctl in [('baseline',baseline(h),None),('pose',search['poses'][h],None),('feedback',search['poses'][h],search['controllers'][h])]]
+ return [(h,name,p,ctl) for h in c.hands for name,p,ctl in [('baseline',baseline(h),None),('pose',search['poses'][h],None),('feedback',search['poses'][h],search['controllers'][h]),('velocity',search['poses'][h],dict(search['controllers'][h],damping=.006))]]
 def test(pool,search):
  groups=experiments(search)
  jobs=[(p,mu,y,sub,ctl,sub==1 and (mu,y) in grid) for h,name,p,ctl in groups for mu,y in grid+extra for sub in (1,2)]
@@ -128,4 +128,3 @@ if __name__=='__main__':
  with ProcessPoolExecutor(int(os.getenv('P123_WORKERS','6'))) as pool:
   search=fit(pool)
   test(pool,search)
-

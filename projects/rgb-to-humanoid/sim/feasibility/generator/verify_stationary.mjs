@@ -11,10 +11,10 @@ try {
  const f=s=>page.frameLocator('#simulator').locator(s)
  await page.goto(url)
  await f('#play:enabled').waitFor()
- const data=await (await page.request.get(base+'sim/feasibility/canonical/strain/stationary/results.json?v=45')).json()
+ const data=await (await page.request.get(base+'sim/feasibility/canonical/strain/stationary/results.json?v=46')).json()
  assert.equal(await f('#hand').inputValue(),'brainco')
  assert.equal(await f('#grid button').count(),9)
- assert.equal(await f('#compare button').count(),9)
+ assert.equal(await f('#compare button').count(),12)
  await page.screenshot({path:'/tmp/grasp45.jpg'})
  const buttons=f('#compare button')
  for(const [i,a] of data.rows.entries()){
@@ -22,6 +22,7 @@ try {
   await buttons.nth(i).click()
   await f('#play:enabled').waitFor()
   assert.equal(await f('#hand').inputValue(),a.hand)
+  assert.equal((await f('#audit').innerText()).includes('Grip updates'),a.method==='velocity')
   assert.equal(await f('#grid button').evaluateAll(bs=>bs.map(b=>b.className==='held').join()),a.cases.slice(0,9).map(c=>c.passed).join())
   assert.equal((await f('#trigger').innerText()).includes('Trigger'),!!a.control)
  }

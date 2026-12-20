@@ -67,6 +67,8 @@ def evaluate(p,mu,offset,sub,control=None,record=False):
  assert np.all(left[ids[:len(ids)//2]]==0) and np.all(left[ids[len(ids)//2:]]==1)
  f=np.zeros(6);mat=Material(m,d,scale)
  try:
+  updates=0
+  correction=0.
   held=0;pen=rate=peak_force=peak_lift=0.;deck=False
   trigger=None;reserve=0.;max_delay=0.;first=[None,None];samples=[]
   contacts=[];load=[0.,0.];peak_ms=0;shear=0.;loads=[0.,0.];closing=None
@@ -94,6 +96,15 @@ def evaluate(p,mu,offset,sub,control=None,record=False):
     if closing is not None:
      closure-=control['brake']*(closure-closing)*(1-ease((ms-trigger)/(850-trigger)))
     cmd[:,3:]=op+closure*(cl-op)
+    if ms>=850 and control and 'damping' in control:
+     # Virtual viscous damping through existing position actuators.
+     # Read measured velocity every 5 ms. Apply independent signed
+     # corrections, bounded to 5 ms of travel, around the frozen grip.
+     velocity=d.qvel[idx]
+     trim=np.clip(control['damping']*velocity,-.005*limits,.005*limits)
+     d.ctrl[fingers]=np.clip(d.ctrl[fingers],*lim.T)-trim
+     updates+=1
+     correction=max(correction,float(np.max(abs(trim)/limits)))
     prev=prev+np.clip(np.clip(d.ctrl[fingers],*lim.T)-prev,-.005*limits,.005*limits)
     d.ctrl[fingers]=prev
    mj.mj_step(m,d);mat.tick()
@@ -132,6 +143,7 @@ def evaluate(p,mu,offset,sub,control=None,record=False):
   assert np.allclose(cmd[:,:2],target[:2]*axes[:,:2])
   res=dict(held=held,last=last,pen=pen,deck=deck,speed=rate,peakMs=peak_ms,minJ=mat.low,
     trigger=trigger,shear=shear,loads=loads,delayMm=max_delay*1000,first=first,peakN=peak_force,lift=peak_lift)
+  if updates:res.update(updates=updates,trimMs=1000*correction)
   if record:res['frames']=samples
   return res
  finally:mat.reset()

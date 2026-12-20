@@ -6,11 +6,11 @@ import {dogMesh} from './dog.js'
 
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const names={dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'}
-const methods={baseline:'Previous fit',pose:'Pose',feedback:'+ Contact'}
+const methods={baseline:'Previous fit',pose:'Pose',feedback:'+ Contact',velocity:'Velocity'}
 const prefix='canonical/strain/stationary/'
 const q=new URLSearchParams(location.search)
 let hand=Object.hasOwn(names,q.get('hand'))?q.get('hand'):'dex1'
-let strategy=Object.hasOwn(methods,q.get('strategy'))?q.get('strategy'):'feedback'
+let strategy=Object.hasOwn(methods,q.get('strategy'))?q.get('strategy'):'velocity'
 let index=/^[0-8]$/.test(q.get('trial'))?Number(q.get('trial')):4
 let results,frames,groups=[],activeHand,revision=0,playing=false,origin,preview=true
 const canvas=document.querySelector('canvas')
@@ -138,18 +138,19 @@ async function select(h,m,i){
  })
  const ctl=row.control
  ui.trigger.textContent=ctl?'Trigger ≥ '+ctl.threshold+' N · '+Math.round(ctl.brake*100)+'% slower remaining approach · '+ctl.recover+' ms recovery':'Open loop · fixed approach and closure timing'
+ if(ctl?.damping)ui.trigger.textContent+=' · 200 Hz velocity feedback during lift and hold'
  for(const label of ['Paired checks','1 ms','0.5 ms'])cell(ui.audit,label)
  for(const [title,format] of [
-  ['Outcome',outcome],['Trigger',r=>r.trigger==null?'—':r.trigger+' ms'],['Loaded samples',r=>r.held+'/160'],
+  ['Outcome',outcome],['Trigger',r=>r.trigger==null?'—':r.trigger+' ms'],...(ctl?.damping?[[ 'Grip updates',r=>r.updates],['Peak trim¹',r=>r.trimMs.toFixed(2)+' ms']]:[]),['Loaded samples',r=>r.held+'/160'],
   ['Peak joint speed',r=>r.speed.toFixed(3)+'× limit'],['Time of peak speed',r=>r.peakMs+' ms'],['Peak normal load',r=>r.peakN.toFixed(1)+' N'],['Penetration',r=>r.pen.toFixed(2)+' mm'],
   ['Min volume ratio',r=>r.minJ.toFixed(3)],['Max shear / normal',r=>r.shear.toFixed(2)]]){
   cell(ui.audit,title)
   for(const r of a.runs)cell(ui.audit,r.blocked?'Blocked':format(r))
  }
- ui.extra.textContent='Extra settings · '+row.cases.slice(9).filter(v=>v.passed).length+'/4 held. Select Method for the criteria.'
+ ui.extra.textContent=(ctl?.damping?'¹ Equivalent travel at the joint speed limit. ':'')+'Extra settings · '+row.cases.slice(9).filter(v=>v.passed).length+'/4 held. Select Method for the criteria.'
  if(a.runs[0].blocked){canvas.hidden=true;ui.moment.textContent='Obstructed start';ui.force.textContent='';return}
  canvas.hidden=false
- const [record,links]=await Promise.all([read(prefix+h+'-'+m+'-'+i+'.json?v=45'),visuals(h)])
+ const [record,links]=await Promise.all([read(prefix+h+'-'+m+'-'+i+'.json?v=46'),visuals(h)])
  if(token!==revision)return
  frames=record;rig(h,links,frames[0][1].length);show(Number(ui.seek.value))
  ui.play.disabled=ui.seek.disabled=false
@@ -163,7 +164,7 @@ for(const item of inventory)ui.sku.add(new Option(item.name,item.id))
 for(const [k,v] of Object.entries(names))ui.hand.add(new Option(v,k))
 ui.sku.value='p123';ui.hand.value=hand;ui.sku.onchange=ui.phase.onchange=navigate
 ui.hand.disabled=ui.seek.disabled=true
-read(prefix+'results.json?v=45').then(data=>{
+read(prefix+'results.json?v=46').then(data=>{
  results=data;ui.hand.disabled=false;ui.hand.onchange=()=>select(ui.hand.value,strategy,index).catch(error)
  return select(hand,strategy,index)
 }).catch(error)
