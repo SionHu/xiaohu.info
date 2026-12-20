@@ -11,7 +11,7 @@
  <h1>Directional feasibility</h1>
  <select id="sku" aria-label="Product"></select>
  <select id="hand" aria-label="Hand"></select>
- <select id="phase" aria-label="Evaluation phase" hidden><option value="grasp">Grasp only</option><option value="transfer">Full transfer</option></select>
+ <select id="phase" aria-label="Evaluation phase" hidden><option value="stationary">Stationary grasp</option><option value="grasp">Lift + carry map</option><option value="transfer">Full transfer</option></select>
  <select id="material" aria-label="Bag material model" hidden><option value="strain">Strain hardening</option><option value="original">Original material</option></select>
  <button id="checks" hidden>Validation</button>
  <button id="compareFit" hidden>Grasp refit</button>
@@ -73,13 +73,13 @@
  <h2>Object frame</h2>
  <p>Front is −Y, right is +X and top is +Z. Arrows point inward from the hand’s starting side. Diagonal entries are 45° above horizontal. Zero twist takes the top grip to that direction by the shortest rotation, using the X axis for bottom. Positive twist follows the right-hand rule about the outward direction.</p>
  <p>Each product uses one shared target across hands. Finger commands and the center adjustment come from that hand’s Path search fit. Wrist orientation is fixed throughout each trial. P123 mirrors the second hand across X. Direction labels describe the primary hand. The can stacks on a second can. The four other products transfer 240 mm.</p>
- <h2>P123 grasp-only pilot</h2>
- <p>Grasp only ends before lowering at 2.1 s. Both timesteps must hold the bag over 20 mm above the deck with loaded links from both hands for at least 145 of 160 samples and at the last sample. Short means insufficient hold. Speed above limit, inversion or 2 mm penetration during the grasp prevents acceptance. Release and placement have no effect. Full transfer retains the original metric.</p>
+ <h2>P123 lift and carry</h2>
+ <p>This older test includes horizontal transport and ends before lowering at 2.1 s. Both timesteps must hold the bag over 20 mm above the deck with loaded links from both hands for at least 145 of 160 samples and at the last sample. Short means insufficient hold. Speed above limit, inversion or 2 mm penetration during the grasp prevents acceptance. Release and placement have no effect. Full transfer retains the original metric.</p>
  <h2>Physics and scoring</h2>
  <p>Three hand friction settings × three Y offsets. A start below the support plane or overlapping the deck, hand or product beyond the initial tolerance is marked × and never stepped. Counts exclude those starts from the tested denominator. A blocked approach during motion counts as a failed test. Review cases also count as non-passes.</p>
  <p>Full transfer runs each clear start in MuJoCo 4.1.0 at 1 and 0.5 ms. Acceptance requires the existing hold, placement, collision and stability checks. Timestep disagreement, excessive joint speed, flex inversion and insufficient required bilateral contact trigger review. No grasp assist.</p>
  <p>Hand pose shows the center condition at μ 0.35 and zero offset. Orange dots mark measured contacts. For an obstructed start, the initial pose is shown instead. Selecting a friction cell changes the numerical detail only.</p>
  <p>Results apply to these simulated wrist rigs, fits and estimated package properties. A single failed fit cannot establish a hardware limit. No arm reach, surrounding shelf or alternative grasp targets are modeled here.</p>
 </dialog>
-<script type="module" src="directions.js?v=44"></script>
+<script type="module" src="directions.js?v=45"></script>
 </body></html>

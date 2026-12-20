@@ -243,15 +243,31 @@ async function start(){
  }
  if(id==='p123'){
   ui.phase.hidden=false;ui.phase.value=grasp?'grasp':'transfer'
-  ui.phase.onchange=()=>{q.set('phase',ui.phase.value);location.replace('?'+q)}
+  ui.phase.onchange=()=>{
+   if(ui.phase.value==='stationary'){
+    const url=new URL('../../',location.href)
+    url.search=new URLSearchParams({scene:'retail',mode:'canonical',phase:'stationary',sku:id,hand})
+    window.top.location.href=url.href
+    return
+   }
+   q.set('phase',ui.phase.value);location.replace('?'+q)
+  }
  }
  if(grasp){
-  ui.measure.textContent='Grasp only'
+  ui.measure.textContent='Lift + carry'
   ui.download.href=ui.fits.querySelector('a').href='canonical/strain/grasp.csv?v=44'
   const prefix='canonical/strain/p123-'+(hardened?'new':'old')
   ;[scores,measurements]=await Promise.all(['-scores','-hold'].map(k=>read(prefix+k+'.json?v=44')))
  }
- ui.sku.onchange=()=>{q.set('sku',ui.sku.value);location.replace('?'+q)}
+ ui.sku.onchange=()=>{
+  if(ui.sku.value==='p123'){
+   const url=new URL('../../',location.href)
+   url.search=new URLSearchParams({scene:'retail',mode:'canonical',phase:'stationary',sku:'p123',hand})
+   window.top.location.href=url.href
+   return
+  }
+  q.set('sku',ui.sku.value);location.replace('?'+q)
+ }
  ui.about.onclick=()=>ui.method.showModal()
  ui.close.onclick=()=>ui.method.close()
  ui.home.onclick=()=>controls.reset()

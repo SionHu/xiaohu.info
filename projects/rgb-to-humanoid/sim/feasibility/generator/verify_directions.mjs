@@ -9,7 +9,7 @@ try{
  page.on('response',r=>{if(r.status()>=400&&r.url().includes('/sim/'))errors.push(r.url())})
  const f=s=>page.frameLocator('#simulator').locator(s)
  for(const sku of (process.argv.length>3?process.argv.slice(3):['p123','p062','beef-profile','p010','p046'])){
-  await page.goto(base+'?scene=retail&mode=canonical&sku='+sku)
+  await page.goto(base+'?scene=retail&mode=canonical&phase=grasp&sku='+sku)
   await f('#pins button').last().waitFor()
   assert.equal(await f('#pins button').count(),10)
   assert.equal(await f('#conditions button').count(),9)
@@ -90,3 +90,4 @@ try{
  await page.screenshot({path:'/tmp/mobile42.jpg'})
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
+await import('./verify_stationary.mjs')

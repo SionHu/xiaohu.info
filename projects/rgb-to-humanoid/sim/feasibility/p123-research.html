@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P123 · Research and method</title>
+<style>
+body{font:16px/1.58 system-ui;color:#243334;margin:0 auto;max-width:770px;padding:4vw 6vw 80px;font-variant-numeric:tabular-nums}
+a{color:#095e55;text-underline-offset:3px}header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;line-height:1.1;margin:42px 0 18px}h2{letter-spacing:-.025em;margin:28px 0 12px}p{margin:8px 0 16px}
+article{border-top:1px solid #d7dddb;padding-top:14px;margin:18px 0}
+article>a{font-weight:600}small{display:block;color:#546461;font-size:14px}
+section{padding:14px 20px;background:#f2f6f3;border-radius:8px}section p{margin:5px 0}
+table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:8px 5px;border-bottom:1px solid #d7dddb;font-size:14px}
+</style></head><body>
+<header><a href="../../?scene=retail&amp;mode=canonical&amp;sku=p123&amp;phase=stationary">← Stationary grasp</a><a href="https://github.com/SionHu/xiaohu.info/blob/master/P123.md">Run the experiment ↗</a></header>
+<h1>Can two hands lift a soft package and keep holding it?</h1>
+<p>We test the P123 bag with pairs of mirrored Dex1, Dex3 and BrainCo hands. A pose that lifts the bag can still fail because a joint moves too fast. A good hold can also fail later during transport. This experiment scores the stationary hold separately.</p>
+<section><p><b>What changed</b> • Pose selection now uses lift and hold measurements. A separate controller slows the approach after contact. Both run without RL, attachments or forces applied directly to the bag.</p></section>
+<h2>Results</h2>
+<table><thead><tr><th>Hand</th><th>Previous fit</th><th>Pose</th><th>+ Contact</th></tr></thead><tbody id="outcomes"></tbody></table>
+<p id="interpret">Pose selection accounted for all the gains. Dex3 kept its previous fit. Contact braking triggered in all 78 feedback simulations but changed none of the 39 paired decisions. All three hands failed every main-grid trial at μ = 0.15.</p>
+<p>Across each hand’s 26 integrations, braking reduced BrainCo’s median peak joint speed from 79% to 60% of its limit. Its median peak normal load rose from 78.5 to 82.7 N. Dex3’s median peak load fell from 89.2 to 78.5 N but its median peak speed rose above 110% of the limit. Dex1’s optimized median peak load was about 132 N, up from 42 N for its previous fit. Holding the package does not establish that it would withstand that load.</p>
+<p>Every failed optimized run exceeded a joint speed limit. Some also exceeded the penetration limit. The next controller should respond to measured joint velocity during lift and hold. Compare it against the same frozen poses, check peak loads against measured package limits and reserve new conditions for evaluation.</p>
+<small>Each cell shows holds on the nine familiar settings, then on four additional checks. Each condition must pass twice. Comparing Pose to + Contact isolates the controller. The samples are too small for a hardware ranking.</small>
+<h2>Research behind the experiment</h2>
+<p>These five 2026 preprints address different parts of the problem. The implementations here are simplified adaptations. None establishes the performance of these hands on this package.</p>
+<article><a href="https://arxiv.org/html/2602.15201v1">DexEvolve · February</a>
+<p>DexEvolve refines proposals using simulator outcomes and explicitly rewards diversity. Our first four Dex3 finalists all approached from the right. We expanded the shortlist to nine, retaining the previous fit and reserving space for different directions. Our small seeded search uses two mutation rounds and no learned proposal model.</p></article>
+<article><a href="https://arxiv.org/html/2609.24896v1">Steerable and Reactive Grasping · September</a>
+<p>This work separates target selection, reaching and local control. We freeze the selected wrist and finger targets before tuning feedback. The paper uses a learned closing policy. We use a deterministic trigger so the effect of feedback can be measured directly.</p></article>
+<article><a href="https://arxiv.org/html/2609.30082v1">Real-Time Force Regulation for Whole-Hand Dexterous Grasping · September</a>
+<p>The authors continually recompute feasible contact forces as contacts change. We aggregate measured normal forces across each hand at 200 Hz. The first threshold crossing on either side slows both wrists. This simpler rule does not solve force allocation, and a real hand would need sensors or a validated estimator.</p></article>
+<article><a href="https://arxiv.org/html/2603.07040v1">TacDexGrasp · March</a>
+<p>TacDexGrasp uses friction-related force ratios to regulate grip. We log the maximum tangential-to-normal ratio during hold for contacts above 1 N, plus left and right mean loads. The ratio is diagnostic. It does not prove slip, change the pass threshold or command extra force.</p></article>
+<article><a href="https://arxiv.org/html/2611.31577v1">FabricBench · November</a>
+<p>FabricBench tests physical contact and load transmission through fabric and its contents. We separate grasp from transport, check signed tetrahedron volumes every step and require both hands to remain loaded. P123 uses a single strain-hardening volume. It cannot model the film and shifting contents independently.</p></article>
+<h2>Protocol</h2>
+<p>Every hand gets 24 initial proposals and two rounds of 12 refinements. The search varies entry direction, twist, wrist center and closure excursion. The initial setting is friction 0.60 with +3 mm lateral offset. Nine finalists and five controller settings are scored at frictions 0.40 and 0.58 with ±6 mm offsets. These searches use 1 ms integration. Higher pass count wins, with worst-case and average hold quality used for ties.</p>
+<p>We freeze each plan and evaluate all three methods with 1 and 0.5 ms integration. The main grid uses frictions 0.15, 0.35 and 0.65 with offsets −10, 0 and +10 mm. It was used during earlier development. The four extra checks use 0.23 and 0.49 with ±7 mm offsets. The controller reads only contact loads and timing. Friction, offset and bag pose are unavailable to the controller.</p>
+<p>The wrists rise 105 mm without a lateral command. The bag must clear 20 mm with loaded contacts on both hands for at least 145 of 160 samples and at the last sample. Speed violations, hand–deck contact, penetration of 2 mm or more, and element inversion rule out a pass. We stop at 2.1 seconds.</p>
+<p>Before scaling, measure the package’s compression and friction, verify the tactile signals and repeat on genuinely unseen fills and poses. The simulated 2.268 kg is the labeled net weight. The wrapper, surrounding shelf and arm reach are outside this test.</p>
+<a href="canonical/strain/stationary/trials.csv?v=45" download>Download paired timestep measurements ↓</a>
+<script>
+fetch('canonical/strain/stationary/results.json?v=45').then(r=>r.json()).then(({rows})=>{
+ const results=document.getElementById('outcomes')
+ for(const [id,label] of Object.entries({dex1:'Dex1',dex3:'Dex3',brainco:'BrainCo'})){
+  const tr=results.insertRow();tr.insertCell().textContent=label
+  for(const r of rows.filter(a=>a.hand===id)){
+   const held=arr=>arr.filter(c=>c.passed).length
+   tr.insertCell().textContent=held(r.cases.slice(0,9))+'/9 · '+held(r.cases.slice(9))+'/4'
+  }
+ }
+}).catch(()=>document.getElementById('interpret').textContent='Results unavailable. Open this page through the site server.')
+</script></body></html>

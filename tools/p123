@@ -1,0 +1,21 @@
+#!/bin/sh
+# Standalone Python environment outside the checkout. No root privileges needed.
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+gen=$root/projects/rgb-to-humanoid/sim/feasibility/generator
+home=${P123_HOME:-${XDG_CACHE_HOME:-"$HOME/.cache"}/p123-lab}
+mkdir -p "$home"
+home=$(CDPATH='' cd -- "$home" && pwd)
+case "$home/" in "$root/"*) echo 'Set P123_HOME outside the checkout.' >&2; exit 2;; esac
+envdir="$home/venv"
+unset PYTHONPATH PYTHONHOME
+if [ ! -x "$envdir/bin/python" ]; then
+ "${PYTHON:-python3.12}" -m venv "$envdir"
+fi
+py=$envdir/bin/python
+"$py" -c 'import sys; assert sys.version_info[:2]==(3,12), "Use Python 3.12"'
+if ! cmp -s "$gen/p123-requirements.txt" "$envdir/pinned.txt"; then
+ "$py" -m pip install -r "$gen/p123-requirements.txt"
+ cp "$gen/p123-requirements.txt" "$envdir/pinned.txt"
+fi
+exec "$py" -B "$gen/p123_lab.py" --out "$home" "$@"
