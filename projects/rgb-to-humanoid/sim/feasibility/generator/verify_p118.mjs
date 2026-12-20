@@ -32,3 +32,4 @@ try{
  assert.equal(await p.locator("#shelfRows button").last().innerText(),"0/17")
  console.log('P118 passed')
 }finally{await browser.close()}
+await import('./verify_atlas.mjs')
