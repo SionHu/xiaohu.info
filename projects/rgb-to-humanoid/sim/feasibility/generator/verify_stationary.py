@@ -3,6 +3,15 @@ import csv,hashlib,io,sys
 import optimize_p123 as lab
 from stationary import fail,c,np,json
 
+def check_pose(actual,expected):
+ # Cross-platform trigonometric roundoff in regenerated seeds only.
+ # Stored plans, commands, scores and pass/fail gates are checked separately.
+ assert actual.keys()==expected.keys()
+ for k in actual:
+  if k in ('shift','twist','close'):
+   np.testing.assert_allclose(actual[k],expected[k],rtol=0,atol=1e-12)
+  else:assert actual[k]==expected[k]
+
 def check_run(r,ctl):
  if 'blocked' in r:
   assert r=={'blocked':True}
@@ -32,8 +41,7 @@ def verify(folder,record=False):
    plans=lab.proposals(h) if g==0 else lab.refine(h,lab.elites(seen,4),g-1)
    trial=s['screen'][h][len(seen):len(seen)+n]
    for p,a in zip(plans,trial,strict=True):
-    assert a['plan']['direction']==p['direction'] and a['plan']['hand']==h
-    for key in ['twist','shift','close']:np.testing.assert_allclose(p[key],a['plan'][key],atol=1e-10)
+    check_pose(a['plan'],p)
     assert len(a['runs'])==1 and not a['control']
     check_run(a['runs'][0],None)
    seen.extend(trial)
@@ -54,7 +62,12 @@ def verify(folder,record=False):
  fields=['held','last','speed','peakMs','pen','minJ','trigger','delayMm','lift','shear','peakN','deck']
  w.writerow(['sku','hand','method','direction','twist_deg','mu','offset_mm','set','pair_pass','step_ms','outcome']+fields+['mean_R_N','mean_L_N'])
  for row,(h,name,p,ctl) in zip(report['rows'],lab.experiments(s),strict=True):
-  assert (row['hand'],row['method'],row['plan'],row['control'])==(h,name,p,ctl)
+  assert (row['hand'],row['method'],row['control'])==(h,name,ctl)
+  if name=='baseline':
+   check_pose(row['plan'],p)
+   assert row['plan']==s['screen'][h][0]['plan']
+  else:assert row['plan']==p
+  p=row['plan']
   for i,(a,(mu,y)) in enumerate(zip(row['cases'],lab.grid+lab.extra,strict=True)):
    assert (a['mu'],a['offset'])==(mu,y)
    assert len(a['runs'])==2 and a['passed']==all(fail(r)=='held' for r in a['runs'])

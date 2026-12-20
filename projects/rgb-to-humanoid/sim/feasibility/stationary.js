@@ -141,7 +141,7 @@ async function select(h,m,i){
  for(const label of ['Paired checks','1 ms','0.5 ms'])cell(ui.audit,label)
  for(const [title,format] of [
   ['Outcome',outcome],['Trigger',r=>r.trigger==null?'—':r.trigger+' ms'],['Loaded samples',r=>r.held+'/160'],
-  ['Peak joint speed',r=>r.speed.toFixed(3)+'× limit'],['Peak normal load',r=>r.peakN.toFixed(1)+' N'],['Penetration',r=>r.pen.toFixed(2)+' mm'],
+  ['Peak joint speed',r=>r.speed.toFixed(3)+'× limit'],['Time of peak speed',r=>r.peakMs+' ms'],['Peak normal load',r=>r.peakN.toFixed(1)+' N'],['Penetration',r=>r.pen.toFixed(2)+' mm'],
   ['Min volume ratio',r=>r.minJ.toFixed(3)],['Max shear / normal',r=>r.shear.toFixed(2)]]){
   cell(ui.audit,title)
   for(const r of a.runs)cell(ui.audit,r.blocked?'Blocked':format(r))
